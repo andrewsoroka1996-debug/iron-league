@@ -7,7 +7,9 @@ const read = (name) => readFileSync(join(root,name),'utf8');
 test('server checks owner before parsing/uploading result',()=>{
  const source=read('app/api/player-account/result-submissions/route.ts');
  assert.match(source,/checkPlayerOwnershipForRequest\(request, playerId\)/);
- assert.ok(source.indexOf('const denied = deny') < source.indexOf('request\.formData()'));
+ const post = source.slice(source.indexOf('export async function POST'));
+ assert.ok(post.indexOf('const denied = deny') >= 0 && post.indexOf('const denied = deny') < post.indexOf('await readAccountForm(request, MAX_MULTIPART_BYTES)'));
+ assert.ok(post.indexOf('await readAccountForm(request, MAX_MULTIPART_BYTES)') > 0);
  assert.doesNotMatch(source,/\.from\(["']matches["']\)[\s\S]*?\.update\(/);
  assert.match(source,/\.rpc\("submit_player_result_requests"/);
 });

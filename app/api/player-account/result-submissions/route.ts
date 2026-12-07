@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { checkAccountPost, readAccountForm } from "../../../../lib/player-account-request-policy";
 import { supabaseAdmin } from "../../../../lib/supabase-admin";
 import { checkPlayerOwnershipForRequest } from "../../../../lib/player-account-ownership-server";
 import {
@@ -103,6 +104,8 @@ export async function GET(request: NextRequest) {
 
 /** One or two independent, pre-existing Season 4 matches -> pending only. Never updates matches. */
 export async function POST(request: NextRequest) {
+  const gate = checkAccountPost(request, process.env, "multipart/form-data", MAX_MULTIPART_BYTES, true);
+  if (!gate.ok) return NextResponse.json({ error: gate.error }, { status: gate.status, headers: { "Cache-Control": "private, no-store", Vary: "Cookie" } });
   const playerId = getId(request);
   const access = await checkPlayerOwnershipForRequest(request, playerId);
   const reply = createReply(access);
@@ -110,20 +113,9 @@ export async function POST(request: NextRequest) {
   if (denied) return denied;
   if (!access.authUserId) return reply({ error: "Помилка перевірки сесії" }, 503);
 
-  // Explicit same-origin check against cookie-based cross-site form submission.
-  const origin = request.headers.get("origin");
-  if (!origin || origin !== request.nextUrl.origin) return reply({ error: "Недозволене джерело запиту" }, 403);
-  if (!(request.headers.get("content-type") ?? "").startsWith("multipart/form-data")) {
-    return reply({ error: "Очікується форма з результатами" }, 415);
-  }
-  const contentLength = Number(request.headers.get("content-length"));
-  if (!Number.isFinite(contentLength) || contentLength <= 0 || contentLength > MAX_MULTIPART_BYTES) {
-    return reply({ error: "Запит завеликий або невідомий розмір файлу" }, 413);
-  }
-
-  let form: FormData;
-  try { form = await request.formData(); }
-  catch { return reply({ error: "Не вдалося прочитати форму" }, 400); }
+  const parsed = await readAccountForm(request, MAX_MULTIPART_BYTES);
+  if (!parsed.ok) return reply({ error: parsed.error }, parsed.status);
+  const form = parsed.value;
   const raw = form.get("items");
   if (typeof raw !== "string" || raw.length > 3000) return reply({ error: "Некоректні дані" }, 400);
   let itemsInput: unknown;

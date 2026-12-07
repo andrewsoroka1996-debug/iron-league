@@ -5,6 +5,7 @@ import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
 import { players } from "../data/players";
+import { ACCOUNT_JSON_MAX_BYTES, checkAccountPost, readAccountJson } from "./player-account-request-policy";
 import { getDiscordProviderId } from "./discord-identity-provider-id";
 import {
   existingPlayerApplicationsEnabled,
@@ -80,6 +81,10 @@ export async function handlePlayerLinkRequest(request: NextRequest, method: "GET
   // Check before parsing, authentication or privileged writes.
   // GET can still display older request statuses during a paused intake.
   if (method === "POST" && !dynamicLinkApplicationsEnabled()) return featureDisabledResponse();
+  if (method === "POST") {
+    const gate = checkAccountPost(request, process.env, "application/json", ACCOUNT_JSON_MAX_BYTES);
+    if (!gate.ok) return respond({ error: gate.error }, gate.status);
+  }
   const session = userClient(request);
   if (!session) return respond({ error: errorText }, 503);
   const { client, reply } = session;
@@ -102,7 +107,9 @@ export async function handlePlayerLinkRequest(request: NextRequest, method: "GET
       return reply({ requests: data ?? [] }, 200);
     }
 
-    const body: unknown = await request.json().catch(() => null);
+    const parsed = await readAccountJson(request);
+    if (!parsed.ok) return reply({ error: parsed.error }, parsed.status);
+    const body = parsed.value;
     if (!body || typeof body !== "object") return reply({ error: "Невірні дані заявки" }, 400);
     const playerId = (body as Record<string, unknown>).playerId;
     if (typeof playerId !== "string" || playerId.length > 128 || !knownPlayerIds.has(playerId)) {
@@ -172,8 +179,11 @@ function privilegedClient() {
 /** Existing ADMIN_PASSWORD authenticates the admin; Discord never grants admin rights. */
 export async function handleAdminLinkRequest(request: NextRequest) {
   if (!dynamicLinkFeatureEnabled()) return featureDisabledResponse();
-  let raw: unknown;
-  try { raw = await request.json(); } catch { return respond({ error: "Невірний запит" }, 400); }
+  const gate = checkAccountPost(request, process.env, "application/json", ACCOUNT_JSON_MAX_BYTES);
+  if (!gate.ok) return respond({ error: gate.error }, gate.status);
+  const parsed = await readAccountJson(request);
+  if (!parsed.ok) return respond({ error: parsed.error }, parsed.status);
+  const raw = parsed.value;
   const input = raw && typeof raw === "object" ? raw as Record<string, unknown> : {};
   if (!adminPasswordValid(input.password)) {
     return respond({ error: "Невірний пароль адміністратора" }, 401);

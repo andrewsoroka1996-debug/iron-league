@@ -1,6 +1,8 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "../../../../lib/supabase-admin";
+import { ACCOUNT_JSON_MAX_BYTES, checkAccountPost, readAccountJson } from "../../../../lib/player-account-request-policy";
+import { withPlayerAccountAdminDiscordGuard } from "../../../../lib/player-account-admin-access-server";
 import { playerAccountsEnabled } from "../../../../lib/player-account-access-policy";
 import { parseResultReviewFilter, validateResultReviewAction } from "../../../../lib/player-result-review-policy";
 
@@ -33,22 +35,15 @@ export async function POST(request: NextRequest) {
   if (!playerAccountsEnabled(process.env.PLAYER_ACCOUNTS_ENABLED)) {
     return response({ error: "Недоступно" }, 404);
   }
-  if (request.headers.get("origin") !== request.nextUrl.origin) {
-    return response({ error: "Недозволене джерело запиту" }, 403);
-  }
-  if (!(request.headers.get("content-type") ?? "").startsWith("application/json")) {
-    return response({ error: "Очікується JSON" }, 415);
-  }
-  const declaredLength = request.headers.get("content-length");
-  if (declaredLength && Number(declaredLength) > 20000) return response({ error: "Завеликий запит" }, 413);
-  let body: Body;
-  try {
-    const raw = await request.text();
-    if (Buffer.byteLength(raw, "utf8") > 20000) return response({ error: "Завеликий запит" }, 413);
-    body = JSON.parse(raw) as Body;
-  } catch {
-    return response({ error: "Некоректний JSON" }, 400);
-  }
+  const gate = checkAccountPost(request, process.env, "application/json", ACCOUNT_JSON_MAX_BYTES, true);
+  if (!gate.ok) return response({ error: gate.error }, gate.status);
+  return withPlayerAccountAdminDiscordGuard(request, () => review(request));
+}
+
+async function review(request: NextRequest) {
+  const parsed = await readAccountJson(request);
+  if (!parsed.ok) return response({ error: parsed.error }, parsed.status);
+  const body = parsed.value as Body;
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return response({ error: "Некоректний запит" }, 400);
   }
@@ -64,7 +59,7 @@ export async function POST(request: NextRequest) {
     const { data, error } = await query;
     if (error) {
       console.error("ADMIN PLAYER RESULT REVIEW: list failed", error.code);
-      return response({ error: "Не вдалося завантажити заявки. Перевірте тестову SQL-схему." }, 503);
+      return response({ error: "Не вдалося завантажити заявки. Перевірте налаштування SQL-модуля." }, 503);
     }
     const rows = data ?? [];
     const ids = [...new Set(rows.map((row) => row.match_id))];

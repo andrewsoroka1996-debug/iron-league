@@ -11,7 +11,7 @@ const server = read("lib/player-account-link-server.ts");
 const profilePage = read("app/account/new-player/page.tsx");
 
 test("link page is server gated, no-indexed and presents only public legacy player data", () => {
-  assert.match(page, /playerAccountsEnabled\(process\.env\.PLAYER_ACCOUNTS_ENABLED\)/);
+  assert.match(page, /existingPlayerApplicationsEnabled\(\s*process\.env\.PLAYER_ACCOUNTS_ENABLED,\s*process\.env\.IRON_LEAGUE_EXISTING_PLAYER_APPLICATIONS_ENABLED,\s*\)/);
   assert.match(page, /notFound\(\)/);
   assert.match(page, /index: false/);
   assert.match(page, /players\.map\(\(\{ id, nickname \}\) => \(\{ id, nickname \}\)\)/);

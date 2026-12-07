@@ -44,7 +44,10 @@ test("SQL performs atomic locked profile creation, Discord linking and decision"
   assert.match(sql, /SET search_path = ''/);
   assert.doesNotMatch(sql, /GRANT (?:ALL|UPDATE|DELETE) ON public\.player_discord_links TO authenticated/);
   assert.match(sql, /CREATE POLICY applicant_reads_only_own_profile_requests/);
-  assert.match(sql, /CREATE POLICY applicant_inserts_only_own_pending_profile_request/);
+  assert.doesNotMatch(sql, /CREATE POLICY applicant_inserts_only_own_pending_profile_request/);
+  assert.match(sql, /REVOKE ALL ON public\.player_profile_creation_requests FROM PUBLIC, anon, authenticated/);
+  assert.match(sql, /GRANT ALL ON public\.player_profile_creation_requests TO service_role/);
+  assert.doesNotMatch(sql, /GRANT (?:INSERT|ALL|UPDATE|DELETE) ON public\.player_profile_creation_requests TO (?:anon|authenticated)/);
 });
 
 test("admin UI requires typed nickname confirmation and numeric Discord ID", () => {

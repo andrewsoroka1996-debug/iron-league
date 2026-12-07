@@ -4,6 +4,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
+import { ACCOUNT_JSON_MAX_BYTES, checkAccountPost, readAccountJson } from "./player-account-request-policy";
 import { getDiscordProviderId } from "./discord-identity-provider-id";
 import { players } from "../data/players";
 import { playerAccountsEnabled } from "./player-account-access-policy";
@@ -80,6 +81,10 @@ function sessionFor(request: NextRequest) {
 
 export async function handleApplicantRequest(request: NextRequest, method: "GET" | "POST") {
   if (!profileApplicationsEnabled()) return respond({ error: "Недоступно" }, 404);
+  if (method === "POST") {
+    const gate = checkAccountPost(request, process.env, "application/json", ACCOUNT_JSON_MAX_BYTES);
+    if (!gate.ok) return respond({ error: gate.error }, gate.status);
+  }
   const session = sessionFor(request);
   if (!session) return respond({ error: unavailable }, 503);
   const { client, reply } = session;
@@ -101,7 +106,9 @@ export async function handleApplicantRequest(request: NextRequest, method: "GET"
       return reply({ requests: data ?? [] }, 200);
     }
 
-    const body: unknown = await request.json().catch(() => null);
+    const parsed = await readAccountJson(request);
+    if (!parsed.ok) return reply({ error: parsed.error }, parsed.status);
+    const body = parsed.value;
     if (!body || typeof body !== "object" || Array.isArray(body)) {
       return reply({ error: "Невірний формат заявки" }, 400);
     }
@@ -174,8 +181,11 @@ function adminClient() {
 /** Admin actions are password-authenticated. Approval requires an additional server-only gate. */
 export async function handleAdminProfileRequest(request: NextRequest) {
   if (!profileApplicationsEnabled()) return respond({ error: "Недоступно" }, 404);
-  let body: unknown;
-  try { body = await request.json(); } catch { return respond({ error: "Невірний запит" }, 400); }
+  const gate = checkAccountPost(request, process.env, "application/json", ACCOUNT_JSON_MAX_BYTES);
+  if (!gate.ok) return respond({ error: gate.error }, gate.status);
+  const parsed = await readAccountJson(request);
+  if (!parsed.ok) return respond({ error: parsed.error }, parsed.status);
+  const body = parsed.value;
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return respond({ error: "Невірний запит" }, 400);
   }

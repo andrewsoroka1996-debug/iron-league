@@ -29,9 +29,9 @@ test("legacy lookup takes precedence, including when dynamic feature is disabled
 });
 
 test("season roster and season counter remain unchanged", () => {
-  assert.match(list, /const seasonPlayers\s*=\s*await getSeasonPlayers\(/);
+  assert.match(list, /const seasonPlayers\s*=\s*seasonMode\s*\? await getSeasonPlayers\(season\)\s*:\s*\[\]/);
   assert.match(list, /\{seasonPlayers\.length\}/);
-  assert.match(list, /const showDynamicProfiles = dynamicProfilesEnabled\(\) && season >= 3;/);
+  assert.match(list, /const showDynamicProfiles = dynamicProfilesEnabled\(\) && \(!seasonMode \|\| season >= 3\);/);
   assert.match(list, /newRegisteredPlayers\.map\(/);
   assert.match(list, /Історичні гравці відображаються як раніше/);
   assert.doesNotMatch(list, /seasonPlayers\s*=\s*\[\.\.\./);
@@ -42,7 +42,8 @@ test("historical profile data flow untouched, dynamic profiles show separate emp
   assert.match(page, /player\.source === "dynamic" \? \(/);
   assert.match(page, /<NewPlayerPublicProfile nickname=\{player\.nickname\}/);
   assert.match(page, /<PlayerProfileData playerId=\{playerId\} season=\{season\}/);
-  assert.match(page, /player\.source === "legacy" && playerAccountsEnabled/);
+  assert.match(page, /playerAccountsEnabled\(process\.env\.PLAYER_ACCOUNTS_ENABLED\) && \(\s*<PlayerAccountPanel key=\{playerId\} playerId=\{playerId\}/);
+  assert.doesNotMatch(page, /player\.source === "legacy" && playerAccountsEnabled/);
   assert.match(newcomer, /Матчів/);
   assert.match(newcomer, /Трофеїв/);
   assert.doesNotMatch(newcomer, /supabase|fetch\(/i);

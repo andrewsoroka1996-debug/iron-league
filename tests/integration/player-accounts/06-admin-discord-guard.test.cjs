@@ -58,7 +58,10 @@ test("session guard uses Supabase getUser identity and preserves SSR cookies", (
   assert.match(content, /cookieWrites\.push/);
   assert.match(content, /for \(const write of cookieWrites\) write\(result\)/);
   assert.match(content, /Cache-Control/);
-  assert.ok(content.indexOf("await client.auth.getUser()") < content.indexOf(": await continueWithPasswordCheck()"));
+  const verify = content.indexOf("await client.auth.getUser()");
+  const guarded = content.indexOf(": await continueWithPasswordCheck({ userId: data.user.id, discordId })");
+  assert.ok(verify >= 0 && guarded > verify);
+  assert.match(content, /error \|\| !data\.user\?\.id \|\| !discordId \|\| !adminDiscordIdentityAllowed\(discordId, allowedIds\)/);
 });
 
 test("existing admin password checks remain in server-only handlers", () => {
