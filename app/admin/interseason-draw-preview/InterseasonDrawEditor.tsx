@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useRef, useState, type ChangeEvent } from "react";
-import { players } from "../../../data/players";
+import type { DirectoryPlayer } from "../../../lib/player-directory";
 import {
   assignDrawPair,
   clearDrawPair,
@@ -22,22 +22,16 @@ import {
   type BracketNode,
 } from "../../../lib/interseason-draw-editor.mjs";
 
-const catalog = [...players].sort((a, b) =>
-  a.nickname.localeCompare(b.nickname, "uk", { sensitivity: "base" })
-);
-const catalogIds = catalog.map((p) => p.id);
-const names = new Map(catalog.map((p) => [p.id, p.nickname]));
-const nameOf = (id: string | null | undefined) =>
-  id ? (names.get(id) ?? id) : "—";
-
 function RoundOverview({
   title,
   nodes,
   preview,
+  nameOf,
 }: {
   title: string;
   nodes: BracketNode[];
   preview: Preview;
+  nameOf: (id: string | null | undefined) => string;
 }) {
   const states = new Map(preview.evaluated.ties.map((n) => [n.id, n]));
   const labelFor = (
@@ -86,7 +80,10 @@ function RoundOverview({
   );
 }
 
-export default function InterseasonDrawEditor() {
+export default function InterseasonDrawEditor({ catalog }: { catalog: DirectoryPlayer[] }) {
+  const catalogIds = useMemo(() => catalog.map((p) => p.id), [catalog]);
+  const names = useMemo(() => new Map(catalog.map((p) => [p.id, p.nickname])), [catalog]);
+  const nameOf = (id: string | null | undefined) => id ? (names.get(id) ?? id) : "—";
   const [draft, setDraft] = useState<DrawDraft>(() => createDrawDraft(48));
   const [search, setSearch] = useState("");
   const [editIndex, setEditIndex] = useState(0);
@@ -105,7 +102,7 @@ export default function InterseasonDrawEditor() {
     return catalog.filter((p) => !query ||
       p.nickname.toLocaleLowerCase("uk").includes(query) ||
       p.id.toLocaleLowerCase("uk").includes(query));
-  }, [search]);
+  }, [search, catalog]);
   const previewState = useMemo(() => {
     if (!summary.readyForPreview) return { preview: null as Preview | null, error: "" };
     try {
@@ -308,7 +305,7 @@ export default function InterseasonDrawEditor() {
                 );
               })}
             </div>
-            <p className="text-xs text-slate-500">Використано каталог із data/players.ts. Для реєстрації нових гравців у базі потрібен окремий етап інтеграції.</p>
+            <p className="text-xs text-slate-500">Каталог об'єднує історичних гравців та дозволені динамічні профілі (коли їх увімкнено).</p>
           </section>
         ) : (
           <div className="grid gap-4 xl:grid-cols-[minmax(330px,1fr)_minmax(280px,0.85fr)]">
@@ -434,7 +431,7 @@ export default function InterseasonDrawEditor() {
                 <h3 className="mb-2 text-lg font-bold">Верхня сітка</h3>
                 <div className="overflow-x-auto pb-3">
                   <div className="flex min-w-max items-start gap-3">
-                    {upperRounds.map((nodes, i) => <RoundOverview key={i} title={`U${i + 1} · ${i === 5 ? "Фінал" : `Раунд ${i + 1}`}`} nodes={nodes} preview={previewState.preview!} />)}
+                    {upperRounds.map((nodes, i) => <RoundOverview key={i} title={`U${i + 1} · ${i === 5 ? "Фінал" : `Раунд ${i + 1}`}`} nodes={nodes} preview={previewState.preview!} nameOf={nameOf} />)}
                   </div>
                 </div>
               </div>
@@ -444,7 +441,7 @@ export default function InterseasonDrawEditor() {
                 <h3 className="mb-2 text-lg font-bold">Нижня сітка</h3>
                 <div className="overflow-x-auto pb-3">
                   <div className="flex min-w-max items-start gap-3">
-                    {lowerRounds.map((nodes, i) => <RoundOverview key={i} title={`L${i + 1} · ${i === 9 ? "Фінал" : `Раунд ${i + 1}`}`} nodes={nodes} preview={previewState.preview!} />)}
+                    {lowerRounds.map((nodes, i) => <RoundOverview key={i} title={`L${i + 1} · ${i === 9 ? "Фінал" : `Раунд ${i + 1}`}`} nodes={nodes} preview={previewState.preview!} nameOf={nameOf} />)}
                   </div>
                 </div>
               </div>
