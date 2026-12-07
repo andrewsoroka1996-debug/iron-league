@@ -5,6 +5,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import PlayerEmblem from '../../../components/PlayerEmblem';
 import { canApproveInterseasonGame, filterInterseasonAdminNodes, makeInterseasonAdminCommand, type AdminNode, type AdminView } from '../../../lib/interseason-admin-view.mjs';
 import InterseasonRevertControl, { type RevertApply } from './InterseasonRevertControl';
+import InterseasonReplacementControl from './InterseasonReplacementControl';
+import type { ReplacementRequest } from '../../../lib/interseason-replacement-plan.mjs';
 import type { RevertRequest } from '../../../lib/interseason-revert-plan.mjs';
 import type { InterseasonGame } from '../../../lib/interseason-result-plan.mjs';
 
@@ -65,7 +67,7 @@ function TieCard({view,node,emblems,busy,onSave,onRevert}:{view:AdminView;node:A
     {node.matches.map(g=><GameForm key={`${g.tie_key}:${g.leg_number}`} view={view} node={node} game={g} busy={busy} onSave={onSave} onRevert={onRevert}/>)}
   </article>;
 }
-export default function InterseasonResultsManager({revertEnabled}:{revertEnabled:boolean}) {
+export default function InterseasonResultsManager({revertEnabled,replacementEnabled}:{revertEnabled:boolean;replacementEnabled:boolean}) {
   const [data,setData]=useState<ReadResponse|null>(null); const [slug,setSlug]=useState('');
   const [busy,setBusy]=useState(true); const lock=useRef(true);
   const [message,setMessage]=useState(''); const [error,setError]=useState('');
@@ -81,16 +83,17 @@ export default function InterseasonResultsManager({revertEnabled}:{revertEnabled
     try {accept(await fetchView(nextSlug));} catch(e){setError(e instanceof Error?e.message:'Не вдалося оновити стан');}
     finally{lock.current=false;setBusy(false);}
   }
-  async function save(body:ResultRequest|RevertRequest,password:string) {
+  async function save(body:ResultRequest|RevertRequest|ReplacementRequest,password:string) {
     const reverting=body.command.kind==='revert-game';
-    if(reverting&&!revertEnabled)return;
+    const replacing=body.command.kind==='replace-player';
+    if(reverting&&!revertEnabled||replacing&&!replacementEnabled)return;
     if(lock.current)return;lock.current=true;setBusy(true);setError('');setMessage('');
     let confirmed=false;
     try {
-      const response=await fetch(reverting?'/api/admin/interseason-revert':'/api/admin/interseason-results',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,password})});
+      const response=await fetch(replacing?'/api/admin/interseason-replace':reverting?'/api/admin/interseason-revert':'/api/admin/interseason-results',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,password})});
       const result=await response.json();
       if(!response.ok||result.success!==true)throw new Error(typeof result.error==='string'?result.error:'Не вдалося підтвердити результат');
-      confirmed=true;setMessage(reverting?'Результат скасовано.':'Результат підтверджено.');
+      confirmed=true;setMessage(replacing?'Учасника замінено.':reverting?'Результат скасовано.':'Результат підтверджено.');
     } catch(e){setError(`${e instanceof Error?e.message:'Помилка запиту'}. Стан буде перевірено повторно; автоматичного повтору запису немає.`);}
     finally {
       // Even a lost response can hide a committed transaction. Never retry a write.
@@ -112,6 +115,7 @@ export default function InterseasonResultsManager({revertEnabled}:{revertEnabled
       {view&&<><div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-xl font-black">{view.title}</h2><span className="text-xs text-slate-400">Версія {view.revision} · {view.status==='completed'?'Завершено':'Триває'}</span></div>
         {view.status==='completed'&&<p className="text-sm font-bold text-amber-300">Чемпіон: {nameOf(view,view.championId)} · Фіналіст: {nameOf(view,view.finalistId)}. Редагування заблоковано.</p>}
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{[['Підтверджено матчів',view.counts.approved],['Доступно матчів',view.counts.scheduled],['Очікують пар',view.counts.waiting],['Потрібне рішення',view.counts.unresolved]].map(([label,count])=><div key={label} className="rounded-xl border border-white/10 bg-[#0b1729] p-3"><p className="text-xs text-slate-400">{label}</p><p className="text-2xl font-black">{count}</p></div>)}</div>
+        {replacementEnabled&&<InterseasonReplacementControl key={`${view.slug}:${view.revision}`} view={view} busy={busy} onApply={save}/>}
         <fieldset disabled={busy} className="grid gap-2 sm:grid-cols-4"><label className="text-xs text-slate-300">Сітка<select className={`${control} mt-1 w-full`} value={bracket} onChange={e=>{setBracket(e.target.value);setRound('');}}><option value="">Усі сітки</option><option value="U">Верхня</option><option value="L">Нижня</option><option value="G">Гранд-фінал</option></select></label><label className="text-xs text-slate-300">Раунд<select className={`${control} mt-1 w-full`} value={round} onChange={e=>setRound(e.target.value)}><option value="">Усі раунди</option>{rounds.map(r=><option key={r} value={r}>{r}</option>)}</select></label><label className="text-xs text-slate-300">Статус<select className={`${control} mt-1 w-full`} value={status} onChange={e=>setStatus(e.target.value)}><option value="">Усі статуси</option><option value="open">Доступні та частково зіграні</option>{Object.entries(labels).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label><label className="text-xs text-slate-300">Пошук гравця або пари<input className={`${control} mt-1 w-full`} value={query} maxLength={128} onChange={e=>setQuery(e.target.value)} placeholder="Нік або U1-2"/></label></fieldset>
         <p className="text-xs text-slate-400">Протистоянь: {nodes.length}. Порядок гравців у другому матчі зворотний; вводьте рахунок відповідно до підписів.</p>
         {!nodes.length&&<p className="text-sm text-slate-300">За вибраними фільтрами протистоянь немає.</p>}

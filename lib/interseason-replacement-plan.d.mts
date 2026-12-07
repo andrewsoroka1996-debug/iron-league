@@ -1,0 +1,10 @@
+import type {prepareInterseasonAdminView} from './interseason-admin-view.mjs';
+import type {InterseasonGame} from './interseason-result-plan.mjs';
+import type {PublicParticipant} from './interseason-public-data';
+export type ReplacementCommand={kind:'replace-player';outgoingId:string;incomingId:string};
+export type ReplacementRequest={mode:'preview'|'apply';slug:string;expectedRevision:number;command:ReplacementCommand;reason:string;previewHash:string|null};
+export type ReplacementSummary={previousParticipant:PublicParticipant;newParticipant:PublicParticipant;seed:{tieKey:string;side:'a'|'b'};changedGames:{before:InterseasonGame;after:InterseasonGame}[];changedTies:{tieKey:string;beforePlayerA:string|null;beforePlayerB:string|null;afterPlayerA:string|null;afterPlayerB:string|null;status:string}[]};
+export type ReplacementPlan=ReplacementSummary & {afterSnapshot:Parameters<typeof prepareInterseasonAdminView>[0]};
+export function interseasonReplacementEnabled(env:Record<string,string|undefined>|undefined):boolean;
+export function parseInterseasonReplacementRequest(body:unknown):ReplacementRequest;
+export function planInterseasonReplacement(snapshot:Parameters<typeof prepareInterseasonAdminView>[0],command:ReplacementCommand,directory:readonly {id:string;nickname:string}[],previouslyPlayed?:boolean):ReplacementPlan;

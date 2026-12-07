@@ -6,6 +6,7 @@ import { interseasonResultsEnabled } from '../../../lib/interseason-result-contr
 import { getDiscordProviderId } from '../../../lib/discord-identity-provider-id';
 import { adminDiscordIdentityAllowed } from '../../../lib/player-account-admin-access-policy';
 import { interseasonRevertEnabled } from '../../../lib/interseason-revert-plan.mjs';
+import { interseasonReplacementEnabled } from '../../../lib/interseason-replacement-plan.mjs';
 import InterseasonResultsManager from './InterseasonResultsManager';
 
 export const dynamic = 'force-dynamic';
@@ -26,5 +27,5 @@ export default async function InterseasonResultsPage() {
     const discord = data.user.identities?.find(i=>i.provider==='discord');
     if (!adminDiscordIdentityAllowed(getDiscordProviderId(discord),allowed)) notFound();
   } catch { notFound(); }
-  return <InterseasonResultsManager revertEnabled={interseasonRevertEnabled(process.env)} />;
+  return <InterseasonResultsManager revertEnabled={interseasonRevertEnabled(process.env)} replacementEnabled={interseasonReplacementEnabled(process.env)} />;
 }
