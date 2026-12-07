@@ -1,0 +1,11 @@
+import type { PublishedNode } from './interseason-public-bracket.mjs';
+import type { InterseasonGame } from './interseason-result-plan.mjs';
+import type { PublicEvent, PublicParticipant, PublicTie, PublicGame } from './interseason-public-data';
+import type { parseInterseasonResultRequest } from './interseason-result-contract.mjs';
+export type AdminNode = PublishedNode & { matches: InterseasonGame[] };
+export type AdminView = { slug:string; title:string; revision:number; status:'active'|'completed'; names:Record<string,string>; nodes:AdminNode[];
+  championId:string|null; finalistId:string|null; counts:{approved:number; scheduled:number; waiting:number; unresolved:number} };
+export function prepareInterseasonAdminView(snapshot:{tournament:PublicEvent; participants:PublicParticipant[]; ties:PublicTie[]; games:PublicGame[]}):AdminView;
+export function canApproveInterseasonGame(view:AdminView,node:AdminNode,game:InterseasonGame):boolean;
+export function makeInterseasonAdminCommand(view:AdminView,node:AdminNode,game:InterseasonGame,a:string,b:string):ReturnType<typeof parseInterseasonResultRequest>;
+export function filterInterseasonAdminNodes(view:AdminView,bracket:string,round:string,status:string,query:string):AdminNode[];
