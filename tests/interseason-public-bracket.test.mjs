@@ -56,3 +56,25 @@ test('no results may be attached to bye',()=>{
   const games=[{tie_key:'U1-1',leg_number:1,player_a_id:'p-1',player_b_id:'p-2',goals_a:0,goals_b:0,status:'approved'}];
   assert.throws(()=>preparePublishedInterseasonView(f.tournament,f.participants,f.ties,games),/game without ready/);
 });
+
+test('second leg alone is independently approved with correct orientation',()=>{
+  const f=fixture(64);
+  const games=[
+    {tie_key:'U1-1',leg_number:1,player_a_id:'p-1',player_b_id:'p-2',goals_a:null,goals_b:null,status:'scheduled'},
+    {tie_key:'U1-1',leg_number:2,player_a_id:'p-2',player_b_id:'p-1',goals_a:1,goals_b:3,status:'approved'},
+  ];
+  const v=preparePublishedInterseasonView(f.tournament,f.participants,f.ties,games);
+  const n=v.nodes.find(x=>x.id==='U1-1');
+  assert.equal(n.status,'in-progress'); assert.equal(n.aggregateA,3); assert.equal(n.aggregateB,1);
+  assert.equal(v.nodes.find(x=>x.id==='U2-1').playerA,null);
+});
+test('scheduled games also require correct orientation and null scores',()=>{
+  const f=fixture(64);
+  const g={tie_key:'U1-1',leg_number:2,player_a_id:'p-1',player_b_id:'p-2',goals_a:null,goals_b:null,status:'scheduled'};
+  assert.throws(()=>preparePublishedInterseasonView(f.tournament,f.participants,f.ties,[g]),/stale game participants/);
+  assert.throws(()=>preparePublishedInterseasonView(f.tournament,f.participants,f.ties,[{...g,player_a_id:'p-2',player_b_id:'p-1',goals_a:0}]),/scheduled game has goals/);
+});
+test('orphaned deciding winner is rejected even without a game',()=>{
+  const f=fixture(64); f.ties[0].tie_break_winner_player_id='p-1';
+  assert.throws(()=>preparePublishedInterseasonView(f.tournament,f.participants,f.ties,[]),/tie-break without games/);
+});
