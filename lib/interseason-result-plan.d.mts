@@ -19,3 +19,7 @@ export function planInterseasonResult(snapshot: InterseasonResultSnapshot, comma
   newGames: InterseasonGame[];
   completion: { champion_player_id: string; finalist_player_id: string } | null;
 };
+
+export const OFFICIAL_DRAW_ERROR: string;
+export function officialResultWouldDraw(legsRequired: number, games: readonly InterseasonGame[], proposed: InterseasonGame): boolean;
+export function planOfficialInterseasonResult(snapshot: InterseasonResultSnapshot, command: Extract<InterseasonResultCommand, {kind:'approve-game'}>): ReturnType<typeof planInterseasonResult>;

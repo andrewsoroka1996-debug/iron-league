@@ -2,7 +2,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { withPlayerAccountAdminDiscordGuard, type VerifiedAdminActor } from '../../../../lib/player-account-admin-access-server';
 import { interseasonResultsEnabled, parseInterseasonResultRequest } from '../../../../lib/interseason-result-contract.mjs';
-import { planInterseasonResult, type InterseasonResultSnapshot } from '../../../../lib/interseason-result-plan.mjs';
+import { planOfficialInterseasonResult, OFFICIAL_DRAW_ERROR, type InterseasonResultSnapshot } from '../../../../lib/interseason-result-plan.mjs';
 import { supabaseAdmin } from '../../../../lib/supabase-admin';
 
 export const runtime = 'nodejs';
@@ -54,8 +54,11 @@ async function handle(request: NextRequest, actor: VerifiedAdminActor) {
   if (!data) return fail(404, 'Турнір не знайдено');
   if (data.tournament?.status !== 'active' || data.tournament?.revision !== input.expectedRevision) return fail(409, 'Стан турніру змінився. Оновіть сторінку');
   let plan;
-  try { plan = planInterseasonResult(data as InterseasonResultSnapshot, input.command); }
-  catch { return fail(409, 'Результат не відповідає поточному стану турніру'); }
+  try { plan = planOfficialInterseasonResult(data as InterseasonResultSnapshot, input.command); }
+  catch (e) {
+    if (e instanceof Error && e.message === OFFICIAL_DRAW_ERROR) return fail(409, 'Підсумок не може бути нічийним. Врахуйте золотий гол у рахунку останнього матчу; якщо він уже підтверджений, спочатку безпечно скасуйте його.');
+    return fail(409, 'Результат не відповідає поточному стану турніру');
+  }
   if (!interseasonResultsEnabled(process.env)) return fail(404, 'Недоступно');
   // Both the full snapshot and mutation are server-derived. The RPC locks the
   // event, compares revision/snapshot, and commits all changes or none.

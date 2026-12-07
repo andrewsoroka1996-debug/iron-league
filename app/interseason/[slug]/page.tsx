@@ -21,7 +21,7 @@ function statusOf(node: PublishedNode): string {
     case 'bye': return 'Автопрохід';
     case 'empty': return 'Без матчу';
     case 'in-progress': return 'В процесі';
-    case 'tie-break-required': return 'Потрібне рішення за регламентом';
+    case 'tie-break-required': return 'Рахунок потребує виправлення';
     case 'conditional': return 'За потреби';
     case 'not-needed': return 'Не проводиться';
     default: return 'Очікує суперників';
@@ -83,6 +83,7 @@ export default async function InterseasonTournamentPage({ params }: Params) {
   let view: ReturnType<typeof preparePublishedInterseasonView>;
   try {
     view = preparePublishedInterseasonView(tournament, data.participants, data.ties, data.games);
+    if (view.finished !== (tournament.status === 'completed') || view.championId !== tournament.champion_player_id || view.finalistId !== tournament.finalist_player_id) throw new Error('Inconsistent completion');
   } catch (e) {
     console.error('INTERSEASON PUBLIC BRACKET INVALID', e instanceof Error ? e.message : 'unknown');
     return <main className="min-h-screen bg-[#030711] text-white"><SiteHeader /><div className="mx-auto max-w-5xl p-8"><h1 className="text-xl font-black">Турнір тимчасово недоступний</h1><p className="mt-3 text-slate-400">Дані турнірної сітки потребують перевірки адміністратором.</p><Link className="mt-5 inline-block text-sky-300" href="/interseason">До списку турнірів</Link></div><SiteFooter /></main>;
@@ -100,7 +101,10 @@ export default async function InterseasonTournamentPage({ params }: Params) {
             <span className="rounded-lg bg-white/10 px-3 py-2">{tournament.status === 'completed' ? 'Завершено' : 'Триває'}</span>
             <span className="rounded-lg bg-white/10 px-3 py-2">Два шанси до вибування</span>
           </div>
-          {view.finished && view.championId && <div className="mt-4 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 font-bold text-amber-100">🏆 Чемпіон: {view.names[view.championId] ?? view.championId}</div>}
+          {view.finished && view.championId && view.finalistId && <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            <div className="rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-4 text-amber-100"><p className="text-xs font-bold uppercase tracking-wider">🏆 Чемпіон</p><p className="mt-2 break-words text-xl font-black">{view.names[view.championId] ?? view.championId}</p></div>
+            <div className="rounded-xl border border-slate-400/30 bg-slate-400/10 px-4 py-4 text-slate-100"><p className="text-xs font-bold uppercase tracking-wider">Фіналіст · 2 місце</p><p className="mt-2 break-words text-xl font-black">{view.names[view.finalistId] ?? view.finalistId}</p></div>
+          </div>}
         </header>
         <Bracket nodes={view.nodes} names={view.names} bracket="U" heading="Верхня сітка" rounds={6} />
         <Bracket nodes={view.nodes} names={view.names} bracket="L" heading="Нижня сітка" rounds={10} />

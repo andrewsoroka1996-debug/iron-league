@@ -1,5 +1,6 @@
 import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
+import { hasConsistentInterseasonAwards } from './interseason-completion.mjs';
 
 /** Only published, active or completed event information leaves the server. */
 export type PublicEvent = {
@@ -36,6 +37,7 @@ export async function getPublishedInterseason(slug: string): Promise<null | {
   // No fallback to separate queries when the new schema is not installed.
   const { data, error } = await supabaseAdmin.rpc('il_interseason_snapshot_v1', { p_slug: slug });
   if (error || !data || !data.tournament || !Array.isArray(data.participants) ||
-      !Array.isArray(data.ties) || !Array.isArray(data.games)) return null;
+      !Array.isArray(data.ties) || !Array.isArray(data.games) ||
+      !hasConsistentInterseasonAwards(data.tournament, data.awards)) return null;
   return data as { tournament: PublicEvent; participants: PublicParticipant[]; ties: PublicTie[]; games: PublicGame[] };
 }

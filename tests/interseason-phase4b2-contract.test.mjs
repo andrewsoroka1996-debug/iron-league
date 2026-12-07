@@ -27,7 +27,7 @@ test('new API verifies gate, Discord and password before snapshot; only server p
   const route=src('app/api/admin/interseason-results/route.ts');
   assert.match(route,/export async function POST[\s\S]*?if \(!interseasonResultsEnabled\(process.env\)\)[\s\S]*?withPlayerAccountAdminDiscordGuard/);
   assert.ok(route.indexOf('passwordMatches((body') < route.indexOf("rpc('il_interseason_snapshot_v1'"));
-  assert.match(route,/planInterseasonResult\(data as InterseasonResultSnapshot, input.command\)/);
+  assert.match(route,/planOfficialInterseasonResult\(data as InterseasonResultSnapshot, input.command\)/);
   assert.match(route,/p_expected_snapshot: data, p_plan: plan/);
   assert.match(route,/p_actor_user_id: actor.userId, p_actor_discord_id: actor.discordId/);
   assert.match(route,/data.tournament\?\.revision !== input.expectedRevision/);

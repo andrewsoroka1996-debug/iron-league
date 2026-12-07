@@ -1,11 +1,11 @@
--- REVIEW ONLY. Not a production migration. No database execution at Phase 4B2.
+-- REVIEW ONLY. Not a production migration. Updated in Phase 4E; no database execution.
 -- Requires the reviewed Phase 3A and 3B foundation. Do not remove the guard
 -- or run this file on the live database. A separate approved deployment script
 -- will be prepared after review of the real schema and migration sequence.
 BEGIN;
 DO $review_guard$
 BEGIN
-  RAISE EXCEPTION 'STOP: Phase 4B2 review-only SQL; not approved for execution';
+  RAISE EXCEPTION 'STOP: Phase 4B2/4E review-only SQL; not approved for execution';
 END
 $review_guard$;
 
@@ -38,7 +38,9 @@ AS $snapshot$
     'games', coalesce((SELECT jsonb_agg(jsonb_build_object('tie_key', g.tie_key,
       'leg_number', g.leg_number, 'player_a_id', g.player_a_id, 'player_b_id', g.player_b_id,
       'goals_a', g.goals_a, 'goals_b', g.goals_b, 'status', g.status) ORDER BY g.tie_key, g.leg_number)
-      FROM public.il_interseason_games g WHERE g.tournament_id = t.id), '[]'::jsonb))
+      FROM public.il_interseason_games g WHERE g.tournament_id = t.id), '[]'::jsonb),
+    'awards', coalesce((SELECT jsonb_agg(jsonb_build_object('award', a.award, 'player_id', a.player_id) ORDER BY a.award)
+      FROM public.il_interseason_awards a WHERE a.tournament_id = t.id), '[]'::jsonb))
   FROM public.il_interseason_tournaments t
   WHERE t.slug = p_slug AND t.kind = 'double_elimination' AND t.status IN ('active','completed');
 $snapshot$;
@@ -61,6 +63,10 @@ DECLARE
   v_count integer;
   v_champion text;
   v_finalist text;
+  v_legs integer;
+  v_approved integer;
+  v_diff integer;
+  v_decisive boolean;
 BEGIN
   IF p_actor_user_id IS NULL OR p_actor_discord_id IS NULL OR p_actor_discord_id !~ '^[0-9]{17,20}$'
      OR p_expected_revision IS NULL OR p_expected_revision NOT BETWEEN 0 AND 2147483646
@@ -84,6 +90,9 @@ BEGIN
   IF public.il_interseason_snapshot_v1(p_slug) IS DISTINCT FROM p_expected_snapshot THEN
     RAISE EXCEPTION 'Stale tournament snapshot' USING ERRCODE = '40001';
   END IF;
+  IF EXISTS (SELECT 1 FROM public.il_interseason_awards WHERE tournament_id = v_id) THEN
+    RAISE EXCEPTION 'Active tournament already has awards' USING ERRCODE = '22023';
+  END IF;
   v_game := p_plan->'gameUpdate';
   IF v_game->>'status' IS DISTINCT FROM 'approved' OR
      jsonb_typeof(v_game->'goals_a') IS DISTINCT FROM 'number' OR
@@ -102,6 +111,15 @@ BEGIN
   GET DIAGNOSTICS v_count = ROW_COUNT;
   IF v_count <> 1 THEN RAISE EXCEPTION 'Game no longer scheduled' USING ERRCODE = '40001'; END IF;
 
+  -- Validate official aggregate after the tentative game update, in the same transaction.
+  SELECT b.legs_required INTO STRICT v_legs FROM public.il_interseason_ties b
+    WHERE b.tournament_id = v_id AND b.tie_key = v_game->>'tie_key';
+  SELECT count(*), coalesce(sum(CASE WHEN g.leg_number = 1 THEN g.goals_a-g.goals_b ELSE g.goals_b-g.goals_a END), 0)
+    INTO v_approved, v_diff FROM public.il_interseason_games g
+    WHERE g.tournament_id = v_id AND g.tie_key = v_game->>'tie_key' AND g.status = 'approved';
+  IF v_approved > v_legs OR (v_approved = v_legs AND v_diff = 0) THEN
+    RAISE EXCEPTION 'Official series cannot end in a draw' USING ERRCODE = '22023';
+  END IF;
   IF jsonb_array_length(p_plan->'newGames') > 254 OR EXISTS (
     SELECT 1 FROM jsonb_array_elements(p_plan->'newGames') AS e(value)
     WHERE jsonb_typeof(e.value) IS DISTINCT FROM 'object'
@@ -123,20 +141,32 @@ BEGIN
   END IF;
 
   v_completion := p_plan->'completion';
+  -- G1 A is the upper-bracket winner; G1 B winning activates G2.
+  v_decisive := v_game->>'tie_key' = 'G2-1' OR
+    (v_game->>'tie_key' = 'G1-1' AND v_diff > 0);
+  IF v_decisive IS DISTINCT FROM (jsonb_typeof(v_completion) = 'object') THEN
+    RAISE EXCEPTION 'Completion does not match decisive final' USING ERRCODE = '22023';
+  END IF;
   IF jsonb_typeof(v_completion) = 'object' THEN
     v_champion := v_completion->>'champion_player_id';
     v_finalist := v_completion->>'finalist_player_id';
     IF v_champion IS NULL OR v_finalist IS NULL OR v_champion = v_finalist OR
+       v_champion IS DISTINCT FROM (CASE WHEN v_diff > 0 THEN v_game->>'player_a_id' ELSE v_game->>'player_b_id' END) OR
+       v_finalist IS DISTINCT FROM (CASE WHEN v_diff > 0 THEN v_game->>'player_b_id' ELSE v_game->>'player_a_id' END) OR
        jsonb_array_length(p_plan->'newGames') <> 0 OR EXISTS (
          SELECT 1 FROM public.il_interseason_games g WHERE g.tournament_id = v_id AND g.status <> 'approved'
        ) THEN RAISE EXCEPTION 'Invalid completion' USING ERRCODE = '22023'; END IF;
     UPDATE public.il_interseason_tournaments SET status = 'completed', completed_at = now(),
       champion_player_id = v_champion, finalist_player_id = v_finalist,
       revision = v_revision + 1, updated_at = now() WHERE id = v_id;
+    -- Both awards, status, approved game and audit commit together. Existing
+    -- primary/unique keys reject duplicates; any failure rolls back everything.
+    INSERT INTO public.il_interseason_awards(tournament_id, award, player_id)
+      VALUES (v_id, 'champion', v_champion), (v_id, 'finalist', v_finalist);
   ELSE
     UPDATE public.il_interseason_tournaments SET revision = v_revision + 1, updated_at = now() WHERE id = v_id;
   END IF;
-  -- Awards/history integration deliberately deferred to Phase 4E.
+  -- Player profile/history presentation remains deferred to Phase 8.
   INSERT INTO public.il_interseason_audit_events(tournament_id,event_kind,actor_user_id,details)
     VALUES(v_id,'game_approved',p_actor_user_id,jsonb_build_object(
       'actor_discord_id',p_actor_discord_id,'revision_before',v_revision,'revision_after',v_revision+1,
