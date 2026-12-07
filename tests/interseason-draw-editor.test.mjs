@@ -118,7 +118,7 @@ test('cannot preview an incomplete draw', () => {
   assert.throws(() => prepareBracketPreview(draft), /не всі 32/);
 });
 
-test('JSON round trip for complete 48 & 64 drafts', () => {
+test('publication payload validation for complete 48 & 64 draws', () => {
   for (const n of [48, 64]) {
     const draft = populatePairs(n);
     const exported = JSON.parse(JSON.stringify({ schemaVersion: 1, ...draft }));
@@ -128,7 +128,7 @@ test('JSON round trip for complete 48 & 64 drafts', () => {
   }
 });
 
-test('JSON round trip for unfinished draft with a cleared earlier pair', () => {
+test('validator preserves in-memory state with a cleared earlier pair', () => {
   let draft = populateRoster(64);
   draft = assignDrawPair(draft, 0, 'player-1', 'player-2');
   draft = assignDrawPair(draft, 1, 'player-3', 'player-4');
@@ -137,7 +137,7 @@ test('JSON round trip for unfinished draft with a cleared earlier pair', () => {
   assert.deepEqual(restored, draft);
 });
 
-test('import rejects duplicate player, foreign ID and unknown schema version', () => {
+test('payload validation rejects duplicate player, foreign ID and unknown schema version', () => {
   const draft = populatePairs(48);
   const data = { schemaVersion: 1, ...draft };
   assert.throws(() => restoreDrawDraft({ ...data, schemaVersion: 2 }, catalogIds), /версія/);
@@ -147,7 +147,7 @@ test('import rejects duplicate player, foreign ID and unknown schema version', (
   assert.throws(() => restoreDrawDraft(duplicate, catalogIds), /дубль/);
 });
 
-test('import rejects inappropriate BYE in 64 and filled pair before roster confirmation', () => {
+test('payload validation rejects inappropriate BYE in 64 and filled pair before roster confirmation', () => {
   const draft = populatePairs(64);
   const broken = { schemaVersion: 1, ...draft, pairs: draft.pairs.map((p) => ({ ...p })) };
   broken.pairs[0].b = null;

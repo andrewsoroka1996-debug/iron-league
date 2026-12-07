@@ -1,5 +1,7 @@
 # Iron League — міжсезонні турніри: фаза 3Б-1
 
+> Історичний опис етапу. Експорт/імпорт JSON і механізми збереження жеребкування скасовані Phase 3C cleanup. Для актуального процесу див. `INTERSEASON_PUBLISH_PUBLIC_PHASE3C_UK.md`. Не виконувати старі інструкції з локальними БД.
+
 **Статус: REVIEW / LOCAL ONLY. У Production НЕ активовано.**
 Вхідні джерела: source ZIP 2026-12-07, main HEAD `693b0f0857d4c44b5909e9de75dba7467382e07b`.
 Жоден файл існуючих сезонів, матчів, player accounts і Supabase credentials не змінюється.

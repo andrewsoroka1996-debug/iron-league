@@ -14,7 +14,6 @@ import {
   isByePosition,
   lockDrawRoster,
   prepareBracketPreview,
-  restoreDrawDraft,
   selectRosterPlayer,
   type DrawDraft,
   type InterseasonFormat,
@@ -80,7 +79,7 @@ function RoundOverview({
   );
 }
 
-export default function InterseasonDrawEditor({ catalog }: { catalog: DirectoryPlayer[] }) {
+export default function InterseasonDrawEditor({ catalog, publishingEnabled }: { catalog: DirectoryPlayer[]; publishingEnabled: boolean }) {
   const catalogIds = useMemo(() => catalog.map((p) => p.id), [catalog]);
   const names = useMemo(() => new Map(catalog.map((p) => [p.id, p.nickname])), [catalog]);
   const nameOf = (id: string | null | undefined) => id ? (names.get(id) ?? id) : "—";
@@ -92,7 +91,13 @@ export default function InterseasonDrawEditor({ catalog }: { catalog: DirectoryP
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [view, setView] = useState<"both" | "upper" | "lower">("both");
-  const uploadRef = useRef<HTMLInputElement>(null);
+  const publishGuard = useRef(false);
+  const [eventTitle, setEventTitle] = useState("");
+  const [eventSlug, setEventSlug] = useState("");
+  const [adminPassword, setAdminPassword] = useState("");
+  const [publishing, setPublishing] = useState(false);
+  const [publishedSlug, setPublishedSlug] = useState("");
+  const [publishError, setPublishError] = useState("");
 
   const summary = useMemo(() => getDrawSummary(draft), [draft]);
   const available = useMemo(() => getAvailablePlayerIds(draft, editIndex), [draft, editIndex]);
@@ -112,6 +117,47 @@ export default function InterseasonDrawEditor({ catalog }: { catalog: DirectoryP
     }
   }, [draft, summary.readyForPreview]);
 
+  async function publishTournament() {
+    if (!publishingEnabled || publishGuard.current || publishedSlug ||
+      !summary.readyForPreview || !previewState.preview) return;
+    const slug = eventSlug.trim();
+    const title = eventTitle.trim();
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length < 3 || slug.length > 90) {
+      setPublishError("Посилання: 3–90 символів, лише латинські малі літери, цифри й дефіс."); return;
+    }
+    if (title.length < 3 || Array.from(title).length > 150 || !adminPassword) {
+      setPublishError("Укажи назву турніру (3–150 символів) і пароль адміністратора."); return;
+    }
+    if (!window.confirm(`Опублікувати ${title} (${draft.format} гравців)?\n\nЦе створить справжній турнір і матчі у Production. Дію не можна повторити.`)) return;
+    publishGuard.current = true;
+    setPublishing(true);
+    setPublishError("");
+    const password = adminPassword;
+    setAdminPassword("");
+    try {
+      const response = await fetch('/api/admin/interseason-publish', {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ schemaVersion: 1, slug, title,
+          draft: { schemaVersion: 1, ...draft }, password }),
+      });
+      const answer: unknown = await response.json();
+      const obj = answer && typeof answer === 'object' ? answer as Record<string, unknown> : {};
+      if (!response.ok || obj.success !== true) {
+        throw new Error(typeof obj.error === 'string' ? obj.error : `Помилка сервера (${response.status})`);
+      }
+      setPublishedSlug(slug);
+      setNotice("Турнір опубліковано. Відкрий публічну сітку за посиланням нижче.");
+    } catch (e) {
+      setPublishError(e instanceof Error ? e.message : 'Не вдалося опублікувати турнір');
+    } finally {
+      publishGuard.current = false;
+      setPublishing(false);
+    }
+  }
+
   function showError(e: unknown) {
     setNotice("");
     setError(e instanceof Error ? e.message : String(e));
@@ -127,7 +173,7 @@ export default function InterseasonDrawEditor({ catalog }: { catalog: DirectoryP
   function changeFormat(value: number) {
     if (value !== 48 && value !== 64) return;
     if ((draft.rosterIds.length > 0 || summary.pairCount > 0) &&
-        !window.confirm("Зміна формату очистить поточну чернетку. Продовжити?")) return;
+        !window.confirm("Зміна формату очистить поточне жеребкування. Продовжити?")) return;
     setDraft(createDrawDraft(value as InterseasonFormat));
     setSearch("");
     setEditIndex(0);
@@ -157,7 +203,7 @@ export default function InterseasonDrawEditor({ catalog }: { catalog: DirectoryP
       resetFormToPair(next);
       setError("");
       setNotice(countCompletedPairs(next) === 32
-        ? "32 пари сформовані. Це лише локальний перегляд — на сайт нічого не опубліковано."
+        ? (publishingEnabled ? "32 пари сформовані. Перевір сітку й опублікуй турнір нижче." : "32 пари сформовані. Перевір сітку нижче. Публікація тут недоступна.")
         : `Пара №${editIndex + 1} підтверджена.`);
     } catch (e) { showError(e); }
   }
@@ -174,35 +220,6 @@ export default function InterseasonDrawEditor({ catalog }: { catalog: DirectoryP
       setDraft(next);
       resetFormToPair(next, index);
       clearMessages();
-    } catch (e) { showError(e); }
-  }
-  function exportDraft() {
-    const content = JSON.stringify({ schemaVersion: 1, ...draft }, null, 2);
-    const objectUrl = URL.createObjectURL(new Blob([content], { type: "application/json" }));
-    const a = document.createElement("a");
-    a.href = objectUrl;
-    a.download = `iron-league-interseason-draw-${draft.format}-draft.json`;
-    a.click();
-    // URL lifetime is isolated to this click; no server transmission.
-    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-    setNotice("Чернетку збережено у файл JSON. На сайт нічого не надіслано.");
-    setError("");
-  }
-  async function importDraft(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-    if (file.size > 100000) { showError("Файл занадто великий."); return; }
-    if ((draft.rosterIds.length > 0 || summary.pairCount > 0) &&
-        !window.confirm("Імпорт замінить поточну чернетку. Продовжити?")) return;
-    try {
-      const parsed: unknown = JSON.parse(await file.text());
-      const next = restoreDrawDraft(parsed, catalogIds);
-      setDraft(next);
-      resetFormToPair(next);
-      setSearch("");
-      setError("");
-      setNotice("Чернетку імпортовано локально. Дані не публікувалися.");
     } catch (e) { showError(e); }
   }
   function resetAll() {
@@ -230,11 +247,11 @@ export default function InterseasonDrawEditor({ catalog }: { catalog: DirectoryP
       <div className="mx-auto max-w-[1650px] space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-bold tracking-[0.2em] text-sky-400">IRON LEAGUE · ЛОКАЛЬНА ФАЗА 2</p>
+            <p className="text-xs font-bold tracking-[0.2em] text-sky-400">IRON LEAGUE · МІЖСЕЗОННЕ ЖЕРЕБКУВАННЯ</p>
             <h1 className="mt-2 text-2xl font-black md:text-3xl">Редактор міжсезонної сітки</h1>
             <p className="mt-2 max-w-3xl text-sm text-slate-400">
-              Лише локальний перегляд. Немає записів у Supabase, подання результатів, публікації чи змін на сайті.
-              Для справжнього запуску потрібен наступний етап із захищеним API.
+              Сформуй 32 пари та перевір верхню й нижню сітки. Публікація доступна лише адміністратору
+              після перевірки схеми й увімкнення захищеного серверного API.
             </p>
           </div>
           <Link href="/admin/tournaments" className="rounded-lg border border-white/20 px-4 py-2 text-sm text-sky-300 hover:bg-white/10">
@@ -243,11 +260,12 @@ export default function InterseasonDrawEditor({ catalog }: { catalog: DirectoryP
         </div>
 
         <section className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-100" role="note">
-          <strong>Тестовий редактор:</strong> доступний лише при <code>npm.cmd run dev</code> на локальному комп'ютері.
-          Чернетку потрібно експортувати в JSON, інакше вона втратиться після закриття сторінки.
-          Навіть 32 заповнені пари <strong>не запускають</strong> турнір у Production.
+          {publishingEnabled ? <><strong>Режим публікації:</strong> після підтвердження 32 пар можна одноразово створити турнір у базі.
+            Перевір назву, учасників і сітку перед підтвердженням. До публікації дані існують лише на цій сторінці; після її оновлення або закриття вони будуть втрачені.</> : <><strong>Локальний редактор:</strong> без записів у базу.
+            Публікація в Development заблокована. Після оновлення або закриття сторінки жеребкування буде втрачено.</>}
         </section>
 
+        <fieldset disabled={publishing || Boolean(publishedSlug)} className="min-w-0 space-y-6 disabled:opacity-80">
         <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-[#07101d] p-4">
           <span className="text-sm font-semibold">Формат</span>
           {([48, 64] as const).map((n) => (
@@ -263,13 +281,6 @@ export default function InterseasonDrawEditor({ catalog }: { catalog: DirectoryP
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={exportDraft} className="rounded-lg border border-sky-500/40 px-4 py-2 text-sm text-sky-200 hover:bg-sky-500/10">
-            Зберегти чернетку (.json)
-          </button>
-          <button type="button" onClick={() => uploadRef.current?.click()} className="rounded-lg border border-white/20 px-4 py-2 text-sm hover:bg-white/10">
-            Відкрити чернетку (.json)
-          </button>
-          <input ref={uploadRef} type="file" accept="application/json,.json" className="hidden" onChange={importDraft} aria-label="Імпортувати JSON чернетку" />
           <button type="button" onClick={resetAll} className="rounded-lg border border-red-500/40 px-4 py-2 text-sm text-red-200 hover:bg-red-500/10">
             Очистити все
           </button>
@@ -388,9 +399,9 @@ export default function InterseasonDrawEditor({ catalog }: { catalog: DirectoryP
                 <div className="rounded-xl bg-white/5 p-3"><p className="text-slate-400">Доступні</p><p className="mt-1 text-2xl font-black">{getAvailablePlayerIds(draft).length}</p></div>
               </div>
               <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full bg-blue-500" style={{ width: `${(summary.pairCount / 32) * 100}%` }} /></div>
-              {summary.readyForPreview ? (
+              {previewState.preview ? (
                 <p className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-200">
-                  Усі пари сформовано. Сітка пройшла перевірку рушієм. Публікацію буде додано після підключення безпечного серверного API.
+                  Усі пари сформовано. Сітка пройшла перевірку рушієм. {publishingEnabled ? "Можна перейти до публікації." : "Публікація тут недоступна."}
                 </p>
               ) : <p className="text-sm text-slate-400">Сітку перевіримо рушієм автоматично після заповнення всіх пар.</p>}
               <h3 className="font-bold">Перші 16 слотів нижньої сітки</h3>
@@ -404,10 +415,12 @@ export default function InterseasonDrawEditor({ catalog }: { catalog: DirectoryP
                   </div>
                 ))}
               </div>
-              <p className="text-xs text-slate-500">В режимі 48 програвші з реальних пар не грають у L1: переходять до L2 та чекають переможених U2.</p>
+              {draft.format === 48 && <p className="text-xs text-slate-500">У форматі на 48 учасників гравці, які програли в U1, проходять L1 без гри та в L2 зустрічаються з гравцями, які програли в U2.</p>}
             </aside>
           </div>
         )}
+
+        </fieldset>
 
         {previewState.error && <p role="alert" className="rounded-lg border border-red-500/40 p-4 text-red-200">{previewState.error}</p>}
         {previewState.preview && (
@@ -415,7 +428,7 @@ export default function InterseasonDrawEditor({ catalog }: { catalog: DirectoryP
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-xl font-bold">Попередній перегляд повної сітки</h2>
-                <p className="mt-1 text-sm text-slate-400">Усі 6 раундів верхньої, 10 нижньої та гранд-фінал. Це не опублікований турнір.</p>
+                <p className="mt-1 text-sm text-slate-400">Усі 6 раундів верхньої, 10 нижньої та гранд-фінал. {publishedSlug ? "Турнір опубліковано." : "Це не опублікований турнір."}</p>
               </div>
               <div className="flex gap-2">
                 {([ ["both", "Разом"], ["upper", "Верхня"], ["lower", "Нижня"] ] as const).map(([key,label]) => (
@@ -452,6 +465,42 @@ export default function InterseasonDrawEditor({ catalog }: { catalog: DirectoryP
             </div>
           </section>
         )}
+
+        {publishingEnabled && summary.readyForPreview && previewState.preview && (
+          <section className="space-y-4 rounded-2xl border border-amber-400/30 bg-[#111b2b] p-4 md:p-6">
+            <h2 className="text-xl font-black text-amber-200">Публікація турніру</h2>
+            <p className="text-sm text-slate-300">Створює справжні 127 вузлів сітки та стартові матчі одним підтвердженням. До цього підтвердження жеребкування не записується в базу.</p>
+            {publishedSlug ? (
+              <div className="space-y-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4">
+                <p className="font-bold text-emerald-200">Турнір опубліковано.</p>
+                <Link href={`/interseason/${publishedSlug}`} className="font-semibold text-sky-300 underline">Відкрити публічну сітку</Link>
+              </div>
+            ) : (
+              <>
+                <div className="grid gap-3 md:grid-cols-2">
+                  <label className="text-sm text-slate-300">Назва турніру
+                    <input value={eventTitle} onChange={(e) => setEventTitle(e.target.value)} maxLength={150}
+                      placeholder="Міжсезонний кубок Iron League" className="mt-2 w-full rounded-lg border border-white/20 bg-[#0b192c] p-3 text-white" />
+                  </label>
+                  <label className="text-sm text-slate-300">Адреса (slug)
+                    <input value={eventSlug} onChange={(e) => setEventSlug(e.target.value)} maxLength={90}
+                      placeholder="interseason-cup-1" autoComplete="off" className="mt-2 w-full rounded-lg border border-white/20 bg-[#0b192c] p-3 text-white" />
+                  </label>
+                </div>
+                <label className="block max-w-md text-sm text-slate-300">Пароль адміністратора
+                  <input type="password" value={adminPassword} onChange={(e) => setAdminPassword(e.target.value)}
+                    autoComplete="off" className="mt-2 w-full rounded-lg border border-white/20 bg-[#0b192c] p-3 text-white" />
+                </label>
+                {publishError && <p role="alert" className="rounded-lg border border-red-500/40 p-3 text-sm text-red-200">{publishError}</p>}
+                <button type="button" disabled={publishing || !adminPassword || !eventSlug || !eventTitle}
+                  onClick={publishTournament} className="rounded-xl bg-amber-500 px-5 py-3 font-black text-slate-950 hover:bg-amber-400 disabled:opacity-40">
+                  {publishing ? "Публікуємо…" : "Опублікувати турнір"}
+                </button>
+              </>
+            )}
+          </section>
+        )}
+
       </div>
     </main>
   );
