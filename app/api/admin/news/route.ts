@@ -1,3 +1,5 @@
+import type { NextRequest } from "next/server";
+import { withLegacyAdminAccess } from "../../../../lib/admin-access-server";
 import { adminPasswordMatches } from "../../../../lib/admin-password-server";
 import { NextResponse } from "next/server";
 
@@ -88,8 +90,9 @@ function createSlug(title: string) {
 */
 
 export async function GET(
-  request: Request
+  request: NextRequest
 ) {
+  return withLegacyAdminAccess(request, async () => {
   try {
     const password =
       request.headers.get(
@@ -171,6 +174,7 @@ export async function GET(
       }
     );
   }
+  });
 }
 
 /*
@@ -182,8 +186,9 @@ export async function GET(
 */
 
 export async function POST(
-  request: Request
+  request: NextRequest
 ) {
+  return withLegacyAdminAccess(request, async () => {
   try {
     const body =
       (await request.json()) as NewsBody;
@@ -410,6 +415,7 @@ export async function POST(
       }
     );
   }
+  });
 }
 
 /*
@@ -421,8 +427,9 @@ export async function POST(
 */
 
 export async function PUT(
-  request: Request
+  request: NextRequest
 ) {
+  return withLegacyAdminAccess(request, async () => {
   try {
     const body =
       (await request.json()) as NewsBody;
@@ -734,6 +741,7 @@ export async function PUT(
       }
     );
   }
+  });
 }
 
 /*
@@ -745,8 +753,9 @@ export async function PUT(
 */
 
 export async function DELETE(
-  request: Request
+  request: NextRequest
 ) {
+  return withLegacyAdminAccess(request, async () => {
   try {
     const body =
       (await request.json()) as NewsBody;
@@ -834,4 +843,5 @@ export async function DELETE(
       }
     );
   }
+  });
 }

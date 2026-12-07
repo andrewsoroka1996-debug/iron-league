@@ -1,3 +1,5 @@
+import type { NextRequest } from "next/server";
+import { withLegacyAdminAccess } from "../../../../lib/admin-access-server";
 import { adminPasswordMatches } from "../../../../lib/admin-password-server";
 import { NextResponse } from "next/server";
 
@@ -24,7 +26,8 @@ type CloseUnplayedBody = {
   Підтримуються всі турніри та стадії.
 */
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
+  return withLegacyAdminAccess(request, async () => {
   try {
     const body =
       (await request.json()) as CloseUnplayedBody;
@@ -214,4 +217,5 @@ if (dry_run === false) {
       { status: 500 }
     );
   }
+  });
 }

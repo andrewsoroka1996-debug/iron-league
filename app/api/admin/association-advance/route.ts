@@ -1,3 +1,5 @@
+import type { NextRequest } from "next/server";
+import { withLegacyAdminAccess } from "../../../../lib/admin-access-server";
 import { adminPasswordMatches } from "../../../../lib/admin-password-server";
 import { randomUUID } from "crypto";
 
@@ -748,8 +750,9 @@ async function createSeries({
 */
 
 export async function POST(
-  request: Request
+  request: NextRequest
 ) {
+  return withLegacyAdminAccess(request, async () => {
   try {
     const body =
       (await request.json()) as {
@@ -1056,4 +1059,5 @@ export async function POST(
       }
     );
   }
+  });
 }

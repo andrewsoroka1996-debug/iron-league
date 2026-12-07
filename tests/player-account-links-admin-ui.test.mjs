@@ -16,7 +16,7 @@ test("new admin page stays behind PLAYER_ACCOUNTS_ENABLED", () => {
 });
 
 test("admin navigation links are opt-in in both responsive menus", () => {
-  const page = read("app/admin/page.tsx");
+  const page = read("app/admin/AdminClient.tsx");
   assert.equal((page.match(/href="\/admin\/player-accounts"/g) || []).length, 2);
   assert.equal((page.match(/process\.env\.NEXT_PUBLIC_PLAYER_ACCOUNT_LINKS_ADMIN_MENU === "true"/g) || []).length, 2);
 });

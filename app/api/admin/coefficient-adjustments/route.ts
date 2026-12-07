@@ -1,3 +1,5 @@
+import type { NextRequest } from "next/server";
+import { withLegacyAdminAccess } from "../../../../lib/admin-access-server";
 import { adminPasswordMatches } from "../../../../lib/admin-password-server";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "../../../../lib/supabase-admin";
@@ -101,7 +103,8 @@ async function responseWithCurrentState() {
   }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
+  return withLegacyAdminAccess(request, async () => {
   try {
     let body: RequestBody;
     try { body = (await request.json()) as RequestBody; }
@@ -160,4 +163,5 @@ export async function POST(request: Request) {
     console.error("COEFFICIENT ADJUSTMENTS ERROR:", error);
     return NextResponse.json({ success: false, error: "Помилка коригування коефіцієнтів. Перевірте міграцію та журнал сервера." }, { status: 500 });
   }
+  });
 }

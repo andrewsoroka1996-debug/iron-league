@@ -1,3 +1,5 @@
+import type { NextRequest } from "next/server";
+import { withLegacyAdminAccess } from "../../../../lib/admin-access-server";
 import { adminPasswordMatches } from "../../../../lib/admin-password-server";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
@@ -70,7 +72,8 @@ function unauthorizedResponse() {
 }
 
 // Адміністратор отримує список уже завантажених емблем.
-export async function GET(request: Request) {
+export async function GET(request: NextRequest) {
+  return withLegacyAdminAccess(request, async () => {
   if (!authorized(request.headers.get("x-admin-password"))) {
     return unauthorizedResponse();
   }
@@ -105,10 +108,12 @@ export async function GET(request: Request) {
       { status: 500 }
     );
   }
+  });
 }
 
 // Адміністратор завантажує нову емблему або замінює попередню.
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
+  return withLegacyAdminAccess(request, async () => {
   try {
     const formData = await request.formData();
 
@@ -279,10 +284,12 @@ export async function POST(request: Request) {
       { status: 500 }
     );
   }
+  });
 }
 
 // Видалення емблеми повертає на сайті стандартні ініціали гравця.
-export async function DELETE(request: Request) {
+export async function DELETE(request: NextRequest) {
+  return withLegacyAdminAccess(request, async () => {
   try {
     const body = (await request.json()) as Record<string, unknown>;
 
@@ -349,4 +356,5 @@ export async function DELETE(request: Request) {
       { status: 500 }
     );
   }
+  });
 }

@@ -1,3 +1,5 @@
+import type { NextRequest } from "next/server";
+import { withLegacyAdminAccess } from "../../../../lib/admin-access-server";
 import { adminPasswordMatches } from "../../../../lib/admin-password-server";
 import { NextResponse } from "next/server";
 
@@ -32,8 +34,9 @@ type PreviewBody = {
 */
 
 export async function POST(
-  request: Request
+  request: NextRequest
 ) {
+  return withLegacyAdminAccess(request, async () => {
   try {
     const body =
       (await request.json()) as PreviewBody;
@@ -208,4 +211,5 @@ export async function POST(
       }
     );
   }
+  });
 }

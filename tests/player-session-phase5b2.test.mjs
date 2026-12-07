@@ -47,13 +47,13 @@ test('cookie bridge is isolated per request; private headers preserved even with
   h.set('Vary','*'); markPrivateSessionResponse(h); assert.equal(h.get('Vary'),'*');
 });
 test('proxy builds final response after refresh, preserves cookies and never authorizes or handles APIs',()=>{
-  const s=src('proxy.ts'); assert.match(s,/matcher: \['\/account', '\/admin\/interseason-draw-preview', '\/admin\/interseason-results'\]/);
+  const s=src('proxy.ts'); assert.match(s,/matcher: \['\/account', '\/admin\/:path\*'\]/);
   assert.ok(s.indexOf('await session.client.auth.getClaims()')<s.indexOf('const response = next();'));
   assert.match(s,/session.applyAuthCookies\(response\)/); assert.match(s,/NextResponse.next\(\{ request: \{ headers: request.headers \}/);
   assert.doesNotMatch(s,/getSession\(|SUPABASE_SECRET_KEY|\.from\(|redirect\(/);
 });
 test('all production session readers retain getUser authorization and independent gates',()=>{
-  for(const path of ['app/account/page.tsx','app/admin/interseason-results/page.tsx','app/admin/interseason-draw-preview/page.tsx']) {
+  for(const path of ['app/account/page.tsx','lib/admin-access-page-server.ts']) {
     const s=src(path); assert.match(s,/await createPageSessionClient\(\)/); assert.match(s,/auth.getUser\(\)/); assert.match(s,/getDiscordProviderId/); assert.doesNotMatch(s,/auth.getSession\(/);
   }
   for(const path of ['lib/player-account-ownership-server.ts','lib/player-account-admin-access-server.ts','lib/player-account-link-server.ts','lib/player-profile-request-server.ts']) {

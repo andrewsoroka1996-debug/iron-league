@@ -1,3 +1,5 @@
+import type { NextRequest } from "next/server";
+import { withLegacyAdminAccess } from "../../../../lib/admin-access-server";
 import { adminPasswordMatches } from "../../../../lib/admin-password-server";
 import { NextResponse } from "next/server";
 
@@ -41,8 +43,9 @@ type DeleteTeamBody = {
 */
 
 export async function GET(
-  request: Request
+  request: NextRequest
 ) {
+  return withLegacyAdminAccess(request, async () => {
   try {
     const { searchParams } =
       new URL(request.url);
@@ -132,6 +135,7 @@ export async function GET(
       }
     );
   }
+  });
 }
 
 /*
@@ -145,8 +149,9 @@ export async function GET(
 */
 
 export async function POST(
-  request: Request
+  request: NextRequest
 ) {
+  return withLegacyAdminAccess(request, async () => {
   try {
     const body =
       (await request.json()) as CreateTeamBody;
@@ -358,6 +363,7 @@ export async function POST(
       }
     );
   }
+  });
 }
 
 /*
@@ -373,8 +379,9 @@ export async function POST(
 */
 
 export async function PATCH(
-  request: Request
+  request: NextRequest
 ) {
+  return withLegacyAdminAccess(request, async () => {
   try {
     const body =
       (await request.json()) as UpdateTeamBody;
@@ -726,6 +733,7 @@ export async function PATCH(
       }
     );
   }
+  });
 }
 
 /*
@@ -737,8 +745,9 @@ export async function PATCH(
 */
 
 export async function DELETE(
-  request: Request
+  request: NextRequest
 ) {
+  return withLegacyAdminAccess(request, async () => {
   try {
     const body =
       (await request.json()) as DeleteTeamBody;
@@ -846,4 +855,5 @@ export async function DELETE(
       }
     );
   }
+  });
 }

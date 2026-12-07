@@ -1,3 +1,5 @@
+import type { NextRequest } from "next/server";
+import { withLegacyAdminAccess } from "../../../../lib/admin-access-server";
 import { adminPasswordMatches } from "../../../../lib/admin-password-server";
 import { NextResponse } from "next/server";
 
@@ -22,7 +24,8 @@ function respond(data: object, status = 200) {
   });
 }
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
+  return withLegacyAdminAccess(request, async () => {
   try {
     const body = (await request.json()) as {
       password?: string;
@@ -140,4 +143,5 @@ export async function POST(request: Request) {
       error: error instanceof Error ? error.message : "Помилка фіналізації",
     }, 500);
   }
+  });
 }

@@ -1,3 +1,4 @@
+import { requireAdminPage } from "../../../lib/admin-access-page-server";
 import { notFound } from "next/navigation";
 import { playerAccountsEnabled } from "../../../lib/player-account-access-policy";
 import { playerApprovalEnabled } from "../../../lib/player-profile-request-server";
@@ -7,8 +8,9 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 /** The page exposes no requests without a separate password-checked POST. */
-export default function PlayerAccountsAdminPage() {
+export default async function PlayerAccountsAdminPage() {
   if (!playerAccountsEnabled(process.env.PLAYER_ACCOUNTS_ENABLED)) notFound();
+  await requireAdminPage();
 
   return (
     <main className="min-h-screen bg-[#030711] px-4 py-8 text-white sm:py-12">

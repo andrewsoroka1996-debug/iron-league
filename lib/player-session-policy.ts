@@ -18,6 +18,7 @@ export function productionSessionConfig(env: Env, host: string | null, proto: st
 export function shouldRefreshPlayerPage(path: string, origin: string, method: string, env: Env, cookieNames: readonly string[]) {
   if (origin !== ORIGIN || method !== 'GET' || !cookieNames.some(name => SESSION_COOKIE.test(name))) return false;
   if (path === '/account') return env.PLAYER_ACCOUNTS_ENABLED === 'true';
+  if ((path === '/admin' || path.startsWith('/admin/')) && env.IRON_LEAGUE_ADMIN_DISCORD_REQUIRED === 'true') return true;
   if (path === '/admin/interseason-draw-preview' || path === '/admin/interseason-results') {
     return env.IRON_LEAGUE_INTERSEASON_WRITE_ENABLED === 'true' &&
       env.IRON_LEAGUE_INTERSEASON_SCHEMA_VERIFIED === 'true' &&

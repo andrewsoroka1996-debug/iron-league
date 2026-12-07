@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { compareAdminPassword } from '../lib/admin-password-policy.ts';
 const read = path => readFileSync(path, 'utf8');
 const routes = [
@@ -239,7 +239,7 @@ test('old 512 and 1024 limits remain; legacy limit 4096 fails closed', () => {
   for (const bad of [0,-1,NaN,Infinity,1.5]) assert.equal(compareAdminPassword('a','a',bad),false);
 });
 test('all 43 admin routes retain 66 exported methods and use only the shared password verifier', () => {
-  assert.deepEqual(readdirSync('app/api/admin').sort(),routes.map(r=>r[0]));
+  assert.deepEqual(readdirSync('app/api/admin').filter(name=>existsSync(`app/api/admin/${name}/route.ts`)).sort(),routes.map(r=>r[0]));
   let total=0;
   for(const [name,methods,kind] of routes){
     const s=read(`app/api/admin/${name}/route.ts`);
@@ -259,8 +259,8 @@ test('server-only wrapper owns secret access, account handlers delegate with exi
     assert.match(s,/adminPasswordValid\(input\.password\)/);
   }
 });
-test('public reads remain available and no global proxy/login requirement is introduced', () => {
+test('formerly open GETs retain their password-free handler logic; public clients use separate endpoints', () => {
   for(const name of openReads){const s=read(`app/api/admin/${name}/route.ts`);const from=s.indexOf('export async function GET');const part=s.slice(from).split(/export async function (?:POST|PUT|PATCH|DELETE)\b/)[0];assert.doesNotMatch(part,/adminPasswordMatches\(|withPlayerAccountAdminDiscordGuard\(/,name);}
-  const proxy=read('proxy.ts');assert.match(proxy,/matcher: \['\/account', '\/admin\/interseason-draw-preview', '\/admin\/interseason-results'\]/);
-  for(const file of ['components/AssociationCupCalendar.tsx','components/AssociationCupPlayoffBracket.tsx']) assert.match(read(file),/\/api\/admin\/association-playoff/);
+  const proxy=read('proxy.ts');assert.match(proxy,/matcher: \['\/account', '\/admin\/:path\*'\]/);
+  for(const file of ['components/AssociationCupCalendar.tsx','components/AssociationCupPlayoffBracket.tsx']) assert.match(read(file),/\/api\/public\/association-playoff/);
 });

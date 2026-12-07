@@ -1,3 +1,5 @@
+import type { NextRequest } from "next/server";
+import { withLegacyAdminAccess } from "../../../../lib/admin-access-server";
 import { NextResponse } from "next/server";
 
 import {
@@ -28,8 +30,9 @@ import {
 */
 
 export async function GET(
-  request: Request
+  request: NextRequest
 ) {
+  return withLegacyAdminAccess(request, async () => {
   try {
     const {
       searchParams,
@@ -211,4 +214,5 @@ if (season === 3) {
       }
     );
   }
+  });
 }

@@ -1,3 +1,5 @@
+import type { NextRequest } from "next/server";
+import { withLegacyAdminAccess } from "../../../../lib/admin-access-server";
 import { NextResponse } from "next/server";
 
 import { supabaseAdmin } from "../../../../lib/supabase-admin";
@@ -87,8 +89,9 @@ function getNextRoundSlot(
 }
 
 export async function GET(
-  request: Request
+  request: NextRequest
 ) {
+  return withLegacyAdminAccess(request, async () => {
   try {
     const { searchParams } =
       new URL(request.url);
@@ -793,4 +796,5 @@ export async function GET(
       }
     );
   }
+  });
 }

@@ -1,3 +1,5 @@
+import type { NextRequest } from "next/server";
+import { withLegacyAdminAccess } from "../../../../lib/admin-access-server";
 import { adminPasswordMatches } from "../../../../lib/admin-password-server";
 import { NextResponse } from "next/server";
 import { loadEuropeanSuperCupState } from "../../../../lib/european-super-cup-server";
@@ -5,7 +7,8 @@ import { loadEuropeanSuperCupState } from "../../../../lib/european-super-cup-se
 export const dynamic = "force-dynamic";
 
 /** Read-only eligibility preview; creation is independently validated in /api/admin/match. */
-export async function GET(request: Request) {
+export async function GET(request: NextRequest) {
+  return withLegacyAdminAccess(request, async () => {
   if (!adminPasswordMatches(request.headers.get("x-admin-password"))) {
     return NextResponse.json({ success: false, error: "Невірний пароль адміністратора" }, { status: 401 });
   }
@@ -25,4 +28,5 @@ export async function GET(request: Request) {
       { status: 500 }
     );
   }
+  });
 }

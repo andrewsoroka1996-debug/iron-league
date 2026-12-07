@@ -1,10 +1,8 @@
+import { requireAdminPage } from "../../../lib/admin-access-page-server";
 import Link from "next/link";
 import { interseasonResultsEnabled } from "../../../lib/interseason-result-contract.mjs";
 import { notFound } from "next/navigation";
-import { createPageSessionClient } from "../../../lib/player-session-page-server";
 import { interseasonWriteEnabled } from "../../../lib/interseason-write-gate.mjs";
-import { getDiscordProviderId } from "../../../lib/discord-identity-provider-id";
-import { adminDiscordIdentityAllowed } from "../../../lib/player-account-admin-access-policy";
 import type { Metadata } from "next";
 import InterseasonDrawEditor from "./InterseasonDrawEditor";
 import { players } from "../../../data/players";
@@ -24,22 +22,7 @@ export default async function InterseasonDrawPreviewPage() {
   const isLocal = process.env.NODE_ENV === "development";
   const canPublish = interseasonWriteEnabled(process.env);
   if (!isLocal && !canPublish) notFound();
-  if (!isLocal) {
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-    const allowed = process.env.IRON_LEAGUE_PLAYER_ADMIN_DISCORD_IDS;
-    if (!url || !key || !allowed) notFound();
-    try {
-      const client = await createPageSessionClient();
-      if (!client) notFound();
-      const { data, error } = await client.auth.getUser();
-      if (error || !data.user) notFound();
-      const discord = data.user.identities?.find((identity) => identity.provider === "discord");
-      if (!adminDiscordIdentityAllowed(getDiscordProviderId(discord), allowed)) notFound();
-    } catch {
-      notFound();
-    }
-  }
+  await requireAdminPage(!isLocal);
   // Fail visibly on a broken dynamic catalog; never silently show an incomplete roster.
   const approved = dynamicProfilesEnabled() ? await listDynamicPlayers() : [];
   const catalog = mergePlayerDirectory(players, approved);

@@ -1,3 +1,5 @@
+import type { NextRequest } from "next/server";
+import { withLegacyAdminAccess } from "../../../../lib/admin-access-server";
 import { adminPasswordMatches } from "../../../../lib/admin-password-server";
 import { randomUUID } from "node:crypto";
 
@@ -19,7 +21,8 @@ const allowedFormats: Record<string, string> = {
   "image/webp": "webp",
 };
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
+  return withLegacyAdminAccess(request, async () => {
   try {
     const formData = await request.formData();
     const password = formData.get("password");
@@ -139,4 +142,5 @@ export async function POST(request: Request) {
       { status: 500 }
     );
   }
+  });
 }

@@ -1,3 +1,5 @@
+import type { NextRequest } from "next/server";
+import { withLegacyAdminAccess } from "../../../../lib/admin-access-server";
 import { adminPasswordMatches } from "../../../../lib/admin-password-server";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "../../../../lib/supabase-admin";
@@ -8,7 +10,8 @@ import { getMatchResultRevertSafety } from "../../../../lib/match-result-revert-
   Завантажує вже збережений матч/результат
   із Supabase.
 */
-export async function GET(request: Request) {
+export async function GET(request: NextRequest) {
+  return withLegacyAdminAccess(request, async () => {
   try {
     const { searchParams } = new URL(request.url);
 
@@ -102,6 +105,7 @@ export async function GET(request: Request) {
       }
     );
   }
+  });
 }
 
 /*
@@ -109,7 +113,8 @@ export async function GET(request: Request) {
   Вносить або змінює результат
   ВЖЕ ІСНУЮЧОГО матчу календаря.
 */
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
+  return withLegacyAdminAccess(request, async () => {
   try {
     const body = await request.json();
 
@@ -378,4 +383,5 @@ if (match.status === "closed_unplayed") {
       }
     );
   }
+  });
 }

@@ -1,3 +1,5 @@
+import type { NextRequest } from "next/server";
+import { withLegacyAdminAccess } from "../../../../lib/admin-access-server";
 import { adminPasswordMatches } from "../../../../lib/admin-password-server";
 import { randomUUID } from "crypto";
 
@@ -68,8 +70,9 @@ const QUARTERFINAL_DRAW = [
 */
 
 export async function POST(
-  request: Request
+  request: NextRequest
 ) {
+  return withLegacyAdminAccess(request, async () => {
   try {
     /*
       ========================================
@@ -679,4 +682,5 @@ export async function POST(
       }
     );
   }
+  });
 }

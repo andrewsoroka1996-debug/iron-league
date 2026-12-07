@@ -488,7 +488,7 @@ export default function AssociationCupCalendar({
 
                 const response =
                   await fetch(
-                    `/api/admin/association-playoff?${params.toString()}`,
+                    `/api/public/association-playoff?${params.toString()}`,
                     {
                       cache:
                         "no-store",
@@ -559,7 +559,7 @@ export default function AssociationCupCalendar({
 
                 const response =
                   await fetch(
-                    `/api/admin/association-series?${params.toString()}`,
+                    `/api/public/association-series?${params.toString()}`,
                     {
                       cache:
                         "no-store",

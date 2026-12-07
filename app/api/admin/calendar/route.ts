@@ -1,3 +1,5 @@
+import type { NextRequest } from "next/server";
+import { withLegacyAdminAccess } from "../../../../lib/admin-access-server";
 import { adminPasswordMatches } from "../../../../lib/admin-password-server";
 import { NextResponse } from "next/server";
 
@@ -59,8 +61,9 @@ function shufflePlayers(
   сезону та дивізіону з Supabase.
 */
 export async function GET(
-  request: Request
+  request: NextRequest
 ) {
+  return withLegacyAdminAccess(request, async () => {
   try {
     const { searchParams } =
       new URL(request.url);
@@ -168,6 +171,7 @@ export async function GET(
       }
     );
   }
+  });
 }
 
 /*
@@ -184,8 +188,9 @@ export async function GET(
     Сезону 4
 */
 export async function POST(
-  request: Request
+  request: NextRequest
 ) {
+  return withLegacyAdminAccess(request, async () => {
   try {
     const body =
       await request.json();
@@ -605,4 +610,5 @@ export async function POST(
       }
     );
   }
+  });
 }

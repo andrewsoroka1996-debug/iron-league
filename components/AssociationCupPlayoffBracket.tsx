@@ -396,7 +396,7 @@ export default function AssociationCupPlayoffBracket({
 
       const response =
         await fetch(
-          `/api/admin/association-playoff?${params.toString()}`,
+          `/api/public/association-playoff?${params.toString()}`,
           {
             cache:
               "no-store",

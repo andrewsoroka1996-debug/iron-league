@@ -24,4 +24,4 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ['/account', '/admin/interseason-draw-preview', '/admin/interseason-results'] };
+export const config = { matcher: ['/account', '/admin/:path*'] };

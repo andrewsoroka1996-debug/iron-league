@@ -1,3 +1,5 @@
+import type { NextRequest } from "next/server";
+import { withLegacyAdminAccess } from "../../../../lib/admin-access-server";
 import { adminPasswordMatches } from "../../../../lib/admin-password-server";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "../../../../lib/supabase-admin";
@@ -63,7 +65,8 @@ function parseSchedule(dateInput: string | null | undefined, timeInput: string |
   return { date, time };
 }
 
-export async function GET(request: Request) {
+export async function GET(request: NextRequest) {
+  return withLegacyAdminAccess(request, async () => {
   try {
     const url = new URL(request.url);
     if (!authorized(request.headers.get("x-admin-password"))) {
@@ -110,9 +113,11 @@ export async function GET(request: Request) {
     console.error("WEEKLY FEATURED GET:", error);
     return NextResponse.json({ error: "Помилка завантаження матчів тижня. Перевірте SQL-міграцію." }, { status: 500 });
   }
+  });
 }
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
+  return withLegacyAdminAccess(request, async () => {
   try {
     const body = await request.json() as WriteBody;
     if (!authorized(body.password)) {
@@ -155,9 +160,11 @@ export async function POST(request: Request) {
     console.error("WEEKLY FEATURED POST:", error);
     return NextResponse.json({ error: "Помилка збереження матчів тижня" }, { status: 500 });
   }
+  });
 }
 
-export async function DELETE(request: Request) {
+export async function DELETE(request: NextRequest) {
+  return withLegacyAdminAccess(request, async () => {
   try {
     const body = await request.json() as WriteBody;
     if (!authorized(body.password)) {
@@ -174,4 +181,5 @@ export async function DELETE(request: Request) {
     console.error("WEEKLY FEATURED DELETE:", error);
     return NextResponse.json({ error: "Не вдалося прибрати матч із головної" }, { status: 500 });
   }
+  });
 }

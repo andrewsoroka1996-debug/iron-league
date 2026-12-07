@@ -68,7 +68,7 @@ test('completed tournament remains read-only with actual champion and finalist',
 test('page and read API deny access before privileged database read, no dev bypass',()=>{
   const page=src('app/admin/interseason-results/page.tsx'),api=src('app/api/admin/interseason-results-view/route.ts');
   assert.match(page,/if \(!interseasonResultsEnabled\(process.env\)\) notFound\(\)/);
-  assert.match(page,/client.auth.getUser\(\)/);assert.match(page,/adminDiscordIdentityAllowed\(getDiscordProviderId\(discord\),allowed\)/);
+  assert.match(page,/await requireAdminPage\(true\)/);const guard=src("lib/admin-access-page-server.ts");assert.match(guard,/client.auth.getUser\(\)/);assert.match(guard,/adminDiscordIdentityAllowed\(getDiscordProviderId\(identity\), process.env.IRON_LEAGUE_PLAYER_ADMIN_DISCORD_IDS\)/);
   assert.doesNotMatch(page,/NODE_ENV|supabaseAdmin/);
   assert.ok(api.indexOf('if (!interseasonResultsEnabled')<api.indexOf('return withPlayerAccountAdminDiscordGuard'));
   assert.ok(api.indexOf('return withPlayerAccountAdminDiscordGuard')<api.indexOf('supabaseAdmin.from'));
