@@ -11,9 +11,11 @@ import { adminDiscordIdentityAllowed } from "./player-account-admin-access-polic
  * Config: IRON_LEAGUE_PLAYER_ADMIN_DISCORD_IDS="<verified snowflake>,..."
  * No allowlist => 404, including if the account feature is enabled.
  */
+export type VerifiedAdminActor = { userId: string; discordId: string };
+
 export async function withPlayerAccountAdminDiscordGuard(
   request: NextRequest,
-  continueWithPasswordCheck: () => Promise<NextResponse>,
+  continueWithPasswordCheck: (actor: VerifiedAdminActor) => Promise<NextResponse>,
 ): Promise<NextResponse> {
   const allowedIds = process.env.IRON_LEAGUE_PLAYER_ADMIN_DISCORD_IDS;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -56,9 +58,9 @@ export async function withPlayerAccountAdminDiscordGuard(
     );
     const discordId = getDiscordProviderId(discordIdentity || null);
 
-    const result = !adminDiscordIdentityAllowed(discordId, allowedIds)
+    const result = error || !data.user?.id || !discordId || !adminDiscordIdentityAllowed(discordId, allowedIds)
       ? respond(403, "Для адміністрування потрібен дозволений Discord-акаунт")
-      : await continueWithPasswordCheck();
+      : await continueWithPasswordCheck({ userId: data.user.id, discordId });
 
     // Preserve refreshed/cleared Supabase SSR cookies from the verifier.
     for (const write of cookieWrites) write(result);

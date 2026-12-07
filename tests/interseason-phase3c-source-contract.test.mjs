@@ -25,7 +25,9 @@ test('public pages use server-only Supabase reads, no write methods or user-prov
   const server=src('lib/interseason-public-data.ts');
   assert.match(server,/import 'server-only'/);
   assert.match(server,/\.in\('status', PUBLISHED\)/);
-  assert.doesNotMatch(server,/\.insert\(|\.update\(|\.delete\(|\.rpc\(/);
+  assert.doesNotMatch(server,/\.insert\(|\.update\(|\.delete\(/);
+  assert.equal((server.match(/\.rpc\(/g) || []).length, 1);
+  assert.match(server,/\.rpc\('il_interseason_snapshot_v1'/);
   const page=src('app/interseason/[slug]/page.tsx');
   assert.match(page,/preparePublishedInterseasonView/);
   assert.match(page,/tournament\.kind !== 'double_elimination'/);
