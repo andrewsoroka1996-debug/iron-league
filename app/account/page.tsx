@@ -1,7 +1,6 @@
 import Link from "next/link";
 import PublicDiscordSignOut from "../../components/player-account/PublicDiscordSignOut";
-import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import { createPageSessionClient } from "../../lib/player-session-page-server";
 import { notFound } from "next/navigation";
 import { getDiscordProviderId } from "../../lib/discord-identity-provider-id";
 import {
@@ -36,22 +35,8 @@ async function loadHubState(): Promise<HubState> {
   if (!url || !key) return { kind: "unavailable" };
 
   try {
-    const store = await cookies();
-    const client = createServerClient(url, key, {
-      cookies: {
-        getAll: () => store.getAll(),
-        setAll(changes) {
-          try {
-            for (const { name, value, options } of changes) {
-              store.set(name, value, options);
-            }
-          } catch {
-            // Server Components may not write refresh cookies. Do not grant
-            // access on refresh failure: getUser() remains the auth gate.
-          }
-        },
-      },
-    });
+    const client = await createPageSessionClient();
+    if (!client) return { kind: "unavailable" };
 
     const { data: auth, error: authError } = await client.auth.getUser();
     if (authError || !auth.user) {

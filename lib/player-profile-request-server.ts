@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createHash, timingSafeEqual } from "node:crypto";
-import { createServerClient } from "@supabase/ssr";
+import { createRequestSession } from "./player-session-server";
 import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
 import { ACCOUNT_JSON_MAX_BYTES, checkAccountPost, readAccountJson } from "./player-account-request-policy";
@@ -47,36 +47,14 @@ function respond(body: Record<string, unknown>, status: number) {
 }
 
 function sessionFor(request: NextRequest) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) return null;
-  const writes: Array<(res: NextResponse) => void> = [];
-  const headersToSet: Record<string, string> = {};
-  const client = createServerClient(url, key, {
-    cookies: {
-      getAll: () => request.cookies.getAll(),
-      setAll(cookies, headers?: Record<string, string>) {
-        for (const { name, value, options } of cookies) {
-          request.cookies.set(name, value);
-          writes.push((res) => res.cookies.set(name, value, options));
-        }
-        if (headers) {
-          for (const [name, value] of Object.entries(headers)) {
-            headersToSet[name.toLowerCase()] = String(value);
-          }
-        }
-      },
-    },
-  });
+  const session = createRequestSession(request);
+  if (!session) return null;
   const reply = (body: Record<string, unknown>, status: number) => {
-    const res = respond(body, status);
-    writes.forEach((write) => write(res));
-    for (const header of ["expires", "pragma"]) {
-      if (headersToSet[header]) res.headers.set(header, headersToSet[header]);
-    }
-    return res;
+    const response = respond(body, status);
+    session.applyAuthCookies(response);
+    return response;
   };
-  return { client, reply };
+  return { client: session.client, reply };
 }
 
 export async function handleApplicantRequest(request: NextRequest, method: "GET" | "POST") {

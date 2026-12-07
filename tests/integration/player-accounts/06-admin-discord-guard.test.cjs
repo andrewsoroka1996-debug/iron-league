@@ -51,12 +51,14 @@ test("both POST handlers run the Discord guard before admin password authenticat
 test("session guard uses Supabase getUser identity and preserves SSR cookies", () => {
   const content = load("lib/player-account-admin-access-server.ts");
   assert.match(content, /import "server-only"/);
-  assert.match(content, /createServerClient/);
+  assert.match(content, /createRequestSession\(request\)/);
+  const bridge = load("lib/player-session-server.ts");
+  assert.match(bridge, /createServerClient/);
   assert.match(content, /await client\.auth\.getUser\(\)/);
   assert.match(content, /getDiscordProviderId\(discordIdentity/);
   assert.match(content, /adminDiscordIdentityAllowed\(discordId, allowedIds\)/);
-  assert.match(content, /cookieWrites\.push/);
-  assert.match(content, /for \(const write of cookieWrites\) write\(result\)/);
+  assert.match(bridge, /bridge\.apply/);
+  assert.match(content, /applyAuthCookies\(result\)/);
   assert.match(content, /Cache-Control/);
   const verify = content.indexOf("await client.auth.getUser()");
   const guarded = content.indexOf(": await continueWithPasswordCheck({ userId: data.user.id, discordId })");

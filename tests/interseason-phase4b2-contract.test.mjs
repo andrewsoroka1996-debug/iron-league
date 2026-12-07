@@ -40,7 +40,8 @@ test('shared Discord guard uses verified Auth identity and retains existing call
   assert.match(guard,/client.auth.getUser\(\)/);
   assert.match(guard,/adminDiscordIdentityAllowed\(discordId, allowedIds\)/);
   assert.match(guard,/continueWithPasswordCheck\(\{ userId: data.user.id, discordId \}\)/);
-  assert.match(guard,/for \(const write of cookieWrites\) write\(result\)/);
+  assert.match(guard,/applyAuthCookies\(result\)/);
+  assert.match(src('lib/player-session-server.ts'),/bridge\.apply/);
 });
 test('review SQL is blocked unconditionally and confines changes to interseason schema',()=>{
   const sql=src('sql/REVIEW-ONLY-interseason-phase4b2-results.sql');

@@ -1,6 +1,5 @@
 import { notFound } from 'next/navigation';
-import { cookies } from 'next/headers';
-import { createServerClient } from '@supabase/ssr';
+import { createPageSessionClient } from "../../../lib/player-session-page-server";
 import type { Metadata } from 'next';
 import { interseasonResultsEnabled } from '../../../lib/interseason-result-contract.mjs';
 import { getDiscordProviderId } from '../../../lib/discord-identity-provider-id';
@@ -20,8 +19,8 @@ export default async function InterseasonResultsPage() {
   const allowed = process.env.IRON_LEAGUE_PLAYER_ADMIN_DISCORD_IDS;
   if (!url || !key || !allowed) notFound();
   try {
-    const store = await cookies();
-    const client = createServerClient(url,key,{cookies:{getAll:()=>store.getAll(),setAll:()=>{}}});
+    const client = await createPageSessionClient();
+    if (!client) notFound();
     const {data,error} = await client.auth.getUser();
     if (error || !data.user) notFound();
     const discord = data.user.identities?.find(i=>i.provider==='discord');

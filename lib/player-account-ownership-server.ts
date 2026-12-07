@@ -1,6 +1,6 @@
 import "server-only";
 
-import { createServerClient } from "@supabase/ssr";
+import { createRequestSession } from "./player-session-server";
 import type { NextRequest, NextResponse } from "next/server";
 import { players } from "../data/players";
 import { getDiscordProviderId } from "./discord-identity-provider-id";
@@ -49,47 +49,10 @@ export async function checkPlayerOwnershipForRequest(
     validatedPlayerIds = new Set([profile.id]);
   }
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) {
-    return checked("unavailable");
-  }
-
-  // Capture any refreshed auth cookies. The caller must attach these to the
-  // final response, which always has private/no-store caching headers.
-  const pendingCookieWrites: Array<(response: NextResponse) => void> = [];
-  const refreshedHeaders: Record<string, string> = {};
-  const applyAuthCookies = (response: NextResponse) => {
-    for (const apply of pendingCookieWrites) apply(response);
-    for (const name of ["expires", "pragma"]) {
-      if (refreshedHeaders[name]) {
-        response.headers.set(name, refreshedHeaders[name]);
-      }
-    }
-    response.headers.set("Cache-Control", "private, no-store");
-    response.headers.set("Vary", "Cookie");
-  };
-
+  const session = createRequestSession(request);
+  if (!session) return checked("unavailable");
+  const { client: supabase, applyAuthCookies } = session;
   try {
-    const supabase = createServerClient(url, key, {
-      cookies: {
-        getAll: () => request.cookies.getAll(),
-        setAll(cookiesToSet, headers?: Record<string, string>) {
-          for (const { name, value, options } of cookiesToSet) {
-            request.cookies.set(name, value);
-            pendingCookieWrites.push((response) => {
-              response.cookies.set(name, value, options);
-            });
-          }
-          if (headers) {
-            for (const [name, value] of Object.entries(headers)) {
-              refreshedHeaders[name.toLowerCase()] = String(value);
-            }
-          }
-        },
-      },
-    });
-
     // Auth server validation. Never trust getSession().user for authorization.
     const { data: authData, error: authError } = await supabase.auth.getUser();
     if (authError || !authData.user) {

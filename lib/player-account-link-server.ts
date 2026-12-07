@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createHash, timingSafeEqual } from "node:crypto";
-import { createServerClient } from "@supabase/ssr";
+import { createRequestSession } from "./player-session-server";
 import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
 import { players } from "../data/players";
@@ -41,38 +41,14 @@ export function featureDisabledResponse() {
 }
 
 function userClient(request: NextRequest) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) return null;
-
-  const writes: Array<(response: NextResponse) => void> = [];
-  const updatedHeaders: Record<string, string> = {};
-  const client = createServerClient(url, key, {
-    cookies: {
-      getAll: () => request.cookies.getAll(),
-      setAll(cookies, headers?: Record<string, string>) {
-        for (const { name, value, options } of cookies) {
-          request.cookies.set(name, value);
-          writes.push((response) => response.cookies.set(name, value, options));
-        }
-        if (headers) {
-          for (const [name, value] of Object.entries(headers)) {
-            updatedHeaders[name.toLowerCase()] = String(value);
-          }
-        }
-      },
-    },
-  });
-
+  const session = createRequestSession(request);
+  if (!session) return null;
   const reply = (body: Record<string, unknown>, status: number) => {
     const response = respond(body, status);
-    for (const write of writes) write(response);
-    for (const header of ["expires", "pragma"]) {
-      if (updatedHeaders[header]) response.headers.set(header, updatedHeaders[header]);
-    }
+    session.applyAuthCookies(response);
     return response;
   };
-  return { client, reply };
+  return { client: session.client, reply };
 }
 
 /** User actions only use the logged-in user's RLS-scoped client. */
