@@ -80,7 +80,7 @@ test('UI confirmation uses existing POST only, no optimistic writes or browser p
   const ui=src('app/admin/interseason-results/InterseasonResultsManager.tsx');
   assert.match(ui,/window.confirm/);assert.match(ui,/setPassword\(''\)/);assert.match(ui,/if\(lock.current\)return;lock.current=true/);
   assert.equal((ui.match(/method:'POST'/g)||[]).length,1);
-  assert.match(ui,/fetch\('\/api\/admin\/interseason-results'/);assert.match(ui,/finally \{[\s\S]*?setData\(null\);[\s\S]*?await fetchView\(body.slug\)/);
+  assert.match(ui,/fetch\(reverting\?'\/api\/admin\/interseason-revert':'\/api\/admin\/interseason-results'/);assert.match(ui,/finally \{[\s\S]*?setData\(null\);[\s\S]*?await fetchView\(body.slug\)/);
   assert.doesNotMatch(ui,/localStorage|sessionStorage|indexedDB|supabaseAdmin|resolve-tie/);
   assert.match(src('app/admin/interseason-draw-preview/page.tsx'),/interseasonResultsEnabled\(process.env\) &&/);
 });

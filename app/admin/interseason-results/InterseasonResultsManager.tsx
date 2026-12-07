@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import PlayerEmblem from '../../../components/PlayerEmblem';
 import { canApproveInterseasonGame, filterInterseasonAdminNodes, makeInterseasonAdminCommand, type AdminNode, type AdminView } from '../../../lib/interseason-admin-view.mjs';
+import InterseasonRevertControl, { type RevertApply } from './InterseasonRevertControl';
+import type { RevertRequest } from '../../../lib/interseason-revert-plan.mjs';
 import type { InterseasonGame } from '../../../lib/interseason-result-plan.mjs';
 
 type EventItem = {slug:string; title:string; status:string; participant_count:number};
@@ -25,7 +27,7 @@ function Player({id,view,emblems}:{id:string|null;view:AdminView;emblems:Record<
   const name = nameOf(view,id);
   return <div className="flex min-w-0 flex-col items-center gap-2 text-center"><PlayerEmblem nickname={name} initials={name.slice(0,2).toUpperCase()} src={id && Object.hasOwn(emblems,id) ? emblems[id] : null}/><span className="max-w-full break-words text-sm font-bold">{name}</span></div>;
 }
-function GameForm({view,node,game,busy,onSave}:{view:AdminView;node:AdminNode;game:InterseasonGame;busy:boolean;onSave:(body:ResultRequest,password:string)=>Promise<void>}) {
+function GameForm({view,node,game,busy,onSave,onRevert}:{view:AdminView;node:AdminNode;game:InterseasonGame;busy:boolean;onSave:(body:ResultRequest,password:string)=>Promise<void>;onRevert?:RevertApply}) {
   const [a,setA]=useState(''); const [b,setB]=useState(''); const [password,setPassword]=useState('');
   const editable = canApproveInterseasonGame(view,node,game);
   const valid = /^\d{1,2}$/.test(a) && /^\d{1,2}$/.test(b);
@@ -40,7 +42,7 @@ function GameForm({view,node,game,busy,onSave}:{view:AdminView;node:AdminNode;ga
   return <div className="space-y-2 rounded-xl border border-white/10 bg-[#07101d] p-3">
     <p className="text-xs font-bold text-slate-400">Матч {game.leg_number} · {game.status==='approved'?'Підтверджено':'Очікує результату'}</p>
     <p className="break-words text-sm">{nameOf(view,game.player_a_id)} — {nameOf(view,game.player_b_id)}</p>
-    {game.status==='approved'?<p className="text-lg font-black text-emerald-300">{game.goals_a} : {game.goals_b}</p>:editable?<form onSubmit={submit} className="space-y-2" autoComplete="off">
+    {game.status==='approved'?<><p className="text-lg font-black text-emerald-300">{game.goals_a} : {game.goals_b}</p>{onRevert&&<InterseasonRevertControl view={view} game={game} busy={busy} onApply={onRevert}/>}</>:editable?<form onSubmit={submit} className="space-y-2" autoComplete="off">
       <fieldset disabled={busy} className="space-y-2">
         <div className="grid grid-cols-2 gap-2">
           <label className="min-w-0 text-xs text-slate-300">Голи: {nameOf(view,game.player_a_id)}<input aria-label={`Голи ${nameOf(view,game.player_a_id)}, ${node.id} матч ${game.leg_number}`} className={`${control} mt-1 w-full`} type="text" inputMode="numeric" pattern="[0-9]{1,2}" maxLength={2} required value={a} onChange={e=>setA(e.target.value)}/></label>
@@ -52,7 +54,7 @@ function GameForm({view,node,game,busy,onSave}:{view:AdminView;node:AdminNode;ga
     </form>:<p className="text-xs text-slate-400">Запис недоступний.</p>}
   </div>;
 }
-function TieCard({view,node,emblems,busy,onSave}:{view:AdminView;node:AdminNode;emblems:Record<string,string>;busy:boolean;onSave:(body:ResultRequest,password:string)=>Promise<void>}) {
+function TieCard({view,node,emblems,busy,onSave,onRevert}:{view:AdminView;node:AdminNode;emblems:Record<string,string>;busy:boolean;onSave:(body:ResultRequest,password:string)=>Promise<void>;onRevert?:RevertApply}) {
   return <article className="min-w-0 space-y-3 rounded-2xl border border-blue-400/20 bg-[#0b1729] p-4">
     <div className="flex flex-wrap justify-between gap-2 text-xs"><span className="font-bold text-blue-300">{node.id} · {node.legs===1?'1 матч':'2 матчі'}</span><span className={node.status==='tie-break-required'?'text-amber-300':'text-slate-300'}>{labels[node.status]??node.status}</span></div>
     <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
@@ -60,10 +62,10 @@ function TieCard({view,node,emblems,busy,onSave}:{view:AdminView;node:AdminNode;
     </div>
     {node.winnerId&&<p className="text-center text-xs font-bold text-emerald-300">{node.status==='bye'?'Автопрохід':'Переможець'}: {nameOf(view,node.winnerId)}</p>}
     {node.status==='tie-break-required'&&<p className="rounded-lg bg-amber-400/10 p-2 text-xs text-amber-200">Обидва результати збережено. Наступний матч не відкриється до рішення за регламентом.</p>}
-    {node.matches.map(g=><GameForm key={`${g.tie_key}:${g.leg_number}`} view={view} node={node} game={g} busy={busy} onSave={onSave}/>)}
+    {node.matches.map(g=><GameForm key={`${g.tie_key}:${g.leg_number}`} view={view} node={node} game={g} busy={busy} onSave={onSave} onRevert={onRevert}/>)}
   </article>;
 }
-export default function InterseasonResultsManager() {
+export default function InterseasonResultsManager({revertEnabled}:{revertEnabled:boolean}) {
   const [data,setData]=useState<ReadResponse|null>(null); const [slug,setSlug]=useState('');
   const [busy,setBusy]=useState(true); const lock=useRef(true);
   const [message,setMessage]=useState(''); const [error,setError]=useState('');
@@ -79,20 +81,22 @@ export default function InterseasonResultsManager() {
     try {accept(await fetchView(nextSlug));} catch(e){setError(e instanceof Error?e.message:'Не вдалося оновити стан');}
     finally{lock.current=false;setBusy(false);}
   }
-  async function save(body:ResultRequest,password:string) {
+  async function save(body:ResultRequest|RevertRequest,password:string) {
+    const reverting=body.command.kind==='revert-game';
+    if(reverting&&!revertEnabled)return;
     if(lock.current)return;lock.current=true;setBusy(true);setError('');setMessage('');
     let confirmed=false;
     try {
-      const response=await fetch('/api/admin/interseason-results',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,password})});
+      const response=await fetch(reverting?'/api/admin/interseason-revert':'/api/admin/interseason-results',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,password})});
       const result=await response.json();
       if(!response.ok||result.success!==true)throw new Error(typeof result.error==='string'?result.error:'Не вдалося підтвердити результат');
-      confirmed=true;setMessage('Результат підтверджено.');
+      confirmed=true;setMessage(reverting?'Результат скасовано.':'Результат підтверджено.');
     } catch(e){setError(`${e instanceof Error?e.message:'Помилка запиту'}. Стан буде перевірено повторно; автоматичного повтору запису немає.`);}
     finally {
       // Even a lost response can hide a committed transaction. Never retry a write.
       setData(null);
       try {const next=await fetchView(body.slug);if(!next.view||next.view.slug!==body.slug)throw new Error('Missing view');accept(next);}
-      catch {setError(confirmed?'Результат підтверджено, але стан не оновлено. Натисніть «Оновити».':'Не вдалося перевірити актуальний стан. Запис заблоковано до оновлення.');}
+      catch {setError(confirmed?'Операцію виконано, але стан не оновлено. Натисніть «Оновити».':'Не вдалося перевірити актуальний стан. Запис заблоковано до оновлення.');}
       finally{lock.current=false;setBusy(false);}
     }
   }
@@ -111,7 +115,7 @@ export default function InterseasonResultsManager() {
         <fieldset disabled={busy} className="grid gap-2 sm:grid-cols-4"><label className="text-xs text-slate-300">Сітка<select className={`${control} mt-1 w-full`} value={bracket} onChange={e=>{setBracket(e.target.value);setRound('');}}><option value="">Усі сітки</option><option value="U">Верхня</option><option value="L">Нижня</option><option value="G">Гранд-фінал</option></select></label><label className="text-xs text-slate-300">Раунд<select className={`${control} mt-1 w-full`} value={round} onChange={e=>setRound(e.target.value)}><option value="">Усі раунди</option>{rounds.map(r=><option key={r} value={r}>{r}</option>)}</select></label><label className="text-xs text-slate-300">Статус<select className={`${control} mt-1 w-full`} value={status} onChange={e=>setStatus(e.target.value)}><option value="">Усі статуси</option><option value="open">Доступні та частково зіграні</option>{Object.entries(labels).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label><label className="text-xs text-slate-300">Пошук гравця або пари<input className={`${control} mt-1 w-full`} value={query} maxLength={128} onChange={e=>setQuery(e.target.value)} placeholder="Нік або U1-2"/></label></fieldset>
         <p className="text-xs text-slate-400">Протистоянь: {nodes.length}. Порядок гравців у другому матчі зворотний; вводьте рахунок відповідно до підписів.</p>
         {!nodes.length&&<p className="text-sm text-slate-300">За вибраними фільтрами протистоянь немає.</p>}
-        <div className="grid gap-3 lg:grid-cols-2" key={`${view.slug}:${view.revision}`}>{nodes.map(node=><TieCard key={node.id} view={view} node={node} emblems={data?.emblems??{}} busy={busy} onSave={save}/>)}</div>
+        <div className="grid gap-3 lg:grid-cols-2" key={`${view.slug}:${view.revision}`}>{nodes.map(node=><TieCard key={node.id} view={view} node={node} emblems={data?.emblems??{}} busy={busy} onSave={save} onRevert={revertEnabled?save:undefined}/>)}</div>
       </>}
     </section></main>;
 }
