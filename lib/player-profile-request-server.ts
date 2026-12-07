@@ -5,6 +5,7 @@ import { createRequestSession } from "./player-session-server";
 import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
 import { ACCOUNT_JSON_MAX_BYTES, checkAccountPost, readAccountJson } from "./player-account-request-policy";
+import { applicationWriteFailure, confirmedApplicationDiscord } from "./player-application-decision-policy";
 import { getDiscordProviderId } from "./discord-identity-provider-id";
 import { players } from "../data/players";
 import { playerAccountsEnabled } from "./player-account-access-policy";
@@ -16,7 +17,7 @@ import {
 } from "./player-profile-request-policy";
 
 const TABLE = "player_profile_creation_requests";
-const APPROVAL_RPC = "admin_approve_new_player_profile";
+const APPROVAL_RPC = "admin_approve_new_player_profile_v53";
 const legacyIds = players.map((player) => player.id);
 const legacyNames = players.map((player) => player.nickname.normalize("NFC").trim().toLowerCase());
 const legacyIdSet = new Set(legacyIds.map((id) => id.toLowerCase()));
@@ -71,7 +72,8 @@ export async function handleApplicantRequest(request: NextRequest, method: "GET"
     const { data: auth, error: authError } = await client.auth.getUser();
     if (authError || !auth.user) return reply({ error: "Увійдіть через Discord" }, 401);
     const discordIdentity = auth.user.identities?.find((identity) => identity.provider === "discord");
-    if (!getDiscordProviderId(discordIdentity)) {
+    const verifiedDiscordId = getDiscordProviderId(discordIdentity);
+    if (!verifiedDiscordId) {
       return reply({ error: "Потрібен підтверджений Discord-акаунт" }, 403);
     }
 
@@ -97,14 +99,11 @@ export async function handleApplicantRequest(request: NextRequest, method: "GET"
       return reply({ error: "Нік: 3–32 символи (літери, цифри, пробіли, . _ -); примітка: до 500 символів" }, 400);
     }
 
-    // Soft per-user rate limit: at most 3 applications per rolling 24 hours.
-    const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-    const recent = await client.from(TABLE).select("id")
-      .eq("auth_user_id", auth.user.id).gte("created_at", since).limit(3);
-    if (recent.error) return reply({ error: unavailable }, 503);
-    if ((recent.data?.length ?? 0) >= 3) {
-      return reply({ error: "Забагато заявок за добу. Зверніться до організатора." }, 429);
+    if (legacyNameSet.has(nickname.toLowerCase())) {
+      return reply({ error: "Нікнейм уже зайнятий. Якщо це ваш профіль, подайте заявку на прив’язку." }, 409);
     }
+    // Shared rolling 24-hour quota and dynamic nickname checks are enforced
+    // by the v5.3 database trigger after acquiring the pending request slot.
 
     const [linked, existingLinkRequest, existingProfileRequest] = await Promise.all([
       client.from("player_discord_links").select("player_id")
@@ -125,15 +124,19 @@ export async function handleApplicantRequest(request: NextRequest, method: "GET"
       return reply({ error: "Вже існує прив'язка або активна заявка. Нову заявку створювати не потрібно." }, 409);
     }
 
-    // SQL v5.2 denies direct browser INSERT. This server-only writer uses
+    // Proposed SQL v5.3 denies direct browser INSERT. This server-only writer uses
     // only the getUser()-verified auth ID and validated fields, after the
-    // feature gate, Discord check, rate check and pending-slot checks.
+    // feature gate, Discord check and preliminary pending checks. The DB
+    // enforces the shared quota and slot atomically.
     const writer = adminClient();
     if (!writer) return reply({ error: unavailable }, 503);
     const { data, error } = await writer.from(TABLE)
-      .insert({ auth_user_id: auth.user.id, desired_nickname: nickname, note })
+      .insert({ auth_user_id: auth.user.id, desired_nickname: nickname, note, discord_user_id: verifiedDiscordId })
       .select("id, desired_nickname, note, status, created_at").single();
-    if (error) return reply({ error: "Заявку не створено. Перевірте, чи немає іншої активної заявки." }, 409);
+    if (error) {
+      const failure = applicationWriteFailure(error.code);
+      return reply({ error: failure.error }, failure.status);
+    }
     return reply({ request: data }, 201);
   } catch {
     return reply({ error: unavailable }, 503);
@@ -181,7 +184,7 @@ export async function handleAdminProfileRequest(request: NextRequest) {
   try {
     if (input.action === "list") {
       const { data, error } = await client.from(TABLE)
-        .select("id, auth_user_id, desired_nickname, note, created_at, status")
+        .select("id, auth_user_id, discord_user_id, desired_nickname, note, created_at, status")
         .eq("status", "pending").order("created_at", { ascending: true }).limit(30);
       if (error) return respond({ error: unavailable }, 503);
       const enriched = [];
@@ -197,7 +200,8 @@ export async function handleAdminProfileRequest(request: NextRequest) {
             nickname: row.desired_nickname,
             note: row.note,
             createdAt: row.created_at,
-            discordId: getDiscordProviderId(discord),
+            discordId: confirmedApplicationDiscord(row.discord_user_id, getDiscordProviderId(discord), row.discord_user_id)
+              ? row.discord_user_id : null,
             discordName: typeof discord?.identity_data?.name === "string"
               ? discord.identity_data.name : null,
           };
@@ -212,12 +216,12 @@ export async function handleAdminProfileRequest(request: NextRequest) {
       const expectedDiscordId = input.expectedDiscordId;
       if (typeof requestId !== "string" ||
           !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId) ||
-          typeof expectedDiscordId !== "string" || !/^\d{15,22}$/.test(expectedDiscordId)) {
+          typeof expectedDiscordId !== "string" || !/^\d{17,20}$/.test(expectedDiscordId)) {
         return respond({ error: "Некоректна заявка або Discord ID" }, 400);
       }
 
       const { data: pending, error: pendingError } = await client.from(TABLE)
-        .select("id, auth_user_id, desired_nickname, status")
+        .select("id, auth_user_id, discord_user_id, desired_nickname, status")
         .eq("id", requestId).maybeSingle();
       if (pendingError) return respond({ error: unavailable }, 503);
       if (!pending || pending.status !== "pending") {
@@ -239,7 +243,8 @@ export async function handleAdminProfileRequest(request: NextRequest) {
       const verifiedDiscordId = userError ? null : getDiscordProviderId(
         authRecord.user?.identities?.find((identity) => identity.provider === "discord"),
       );
-      if (!verifiedDiscordId || verifiedDiscordId !== expectedDiscordId) {
+      if (!verifiedDiscordId || verifiedDiscordId !== expectedDiscordId ||
+          !confirmedApplicationDiscord(pending.discord_user_id, verifiedDiscordId, expectedDiscordId)) {
         return respond({ error: "Discord ID відсутній або змінився. Оновіть заявки." }, 409);
       }
 

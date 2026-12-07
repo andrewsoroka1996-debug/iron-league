@@ -73,7 +73,7 @@ export default function PlayerAccountLinksAdminPanel({ allowApprovals }: { allow
       setError("Для відхилення введіть причину від 5 до 500 символів.");
       return;
     }
-    if (action === "approve" && !/^\d{15,22}$/.test(request.discordId ?? "")) {
+    if (action === "approve" && !/^\d{17,20}$/.test(request.discordId ?? "")) {
       setError("Не вдалося перевірити числовий Discord ID. Схвалення заблоковано.");
       return;
     }
@@ -86,7 +86,9 @@ export default function PlayerAccountLinksAdminPanel({ allowApprovals }: { allow
     setMessage("");
     setError("");
     try {
-      await post({ action, requestId: request.id, reason: action === "reject" ? reason : null });
+      await post({ action, requestId: request.id, reason: action === "reject" ? reason : null,
+        expectedDiscordId: action === "approve" ? request.discordId : null,
+        expectedPlayerId: action === "approve" ? request.playerId : null });
       setMessage(action === "approve" ? "Заявку схвалено." : "Заявку відхилено.");
       try {
         const data = await post({ action: "list" });
@@ -149,7 +151,7 @@ export default function PlayerAccountLinksAdminPanel({ allowApprovals }: { allow
 
         {requests?.map((request) => {
           const reason = reasons[request.id] ?? "";
-          const verifiedDiscordId = /^\d{15,22}$/.test(request.discordId ?? "");
+          const verifiedDiscordId = /^\d{17,20}$/.test(request.discordId ?? "");
           return (
             <article key={request.id} className="rounded-2xl border border-white/10 bg-[#07101d] p-4 sm:p-6">
               <div className="grid gap-3 text-sm sm:grid-cols-2">

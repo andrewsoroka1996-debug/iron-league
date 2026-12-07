@@ -29,7 +29,7 @@ test("admin UI uses the password checked POST API without browser persistence", 
   assert.doesNotMatch(panel, /localStorage|sessionStorage|document\.cookie|SUPABASE_SECRET_KEY/);
   assert.match(panel, /"approve" \| "reject"/);
   assert.match(panel, /window\.confirm\(/);
-  assert.match(panel, /\^\\d\{15,22\}\$/);
+  assert.match(panel, /\^\\d\{17,20\}\$/);
 });
 
 test("existing server API retains admin authentication and atomic RPC", () => {

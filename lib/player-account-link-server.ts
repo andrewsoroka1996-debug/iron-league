@@ -6,6 +6,7 @@ import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
 import { players } from "../data/players";
 import { ACCOUNT_JSON_MAX_BYTES, checkAccountPost, readAccountJson } from "./player-account-request-policy";
+import { applicationWriteFailure, confirmedApplicationDiscord } from "./player-application-decision-policy";
 import { getDiscordProviderId } from "./discord-identity-provider-id";
 import {
   existingPlayerApplicationsEnabled,
@@ -69,7 +70,8 @@ export async function handlePlayerLinkRequest(request: NextRequest, method: "GET
     const { data: auth, error: authError } = await client.auth.getUser();
     if (authError || !auth.user) return reply({ error: "Необхідно увійти через Discord" }, 401);
     const discordIdentity = auth.user.identities?.find((identity) => identity.provider === "discord");
-    if (!getDiscordProviderId(discordIdentity)) {
+    const verifiedDiscordId = getDiscordProviderId(discordIdentity);
+    if (!verifiedDiscordId) {
       return reply({ error: "Потрібен підтверджений вхід через Discord" }, 403);
     }
 
@@ -119,17 +121,20 @@ export async function handlePlayerLinkRequest(request: NextRequest, method: "GET
       return reply({ error: "У вас уже є прив'язка або активна заявка. Перевірте статус поданих заявок." }, 409);
     }
 
-    // Direct browser INSERT is denied by SQL v5.2. This privileged writer is
+    // Direct browser INSERT is denied by the proposed SQL v5.3. This privileged writer is
     // reached only after getUser(), verified Discord identity, validation and
     // the server-side feature gate. Never pass client-supplied auth_user_id.
     const writer = privilegedClient();
     if (!writer) return reply({ error: errorText }, 503);
     // A pending request NEVER grants player ownership.
     const { data, error } = await writer.from("player_discord_link_requests")
-      .insert({ auth_user_id: auth.user.id, player_id: playerId })
+      .insert({ auth_user_id: auth.user.id, player_id: playerId, discord_user_id: verifiedDiscordId })
       .select("id, player_id, status, created_at")
       .single();
-    if (error) return reply({ error: "Заявку не створено. Можливо, вже є заявка на розгляді." }, 409);
+    if (error) {
+      const failure = applicationWriteFailure(error.code);
+      return reply({ error: failure.error }, failure.status);
+    }
     return reply({ request: data }, 201);
   } catch {
     return reply({ error: errorText }, 503);
@@ -152,7 +157,7 @@ function privilegedClient() {
   return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 
-/** Existing ADMIN_PASSWORD authenticates the admin; Discord never grants admin rights. */
+/** The route requires the Discord admin guard before this password check. */
 export async function handleAdminLinkRequest(request: NextRequest) {
   if (!dynamicLinkFeatureEnabled()) return featureDisabledResponse();
   const gate = checkAccountPost(request, process.env, "application/json", ACCOUNT_JSON_MAX_BYTES);
@@ -177,7 +182,7 @@ export async function handleAdminLinkRequest(request: NextRequest) {
   try {
     if (action.action === "list") {
       const { data, error } = await admin.from("player_discord_link_requests")
-        .select("id,auth_user_id,player_id,status,created_at")
+        .select("id,auth_user_id,player_id,discord_user_id,status,created_at")
         .eq("status", "pending").order("created_at", { ascending: true }).limit(30);
       if (error) return respond({ error: errorText }, 503);
       const rows = data ?? [];
@@ -195,7 +200,8 @@ export async function handleAdminLinkRequest(request: NextRequest) {
             playerId: row.player_id,
             authUserId: row.auth_user_id,
             createdAt: row.created_at,
-            discordId: getDiscordProviderId(discord),
+            discordId: confirmedApplicationDiscord(row.discord_user_id, getDiscordProviderId(discord), row.discord_user_id)
+              ? row.discord_user_id : null,
             discordName: typeof discord?.identity_data?.name === "string"
               ? discord.identity_data.name : null,
           };
@@ -209,25 +215,36 @@ export async function handleAdminLinkRequest(request: NextRequest) {
     // client. Requests remain separate from the approved ownership table.
     const { data: pendingRequest, error: pendingError } = await admin
       .from("player_discord_link_requests")
-      .select("auth_user_id,player_id,status")
+      .select("auth_user_id,player_id,discord_user_id,status")
       .eq("id", action.requestId)
       .maybeSingle();
     if (pendingError) return respond({ error: errorText }, 503);
     if (!pendingRequest || pendingRequest.status !== "pending") {
       return respond({ error: "Заявка не знайдена або вже розглянута" }, 409);
     }
-    if (action.action === "approve" && !knownPlayerIds.has(pendingRequest.player_id)) {
+    if (action.action === "approve" && (!knownPlayerIds.has(pendingRequest.player_id) ||
+        action.expectedPlayerId !== pendingRequest.player_id)) {
       return respond({ error: "Профіль відсутній у довіднику гравців" }, 409);
     }
 
+    if (action.action === "approve") {
+      const { data: authRecord, error: userError } = await admin.auth.admin.getUserById(pendingRequest.auth_user_id);
+      const current = userError ? null : getDiscordProviderId(authRecord.user?.identities?.find((identity) => identity.provider === "discord"));
+      if (!confirmedApplicationDiscord(pendingRequest.discord_user_id, current, action.expectedDiscordId)) {
+        return respond({ error: "Discord ID змінився або не підтверджений. Оновіть список заявок." }, 409);
+      }
+    }
     // Atomic transaction in PostgreSQL; the function derives Discord ID from
     // auth.identities, checks uniqueness and records an admin decision.
-    const { data, error } = await admin.rpc("admin_decide_player_discord_link", {
+    const { data, error } = await admin.rpc("admin_decide_player_discord_link_v53", {
       p_request_id: action.requestId,
       p_action: action.action,
       p_reason: action.reason,
+      p_expected_discord_id: action.expectedDiscordId,
+      p_expected_player_id: action.expectedPlayerId,
     });
     if (error) return respond({ error: "Не вдалося змінити статус. Перевірте, чи заявка ще очікує і чи профіль вільний." }, 409);
+    if (data !== (action.action === "approve" ? "approved" : "rejected")) return respond({ error: errorText }, 503);
     return respond({ status: data }, 200);
   } catch {
     return respond({ error: errorText }, 503);

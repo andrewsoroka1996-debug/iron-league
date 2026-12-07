@@ -31,9 +31,9 @@ export function decideLinkRequest(input: {
 
 export function parseAdminLinkAction(input: unknown):
   | { action: "list" }
-  | { action: "approve" | "reject"; requestId: string; reason: string | null }
+  | { action: "approve" | "reject"; requestId: string; reason: string | null; expectedDiscordId: string | null; expectedPlayerId: string | null }
   | null {
-  if (!input || typeof input !== "object") return null;
+  if (!input || typeof input !== "object" || Array.isArray(input)) return null;
   const record = input as Record<string, unknown>;
   if (record.action === "list") return { action: "list" };
   if (record.action !== "approve" && record.action !== "reject") return null;
@@ -44,9 +44,15 @@ export function parseAdminLinkAction(input: unknown):
   const reason = typeof record.reason === "string" ? record.reason.trim() : "";
   if (reason.length > 500) return null;
   if (record.action === "reject" && reason.length < 5) return null;
+  const expectedDiscordId = record.action === "approve" && typeof record.expectedDiscordId === "string" ? record.expectedDiscordId : null;
+  const expectedPlayerId = record.action === "approve" && typeof record.expectedPlayerId === "string" ? record.expectedPlayerId : null;
+  if (record.action === "approve" && (!expectedDiscordId || !/^\d{17,20}$/.test(expectedDiscordId) ||
+      !expectedPlayerId || expectedPlayerId.length > 128)) return null;
   return {
     action: record.action,
     requestId: record.requestId,
     reason: reason || null,
+    expectedDiscordId,
+    expectedPlayerId,
   };
 }

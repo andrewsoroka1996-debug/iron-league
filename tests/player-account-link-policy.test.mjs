@@ -38,8 +38,8 @@ test("admin list action only accepted exactly", () => {
   assert.equal(parseAdminLinkAction({ action: "unknown" }), null);
 });
 test("approval requires valid UUID", () => {
-  assert.deepEqual(parseAdminLinkAction({ action: "approve", requestId: "b0136af4-f070-4bd5-b015-70d8c30ee4e3" }), {
-    action: "approve", requestId: "b0136af4-f070-4bd5-b015-70d8c30ee4e3", reason: null,
+  assert.deepEqual(parseAdminLinkAction({ action: "approve", requestId: "b0136af4-f070-4bd5-b015-70d8c30ee4e3", expectedDiscordId: "123456789012345678", expectedPlayerId: "andrew-sm" }), {
+    action: "approve", requestId: "b0136af4-f070-4bd5-b015-70d8c30ee4e3", reason: null, expectedDiscordId: "123456789012345678", expectedPlayerId: "andrew-sm",
   });
   assert.equal(parseAdminLinkAction({ action: "approve", requestId: "bad" }), null);
 });

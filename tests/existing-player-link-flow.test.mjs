@@ -36,6 +36,6 @@ test("statuses and existing API preserve admin-only approval", () => {
   assert.match(linkApi, /handlePlayerLinkRequest/);
   assert.match(server, /client\.auth\.getUser\(\)/);
   assert.match(server, /knownPlayerIds\.has\(playerId\)/);
-  assert.match(server, /admin\.rpc\("admin_decide_player_discord_link"/);
+  assert.match(server, /admin\.rpc\("admin_decide_player_discord_link_v53"/);
   assert.match(profilePage, /href="\/account\/link-player"/);
 });

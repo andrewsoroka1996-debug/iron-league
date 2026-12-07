@@ -52,7 +52,7 @@ export default function NewProfileRequestsAdminPanel({ password, allowApprovals 
 
   async function approve(request: RequestRow) {
     if (busy) return;
-    if (!/^\d{15,22}$/.test(request.discordId ?? "")) {
+    if (!/^\d{17,20}$/.test(request.discordId ?? "")) {
       setError("Неможливо схвалити без перевіреного числового Discord ID.");
       return;
     }
@@ -123,7 +123,7 @@ export default function NewProfileRequestsAdminPanel({ password, allowApprovals 
           </div>
           {request.note && <p className="rounded-lg border border-white/10 p-3 text-sm text-white/75">Примітка: {request.note}</p>}
           <p className="text-xs text-amber-200">Перед схваленням перевірте особу та чи немає іншого профілю. Схвалення створює окремий профіль і прив'язку, але не зараховує до турніру. Серверна функція схвалення за замовчуванням вимкнена.</p>
-          {allowApprovals && <button type="button" disabled={busy || !/^\d{15,22}$/.test(request.discordId ?? "")}
+          {allowApprovals && <button type="button" disabled={busy || !/^\d{17,20}$/.test(request.discordId ?? "")}
             onClick={() => void approve(request)}
             className="rounded-xl border border-emerald-400/40 bg-emerald-600/20 px-4 py-3 text-sm font-bold text-emerald-100 disabled:opacity-40">
             Схвалити та створити профіль

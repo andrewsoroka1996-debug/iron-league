@@ -29,6 +29,6 @@ test("no production admin Supabase client is overwritten", () => {
 });
 test("Discord admin list uses provider ID, not identity UUID", () => {
   const link = source("lib/player-account-link-server.ts");
-  assert.match(link, /discordId: getDiscordProviderId\(discord\)/);
+  assert.match(link, /discordId: confirmedApplicationDiscord\(row\.discord_user_id, getDiscordProviderId\(discord\), row\.discord_user_id\)/);
   assert.doesNotMatch(link, /discordId: discord\?\.id/);
 });

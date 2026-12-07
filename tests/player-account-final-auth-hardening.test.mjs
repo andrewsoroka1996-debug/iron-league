@@ -55,5 +55,5 @@ test("the hardened patch does not alter SQL, OAuth callbacks or feature flags", 
   assert.match(hub, /playerAccountsEnabled\(process\.env\.PLAYER_ACCOUNTS_ENABLED\)\) notFound\(\)/);
   assert.match(links, /dynamicLinkFeatureEnabled\(\)/);
   assert.match(links, /adminPasswordValid\(input\.password\)/);
-  assert.match(links, /admin\.rpc\("admin_decide_player_discord_link"/);
+  assert.match(links, /admin\.rpc\("admin_decide_player_discord_link_v53"/);
 });
