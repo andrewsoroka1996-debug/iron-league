@@ -1,6 +1,6 @@
 import "server-only";
 
-import { createHash, timingSafeEqual } from "node:crypto";
+import { adminPasswordMatches } from "./admin-password-server";
 import { createRequestSession } from "./player-session-server";
 import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
@@ -142,11 +142,7 @@ export async function handlePlayerLinkRequest(request: NextRequest, method: "GET
 }
 
 function adminPasswordValid(input: unknown): boolean {
-  const expected = process.env.ADMIN_PASSWORD;
-  if (typeof input !== "string" || input.length > 1024 || !expected) return false;
-  const left = createHash("sha256").update(input).digest();
-  const right = createHash("sha256").update(expected).digest();
-  return timingSafeEqual(left, right);
+  return adminPasswordMatches(input, 1024);
 }
 
 function privilegedClient() {

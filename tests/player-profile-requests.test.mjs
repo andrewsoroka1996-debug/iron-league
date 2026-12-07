@@ -35,7 +35,7 @@ test('applicant endpoint cannot create profile; admin approval is a separately g
 
 test('admin action remains password-gated; approval independently disabled by default', () => {
   const server = read('lib/player-profile-request-server.ts');
-  assert.match(server, /timingSafeEqual/);
+  assert.match(server, /adminPasswordMatches\(value, 1024\)/);
   assert.match(server, /adminPasswordValid\(input\.password\)/);
   assert.match(server, /\.eq\("status", "pending"\)\.select\("id"\)/);
   assert.match(server, /\.auth\.admin\.getUserById/);

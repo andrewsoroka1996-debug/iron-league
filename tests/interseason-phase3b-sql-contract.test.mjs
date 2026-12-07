@@ -41,7 +41,7 @@ test('read-only pre/post checks and API fail-closed feature gate',()=>{
   assert.doesNotMatch(noComments(pre+post),/\b(?:INSERT|UPDATE|DELETE|ALTER|DROP|CREATE)\b/i);
   assert.match(route,/interseasonWriteEnabled\(process\.env\)/);
   assert.match(route,/withPlayerAccountAdminDiscordGuard/);
-  assert.match(route,/timingSafeEqual/);
-  assert.match(route,/ADMIN_PASSWORD/);
+  assert.match(route,/adminPasswordMatches\(candidate, 512\)/);
+  assert.match(route,/lib\/admin-password-server/);
   assert.match(route,/request\.headers\.get\('origin'\)/);
 });

@@ -1,3 +1,4 @@
+import { adminPasswordMatches } from "../../../../lib/admin-password-server";
 import { NextResponse } from "next/server";
 
 import { getAssociationLeague } from "../../../../lib/association-league";
@@ -32,7 +33,7 @@ export async function POST(request: Request) {
       confirmCoefficientsFinal?: boolean;
     };
 
-    if (!process.env.ADMIN_PASSWORD || body.password !== process.env.ADMIN_PASSWORD) {
+    if (!adminPasswordMatches(body.password)) {
       return respond({ success: false, error: "Невірний пароль адміністратора" }, 401);
     }
 

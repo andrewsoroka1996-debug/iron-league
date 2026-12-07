@@ -1,3 +1,4 @@
+import { adminPasswordMatches } from "../../../../lib/admin-password-server";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "../../../../lib/supabase-admin";
 import { calculateCoefficients, type CoefficientMatch } from "../../../../lib/calculate-coefficients";
@@ -106,7 +107,7 @@ export async function POST(request: Request) {
     try { body = (await request.json()) as RequestBody; }
     catch { return NextResponse.json({ success: false, error: "Некоректний JSON" }, { status: 400 }); }
 
-    if (!process.env.ADMIN_PASSWORD || body.password !== process.env.ADMIN_PASSWORD) {
+    if (!adminPasswordMatches(body.password)) {
       return NextResponse.json({ success: false, error: "Невірний пароль адміністратора" }, { status: 401 });
     }
     if (body.season !== 3) {

@@ -1,3 +1,4 @@
+import { adminPasswordMatches } from "../../../../lib/admin-password-server";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "../../../../lib/supabase-admin";
 import { getMatchResultRevertSafety } from "../../../../lib/match-result-revert-safety";
@@ -123,18 +124,9 @@ export async function POST(request: Request) {
       away_goals,
     } = body;
 
-    /*
-      Пароль береться з .env.local:
-
-      ADMIN_PASSWORD=66666666
-
-      66666666 у тебе замінено
-      на справжній пароль.
-    */
+    // Пароль перевіряється лише на сервері.
     if (
-      !process.env.ADMIN_PASSWORD ||
-      password !==
-        process.env.ADMIN_PASSWORD
+      !adminPasswordMatches(password)
     ) {
       return NextResponse.json(
         {

@@ -1,4 +1,5 @@
-import { timingSafeEqual, createHash } from 'node:crypto';
+import { adminPasswordMatches } from "../../../../lib/admin-password-server";
+import { createHash } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { withPlayerAccountAdminDiscordGuard, type VerifiedAdminActor } from '../../../../lib/player-account-admin-access-server';
 import { interseasonReplacementEnabled, parseInterseasonReplacementRequest } from '../../../../lib/interseason-replacement-plan.mjs';
@@ -20,10 +21,7 @@ function reply(status: number, payload: Record<string, unknown>) {
 }
 function fail(status: number, error: string) { return reply(status, { error }); }
 function passwordMatches(candidate: unknown) {
-  const expected = process.env.ADMIN_PASSWORD;
-  if (!expected || typeof candidate !== 'string' || candidate.length > 512) return false;
-  const a = Buffer.from(candidate, 'utf8'), b = Buffer.from(expected, 'utf8');
-  return a.length === b.length && timingSafeEqual(a, b);
+  return adminPasswordMatches(candidate, 512);
 }
 async function handle(request: NextRequest, actor: VerifiedAdminActor) {
   if (request.headers.get('origin') !== request.nextUrl.origin) return fail(403, 'Недозволене джерело запиту');

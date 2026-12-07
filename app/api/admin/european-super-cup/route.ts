@@ -1,3 +1,4 @@
+import { adminPasswordMatches } from "../../../../lib/admin-password-server";
 import { NextResponse } from "next/server";
 import { loadEuropeanSuperCupState } from "../../../../lib/european-super-cup-server";
 
@@ -5,8 +6,7 @@ export const dynamic = "force-dynamic";
 
 /** Read-only eligibility preview; creation is independently validated in /api/admin/match. */
 export async function GET(request: Request) {
-  if (!process.env.ADMIN_PASSWORD ||
-      request.headers.get("x-admin-password") !== process.env.ADMIN_PASSWORD) {
+  if (!adminPasswordMatches(request.headers.get("x-admin-password"))) {
     return NextResponse.json({ success: false, error: "Невірний пароль адміністратора" }, { status: 401 });
   }
 

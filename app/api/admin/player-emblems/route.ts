@@ -1,3 +1,4 @@
+import { adminPasswordMatches } from "../../../../lib/admin-password-server";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import sharp from "sharp";
@@ -28,13 +29,7 @@ type EmblemRow = {
 };
 
 function authorized(password: unknown): boolean {
-  const expected = process.env.ADMIN_PASSWORD;
-  return (
-    typeof password === "string" &&
-    typeof expected === "string" &&
-    expected.length > 0 &&
-    password === expected
-  );
+  return adminPasswordMatches(password);
 }
 
 function isValidImage(bytes: Uint8Array, mimeType: string): boolean {

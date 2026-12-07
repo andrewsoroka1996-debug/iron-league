@@ -1,4 +1,4 @@
-import { timingSafeEqual } from 'node:crypto';
+import { adminPasswordMatches } from "../../../../lib/admin-password-server";
 import { NextRequest, NextResponse } from 'next/server';
 import { players } from '../../../../data/players';
 import { dynamicProfilesEnabled, listDynamicPlayers } from '../../../../lib/dynamic-player-profiles-server';
@@ -21,11 +21,7 @@ function reply(status: number, error: string) {
   return response;
 }
 function safeAdminPassword(candidate: unknown) {
-  const expected = process.env.ADMIN_PASSWORD;
-  if (!expected || typeof candidate !== 'string' || candidate.length > 512) return false;
-  const a = Buffer.from(candidate, 'utf8');
-  const b = Buffer.from(expected, 'utf8');
-  return a.length === b.length && timingSafeEqual(a, b);
+  return adminPasswordMatches(candidate, 512);
 }
 
 async function handleProtectedPublication(request: NextRequest): Promise<NextResponse> {

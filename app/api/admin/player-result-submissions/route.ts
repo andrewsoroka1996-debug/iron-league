@@ -1,4 +1,4 @@
-import { timingSafeEqual } from "node:crypto";
+import { adminPasswordMatches } from "../../../../lib/admin-password-server";
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "../../../../lib/supabase-admin";
 import { ACCOUNT_JSON_MAX_BYTES, checkAccountPost, readAccountJson } from "../../../../lib/player-account-request-policy";
@@ -23,11 +23,7 @@ function response(body: Record<string, unknown>, status: number) {
 }
 
 function validPassword(provided: unknown): boolean {
-  const expected = process.env.ADMIN_PASSWORD;
-  if (!expected || typeof provided !== "string" || provided.length > 512) return false;
-  const a = Buffer.from(provided, "utf8");
-  const b = Buffer.from(expected, "utf8");
-  return a.length === b.length && timingSafeEqual(a, b);
+  return adminPasswordMatches(provided, 512);
 }
 
 /** POST-only: password never appears in URL, cookies, logs or browser storage. */

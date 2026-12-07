@@ -70,7 +70,7 @@ test("existing admin password checks remain in server-only handlers", () => {
   for (const file of ["lib/player-account-link-server.ts", "lib/player-profile-request-server.ts"]) {
     const content = load(file);
     assert.match(content, /adminPasswordValid\(input\.password\)/);
-    assert.match(content, /timingSafeEqual/);
+    assert.match(content, /adminPasswordMatches\((?:input|value), 1024\)/);
     assert.match(content, /SUPABASE_SECRET_KEY/);
   }
 });

@@ -1,3 +1,4 @@
+import { adminPasswordMatches } from "../../../../lib/admin-password-server";
 import { randomUUID } from "node:crypto";
 
 import { NextResponse } from "next/server";
@@ -22,9 +23,8 @@ export async function POST(request: Request) {
   try {
     const formData = await request.formData();
     const password = formData.get("password");
-    const expected = process.env.ADMIN_PASSWORD;
 
-    if (typeof password !== "string" || !expected || password !== expected) {
+    if (!adminPasswordMatches(password)) {
       return NextResponse.json(
         { error: "Невірний пароль адміністратора" },
         { status: 401 }

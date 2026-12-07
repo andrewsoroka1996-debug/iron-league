@@ -1,3 +1,4 @@
+import { adminPasswordMatches } from "../../../../lib/admin-password-server";
 import { randomUUID } from "crypto";
 
 import { NextResponse } from "next/server";
@@ -764,9 +765,7 @@ export async function POST(
     */
 
     if (
-      !process.env.ADMIN_PASSWORD ||
-      body.password !==
-        process.env.ADMIN_PASSWORD
+      !adminPasswordMatches(body.password)
     ) {
       return NextResponse.json(
         {

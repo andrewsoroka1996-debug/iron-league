@@ -1,3 +1,4 @@
+import { adminPasswordMatches } from "../../../../lib/admin-password-server";
 import { NextResponse } from "next/server";
 
 import { supabaseAdmin } from "../../../../lib/supabase-admin";
@@ -60,9 +61,7 @@ export async function POST(
     */
 
     if (
-      !process.env.ADMIN_PASSWORD ||
-      password !==
-        process.env.ADMIN_PASSWORD
+      !adminPasswordMatches(password)
     ) {
       return NextResponse.json(
         {

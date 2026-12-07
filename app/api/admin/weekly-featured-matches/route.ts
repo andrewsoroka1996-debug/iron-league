@@ -1,3 +1,4 @@
+import { adminPasswordMatches } from "../../../../lib/admin-password-server";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "../../../../lib/supabase-admin";
 
@@ -38,7 +39,7 @@ const matchFields = `id, season, competition, division, stage, group_name,
   status, played_at`;
 
 function authorized(password: string | null | undefined) {
-  return Boolean(process.env.ADMIN_PASSWORD) && password === process.env.ADMIN_PASSWORD;
+  return adminPasswordMatches(password);
 }
 
 function validSeason(value: unknown): value is number {
