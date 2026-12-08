@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { calendarProgress } from '../../lib/player-cabinet-progress.mjs';
+import PlayerCabinetProgress from './PlayerCabinetProgress';
 import type { CabinetTeams, CoopGame } from '../../lib/player-cabinet-teams.mjs';
 const statusLabels: Record<CoopGame['status'],string>={scheduled:'Заплановано',finished:'Підтверджено',closed_unplayed:'Закрито без гри',other:'Інший статус'};
 export default function PlayerCabinetTeams({teams,season}:{teams:CabinetTeams;season:number}) {
@@ -14,7 +16,10 @@ export default function PlayerCabinetTeams({teams,season}:{teams:CabinetTeams;se
         <p className="text-sm">Напарник: {coop.membership.partnerName??'Ще не призначено'}</p>
         {!coop.membership.partnerId&&<p className="text-sm text-amber-200">Склад команди неповний.</p>}
         <p className="text-xs text-white/70">Матчі поточної команди, а не підтвердження особистої участі. Результати попереднього складу не зараховуються автоматично до персональних показників.</p>
-        {coop.games.length===0?<p className="text-sm text-white/70">Матчі команди ще не створено.</p>:<div className="space-y-2">
+        <p className="text-sm font-semibold">Прогрес поточної команди (не особистий)</p>
+        <PlayerCabinetProgress progress={calendarProgress(coop.games)} />
+        <p className="text-xs text-white/70">Лише сформовані матчі команди, не прогрес усього турніру.</p>
+        {coop.games.length>0&&<div className="space-y-2">
           {[...coop.games].sort((a,b)=>Number(b.status==='scheduled')-Number(a.status==='scheduled')||a.key.localeCompare(b.key)).map(g=><div key={g.key} className="rounded-lg bg-[#14243a] p-3 text-sm">
             <p className="font-semibold">{g.opponentName}</p>
             <p className="text-xs text-white/70">{[g.stage,g.round!==null?`Пара ${g.round}`:null,g.isTiebreak?'Вирішальна гра':g.leg!==null?`Матч ${g.leg}`:null,g.home?'Вдома':'На виїзді'].filter(Boolean).join(' · ')}</p>

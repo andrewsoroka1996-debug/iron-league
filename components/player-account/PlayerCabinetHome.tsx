@@ -46,7 +46,7 @@ export default function PlayerCabinetHome({ nickname, profileHref, interseason, 
           <p className="text-xs text-white/60">Показано лише змагання, де вже є особисті матчі. Командна участь показана окремо. Майбутні особисті змагання без підтверджених пар тут не відображаються.</p>
         </section>
         <PlayerCabinetTeams teams={teams} season={seasonal.season} />
-        {(seasonal.kind === 'ready' || interseason.kind === 'ready') && <PlayerCabinetMatches games={combineCabinetGames(seasonal,interseason)} />}
+        {(seasonal.kind === 'ready' || interseason.kind === 'ready') && <PlayerCabinetMatches games={combineCabinetGames(seasonal,interseason)} partial={seasonal.kind !== 'ready' || interseason.kind !== 'ready'} />}
         <section className="space-y-4 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5">
           <h2 className="text-xl font-bold">Мої міжсезонні турніри</h2>
           {interseason.kind === 'not-ready' && <p className="text-sm text-white/70">Міжсезонні дані ще не підключено до кабінету.</p>}
