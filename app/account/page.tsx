@@ -10,6 +10,8 @@ import {
 import { profileApplicationsEnabled } from "../../lib/player-profile-request-server";
 import { publicDiscordAuthEnabled } from "../../lib/player-public-oauth-policy";
 import { resolvePublicPlayer } from "../../lib/dynamic-player-profiles-server";
+import { playerCabinetEnabled } from "../../lib/player-cabinet-interseason.mjs";
+import PlayerCabinetHome from "../../components/player-account/PlayerCabinetHome";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -19,7 +21,7 @@ type HubState =
   | { kind: "signed-out" }
   | { kind: "discord-required" }
   | { kind: "unlinked" }
-  | { kind: "linked"; href: string; nickname: string }
+  | { kind: "linked"; href: string; nickname: string; playerId: string }
   | { kind: "profile-unavailable" }
   | { kind: "unavailable" };
 
@@ -71,6 +73,7 @@ async function loadHubState(): Promise<HubState> {
     }
     return {
       kind: "linked",
+      playerId: profile.id,
       href: `/players/${encodeURIComponent(profile.id)}`,
       nickname: profile.nickname,
     };
@@ -82,6 +85,13 @@ async function loadHubState(): Promise<HubState> {
 export default async function PlayerAccountHomePage() {
   if (!playerAccountsEnabled(process.env.PLAYER_ACCOUNTS_ENABLED)) notFound();
   const state = await loadHubState();
+  // A separate opt-in; keep the existing account hub intact until activation.
+  // No privileged reader is imported until the server has verified the owner.
+  if (state.kind === "linked" && playerCabinetEnabled(process.env)) {
+    const { loadVerifiedCabinetInterseason } = await import("../../lib/player-cabinet-interseason-server");
+    const interseason = await loadVerifiedCabinetInterseason(state.playerId);
+    return <PlayerCabinetHome nickname={state.nickname} profileHref={state.href} interseason={interseason} />;
+  }
   const newApplicationsAvailable = profileApplicationsEnabled();
   const existingApplicationsAvailable = existingPlayerApplicationsEnabled(
     process.env.PLAYER_ACCOUNTS_ENABLED,
