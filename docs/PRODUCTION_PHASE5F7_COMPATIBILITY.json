@@ -1,0 +1,680 @@
+{
+  "version": 1,
+  "base_commit": "a05b215c700220d8208a90966cd07bc2272efc03",
+  "forward_order": [
+    "sql/REVIEW-ONLY-production-phase5f1-privileges.sql",
+    "sql/REVIEW-ONLY-production-phase5f2-f3-account-migration.sql",
+    "sql/REVIEW-ONLY-production-phase5f4-f5-interseason-migration.sql"
+  ],
+  "reverse_order": [
+    "sql/REVIEW-ONLY-production-phase5f6-reverse-5f4-f5.sql",
+    "sql/REVIEW-ONLY-production-phase5f6-reverse-5f2-f3.sql",
+    "sql/REVIEW-ONLY-production-phase5f6-reverse-5f1.sql"
+  ],
+  "checkpoints": [
+    {
+      "id": "S0",
+      "tables": 20,
+      "routines": 21,
+      "checks": [
+        "sql/READ_ONLY-production-phase5f1-preflight.sql",
+        "sql/READ_ONLY-production-phase5f2-preflight.sql",
+        "sql/READ_ONLY-production-phase5f3-preflight.sql",
+        "sql/READ_ONLY-production-phase5f5-preflight.sql",
+        "sql/READ_ONLY-production-phase5f6-data-baseline.sql"
+      ]
+    },
+    {
+      "id": "S1",
+      "tables": 20,
+      "routines": 21,
+      "checks": [
+        "sql/READ_ONLY-production-phase5f1-postflight.sql",
+        "sql/READ_ONLY-production-phase5f2-preflight.sql",
+        "sql/READ_ONLY-production-phase5f3-preflight.sql",
+        "sql/READ_ONLY-production-phase5f5-preflight.sql",
+        "sql/READ_ONLY-production-phase5f6-data-baseline.sql"
+      ]
+    },
+    {
+      "id": "S2",
+      "tables": 20,
+      "routines": 24,
+      "checks": [
+        "sql/READ_ONLY-production-phase5f2-postflight.sql",
+        "sql/READ_ONLY-production-phase5f3-postflight.sql",
+        "sql/READ_ONLY-production-phase5f5-preflight.sql",
+        "sql/READ_ONLY-production-phase5f6-data-baseline.sql"
+      ]
+    },
+    {
+      "id": "S3",
+      "tables": 26,
+      "routines": 29,
+      "checks": [
+        "sql/READ_ONLY-production-phase5f7-final-postflight.sql"
+      ]
+    }
+  ],
+  "source_hashes": {
+    "sql/REVIEW-ONLY-production-phase5f1-privileges.sql": "a9e2ae87dbfccafd0ed5851a6d63def315b97646f097da31d4c6171fbe107b57",
+    "sql/REVIEW-ONLY-production-phase5f2-f3-account-migration.sql": "f05397673bd08bac42f02b48cbb92b6aabca76934f3433edba6d6199850626b3",
+    "sql/REVIEW-ONLY-production-phase5f4-f5-interseason-migration.sql": "64c48b5cdf8c9d32894ee4074ecd4ad946b9eef43c86f8b4d45f2750f3bef83d",
+    "sql/REVIEW-ONLY-production-phase5f6-reverse-5f4-f5.sql": "067b8ff19275074ff42b115c8d665d8a17895d98e8f47d42cb6b0d0beea71631",
+    "sql/REVIEW-ONLY-production-phase5f6-reverse-5f2-f3.sql": "09ed0a992b22c22016c1edcfcd5461ea6c70d53011578565994f2c75a6ce5c2e",
+    "sql/REVIEW-ONLY-production-phase5f6-reverse-5f1.sql": "a4e1d1fad96d3a39030cb3e19c9d8f402adcf873d85b64e682a233fe31c986d5",
+    "sql/READ_ONLY-production-phase5f1-preflight.sql": "7f1128460e203d845fd640b2b962026c44ba3455d5f56541fabbb8200a24f1a9",
+    "sql/READ_ONLY-production-phase5f1-postflight.sql": "a1ecf9ae80b8a26a990c3fc0dac619b6da32f88f7f55a6f39e1854aa7b3fe3bd",
+    "sql/READ_ONLY-production-phase5f2-preflight.sql": "e1bd4c148dfb4581cd98c3afb095a673e19b5caeceedc211211b01760f13c2e4",
+    "sql/READ_ONLY-production-phase5f2-postflight.sql": "eb5ad7b9f1fa8e05f56977eb2619ec3efbf7ac23d7ccd70129c7fda839767e3e",
+    "sql/READ_ONLY-production-phase5f3-preflight.sql": "b9250dbdc5108adcc59f51b5a1abdd58d434381ab023a5edcdc76e5396ec072e",
+    "sql/READ_ONLY-production-phase5f3-postflight.sql": "1f3bd2a7dbd521657289a7326177391bebe6db8b2f3ab78e3d94dd70a4d99b6f",
+    "sql/READ_ONLY-production-phase5f4-preflight.sql": "a6ed12d43753071c274bbd4b49d8c5a5fa4c04aacda322c7f6d4eed59a4c819f",
+    "sql/READ_ONLY-production-phase5f4-postflight.sql": "08b24a98f96dc930ff0bb1b748481c03019a48ea72bc909cd33bab2a5c48d2bb",
+    "sql/READ_ONLY-production-phase5f5-preflight.sql": "41e6c6ffc331169ca7ae5acc2200b446e177e112464a15893b33ab80c88f30b6",
+    "sql/READ_ONLY-production-phase5f5-postflight.sql": "93f3368faaf3b2640f6dc7cf10e8ed1fa5d0cea2652a419d72d00388e799e721",
+    "sql/READ_ONLY-production-phase5f6-data-baseline.sql": "75516e0884bbd2407abd5c835b465ce057b9dd37498b272523bad17ec735d433"
+  },
+  "legacy_table_names": [
+    "association_league_finalizations",
+    "association_seed_ranks",
+    "coefficient_adjustment_events",
+    "coop_teams",
+    "featured_matches",
+    "il_legacy_players",
+    "il_pending_player_request_slots",
+    "il_prod_discord_allowlist_v1",
+    "il_prod_discord_signup_control_v2",
+    "match_result_revert_log",
+    "match_unplayed_close_log",
+    "matches",
+    "news",
+    "player_discord_link_requests",
+    "player_discord_links",
+    "player_emblems",
+    "player_profile_creation_requests",
+    "player_profiles",
+    "player_replacements",
+    "weekly_featured_matches"
+  ],
+  "new_table_names": [
+    "il_interseason_audit_events",
+    "il_interseason_awards",
+    "il_interseason_games",
+    "il_interseason_participants",
+    "il_interseason_ties",
+    "il_interseason_tournaments"
+  ],
+  "legacy_function_names": [
+    "admin_approve_new_player_profile",
+    "admin_close_match_unplayed",
+    "admin_decide_player_discord_link",
+    "admin_restore_match_result_atomic",
+    "admin_restore_match_unplayed",
+    "close_superseded_match_result_snapshot",
+    "finalize_unplayed_close_on_result",
+    "guard_closed_unplayed_late_result",
+    "il_guard_pending_player_request_slot",
+    "il_prod_before_user_created_allowlist_v1",
+    "il_prod_before_user_created_discord_v2",
+    "il_reject_legacy_profile_collision",
+    "il_validate_discord_link_target",
+    "protect_association_league_finalization",
+    "replace_player_in_division",
+    "replace_player_in_season",
+    "revert_player_replacement",
+    "rls_auto_enable",
+    "set_weekly_featured_match",
+    "set_weekly_featured_pair",
+    "sync_division_cup_winner"
+  ],
+  "new_function_names": [
+    "admin_approve_new_player_profile_v53",
+    "admin_decide_player_discord_link_v53",
+    "il_interseason_approve_result_v1",
+    "il_interseason_publish_draw_v1",
+    "il_interseason_replace_player_v1",
+    "il_interseason_revert_result_v1",
+    "il_interseason_snapshot_v1",
+    "il_verified_request_discord_v53"
+  ],
+  "functions": {
+    "il_verified_request_discord_v53": {
+      "args": [
+        {
+          "name": "p_user",
+          "type": "uuid"
+        },
+        {
+          "name": "p_expected",
+          "type": "text"
+        }
+      ],
+      "returns": "text",
+      "body_md5": "952d41380c7a9a241979d1c695bfac08",
+      "security": "invoker"
+    },
+    "il_guard_pending_player_request_slot": {
+      "args": [],
+      "returns": "trigger",
+      "body_md5": "3c370001fab165260e2e0e8dc975670f",
+      "security": "definer"
+    },
+    "admin_approve_new_player_profile_v53": {
+      "args": [
+        {
+          "name": "p_request_id",
+          "type": "uuid"
+        },
+        {
+          "name": "p_expected_discord_id",
+          "type": "text"
+        },
+        {
+          "name": "p_legacy_ids",
+          "type": "text[]"
+        },
+        {
+          "name": "p_legacy_nicknames",
+          "type": "text[]"
+        }
+      ],
+      "returns": "text",
+      "body_md5": "7b084656989e17e75a464d61a15a4d50",
+      "security": "definer"
+    },
+    "admin_decide_player_discord_link_v53": {
+      "args": [
+        {
+          "name": "p_request_id",
+          "type": "uuid"
+        },
+        {
+          "name": "p_action",
+          "type": "text"
+        },
+        {
+          "name": "p_reason",
+          "type": "text"
+        },
+        {
+          "name": "p_expected_discord_id",
+          "type": "text"
+        },
+        {
+          "name": "p_expected_player_id",
+          "type": "text"
+        }
+      ],
+      "returns": "text",
+      "body_md5": "15ef4ad9eeed477a0a8779e39577f666",
+      "security": "definer"
+    },
+    "il_interseason_publish_draw_v1": {
+      "args": [
+        {
+          "name": "p_payload",
+          "type": "jsonb"
+        }
+      ],
+      "returns": "uuid",
+      "body_md5": "19f3d881df8e919caa39822c0409fe28",
+      "security": "invoker"
+    },
+    "il_interseason_snapshot_v1": {
+      "args": [
+        {
+          "name": "p_slug",
+          "type": "text"
+        }
+      ],
+      "returns": "jsonb",
+      "body_md5": "db22f1fb7a2e12ae87d4e516840e48ad",
+      "security": "invoker"
+    },
+    "il_interseason_approve_result_v1": {
+      "args": [
+        {
+          "name": "p_slug",
+          "type": "text"
+        },
+        {
+          "name": "p_expected_revision",
+          "type": "integer"
+        },
+        {
+          "name": "p_expected_snapshot",
+          "type": "jsonb"
+        },
+        {
+          "name": "p_plan",
+          "type": "jsonb"
+        },
+        {
+          "name": "p_actor_user_id",
+          "type": "uuid"
+        },
+        {
+          "name": "p_actor_discord_id",
+          "type": "text"
+        }
+      ],
+      "returns": "integer",
+      "body_md5": "bddcef53c745e528f810fdbc6f107a72",
+      "security": "invoker"
+    },
+    "il_interseason_revert_result_v1": {
+      "args": [
+        {
+          "name": "p_slug",
+          "type": "text"
+        },
+        {
+          "name": "p_expected_revision",
+          "type": "integer"
+        },
+        {
+          "name": "p_expected_snapshot",
+          "type": "jsonb"
+        },
+        {
+          "name": "p_plan",
+          "type": "jsonb"
+        },
+        {
+          "name": "p_reason",
+          "type": "text"
+        },
+        {
+          "name": "p_actor_user_id",
+          "type": "uuid"
+        },
+        {
+          "name": "p_actor_discord_id",
+          "type": "text"
+        }
+      ],
+      "returns": "integer",
+      "body_md5": "51e547d386ac92a0124a8ea1e782f94e",
+      "security": "invoker"
+    },
+    "il_interseason_replace_player_v1": {
+      "args": [
+        {
+          "name": "p_slug",
+          "type": "text"
+        },
+        {
+          "name": "p_expected_revision",
+          "type": "integer"
+        },
+        {
+          "name": "p_expected_snapshot",
+          "type": "jsonb"
+        },
+        {
+          "name": "p_plan",
+          "type": "jsonb"
+        },
+        {
+          "name": "p_reason",
+          "type": "text"
+        },
+        {
+          "name": "p_actor_user_id",
+          "type": "uuid"
+        },
+        {
+          "name": "p_actor_discord_id",
+          "type": "text"
+        }
+      ],
+      "returns": "integer",
+      "body_md5": "82775c1d85982968be12b78f56537e1c",
+      "security": "invoker"
+    }
+  },
+  "application_rpc_callers": {
+    "admin_approve_new_player_profile_v53": [
+      "lib/player-profile-request-server.ts"
+    ],
+    "admin_decide_player_discord_link_v53": [
+      "lib/player-account-link-server.ts"
+    ],
+    "il_interseason_publish_draw_v1": [
+      "app/api/admin/interseason-publish/route.ts"
+    ],
+    "il_interseason_snapshot_v1": [
+      "lib/interseason-public-data.ts",
+      "app/api/admin/interseason-results/route.ts",
+      "app/api/admin/interseason-revert/route.ts",
+      "app/api/admin/interseason-replace/route.ts"
+    ],
+    "il_interseason_approve_result_v1": [
+      "app/api/admin/interseason-results/route.ts"
+    ],
+    "il_interseason_revert_result_v1": [
+      "app/api/admin/interseason-revert/route.ts"
+    ],
+    "il_interseason_replace_player_v1": [
+      "app/api/admin/interseason-replace/route.ts"
+    ]
+  },
+  "baseline_capture_utc": "2026-12-08T08:29:11.385944+00:00",
+  "baseline_stable_rows": [
+    {
+      "section": "01_data_digest",
+      "object_key": "auth.identities:binding",
+      "evidence": {
+        "sha256": "3ba4d1bbfcf699567a97c10a46e005df981ab3c18462191adb24294d364e5c29",
+        "row_count": 1
+      }
+    },
+    {
+      "section": "01_data_digest",
+      "object_key": "auth.users:ids",
+      "evidence": {
+        "sha256": "981a0eb001c277c8a6e216b9d498406fe6b33f047cbc21920a22a5101c895c72",
+        "row_count": 1
+      }
+    },
+    {
+      "section": "01_data_digest",
+      "object_key": "public.association_league_finalizations",
+      "evidence": {
+        "sha256": "8fdd04400213a82757c6f3051b3319db9038f3747fe7fe9014f5b9fb59c03fef",
+        "row_count": 1
+      }
+    },
+    {
+      "section": "01_data_digest",
+      "object_key": "public.association_seed_ranks",
+      "evidence": {
+        "sha256": "2a239a58740a3e16479658a0c17e537c984c95c2badf95ddb03235ba94a11290",
+        "row_count": 48
+      }
+    },
+    {
+      "section": "01_data_digest",
+      "object_key": "public.coefficient_adjustment_events",
+      "evidence": {
+        "sha256": "60e411b70b26395b9e68de182a9fac908b2c8c57ee144c1bebf55b12f826c21e",
+        "row_count": 10
+      }
+    },
+    {
+      "section": "01_data_digest",
+      "object_key": "public.coefficient_adjustments_current",
+      "evidence": {
+        "sha256": "4640a661ad6c79036d603440151b13ebd79a96e80cfea78e183174bdca7afc09",
+        "row_count": 9
+      }
+    },
+    {
+      "section": "01_data_digest",
+      "object_key": "public.coop_teams",
+      "evidence": {
+        "sha256": "d0408a7c95fbbd689db7237d5195a8a2efa12a5f26a56289e722dd740e8a7240",
+        "row_count": 16
+      }
+    },
+    {
+      "section": "01_data_digest",
+      "object_key": "public.featured_matches",
+      "evidence": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "row_count": 0
+      }
+    },
+    {
+      "section": "01_data_digest",
+      "object_key": "public.il_legacy_players",
+      "evidence": {
+        "sha256": "330efb18747b0cb60ae98fe513ad17d6d6b5e3b9bc441beae501cd39ec6cfe90",
+        "row_count": 105
+      }
+    },
+    {
+      "section": "01_data_digest",
+      "object_key": "public.il_pending_player_request_slots",
+      "evidence": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "row_count": 0
+      }
+    },
+    {
+      "section": "01_data_digest",
+      "object_key": "public.il_prod_discord_allowlist_v1",
+      "evidence": {
+        "sha256": "d3263122ac6ae7008de1fe08c1405a98980157e33f661941bbd3f5e05d94763d",
+        "row_count": 1
+      }
+    },
+    {
+      "section": "01_data_digest",
+      "object_key": "public.il_prod_discord_signup_control_v2",
+      "evidence": {
+        "sha256": "9b933ce168b2aced5b75ccee6e6caee4647aee6aad73c923a3e6f1fa69114bb9",
+        "row_count": 1
+      }
+    },
+    {
+      "section": "01_data_digest",
+      "object_key": "public.match_result_revert_log",
+      "evidence": {
+        "sha256": "3318271e14b67041b15373f9e6b6cd77bfce04a3a8b225985e4281857738011e",
+        "row_count": 17
+      }
+    },
+    {
+      "section": "01_data_digest",
+      "object_key": "public.match_unplayed_close_log",
+      "evidence": {
+        "sha256": "47b4ce83e64ab0ab24e750d3323b1bf74c363baba2f2a50d1df83ad887dccd37",
+        "row_count": 34
+      }
+    },
+    {
+      "section": "01_data_digest",
+      "object_key": "public.matches",
+      "evidence": {
+        "sha256": "4337f914d27535b4e4770bb3b5af734b8e0a1fa70193d927a66e28aac51ffbcb",
+        "row_count": 4301
+      }
+    },
+    {
+      "section": "01_data_digest",
+      "object_key": "public.news",
+      "evidence": {
+        "sha256": "765085d92dcc484b91090e2d3a65b19ed4bc38c6cfc3f16708c2f7a78813a3ca",
+        "row_count": 3
+      }
+    },
+    {
+      "section": "01_data_digest",
+      "object_key": "public.player_discord_link_requests",
+      "evidence": {
+        "sha256": "e9e50965fc252c9c95335487f47ff0b89552d699f50f037a312c1e7eb4c5ef2d",
+        "row_count": 1
+      }
+    },
+    {
+      "section": "01_data_digest",
+      "object_key": "public.player_discord_links",
+      "evidence": {
+        "sha256": "66f552659c9a58eddbdd8dc387658dfea901fe853de8e68d56f2cddadea70836",
+        "row_count": 1
+      }
+    },
+    {
+      "section": "01_data_digest",
+      "object_key": "public.player_emblems",
+      "evidence": {
+        "sha256": "3d4110c7b18c067e4789a75ac7e9da946a4fcd570c7db8f165088914d5b2f77c",
+        "row_count": 43
+      }
+    },
+    {
+      "section": "01_data_digest",
+      "object_key": "public.player_profile_creation_requests",
+      "evidence": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "row_count": 0
+      }
+    },
+    {
+      "section": "01_data_digest",
+      "object_key": "public.player_profiles",
+      "evidence": {
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "row_count": 0
+      }
+    },
+    {
+      "section": "01_data_digest",
+      "object_key": "public.player_replacements",
+      "evidence": {
+        "sha256": "60ff99fa833e4da44e9aadae975d266913ae1fce62dd44464eeb9aae9090cde9",
+        "row_count": 3
+      }
+    },
+    {
+      "section": "01_data_digest",
+      "object_key": "public.weekly_featured_matches",
+      "evidence": {
+        "sha256": "b42005992afe50371830279f53712ed4c0b25105210830c0049fa1059ad8afd4",
+        "row_count": 5
+      }
+    },
+    {
+      "section": "01_data_digest",
+      "object_key": "storage.buckets:config",
+      "evidence": {
+        "sha256": "f48b47eed1925aa3bc954f3263153b68a11981a7f419ca8d0ef20611c5ff0231",
+        "row_count": 2
+      }
+    },
+    {
+      "section": "01_data_digest",
+      "object_key": "storage.objects:stable_metadata",
+      "evidence": {
+        "sha256": "36ce6810b867fb6f6e88d9c23a093e99ab992c77485c46f0e4df863e0d2fca94",
+        "row_count": 49
+      }
+    },
+    {
+      "section": "02_matches_by_season",
+      "object_key": "1",
+      "evidence": {
+        "sha256": "794d4d17c85082bb9279dfc346f5c98910e660080207c69a3eec0e3e8ac3e62e",
+        "row_count": 1220
+      }
+    },
+    {
+      "section": "02_matches_by_season",
+      "object_key": "2",
+      "evidence": {
+        "sha256": "35fc6952a4ce062267e9c58f6c1455ea9d6a0249b6c6ff3b39f1e8ea50a92243",
+        "row_count": 1618
+      }
+    },
+    {
+      "section": "02_matches_by_season",
+      "object_key": "3",
+      "evidence": {
+        "sha256": "8bc69aae2cf707f653962620b23cc138d71f2671b96e8c36d648bdf49b009508",
+        "row_count": 1463
+      }
+    },
+    {
+      "section": "03_legacy_check",
+      "object_key": "legacy_registry",
+      "evidence": {
+        "row_count": 105,
+        "unique_ids": 105,
+        "exact_match": true,
+        "expected_md5": "1878d40a25fa21a10055cb7fb4ac0aea",
+        "registry_md5": "1878d40a25fa21a10055cb7fb4ac0aea",
+        "invalid_nickname_keys": 0
+      }
+    },
+    {
+      "section": "04_account_check",
+      "object_key": "account_baseline",
+      "evidence": {
+        "links": 1,
+        "auth_users": 1,
+        "exact_match": true,
+        "link_requests": 1,
+        "pending_slots": 0,
+        "allowlist_rows": 1,
+        "auth_identities": 1,
+        "dynamic_profiles": 0,
+        "profile_requests": 0,
+        "signup_control_rows": 1,
+        "public_signup_enabled": false,
+        "verified_existing_binding": 1
+      }
+    },
+    {
+      "section": "05_storage_counts",
+      "object_key": "news-images",
+      "evidence": {
+        "public": true,
+        "object_count": 6
+      }
+    },
+    {
+      "section": "05_storage_counts",
+      "object_key": "player-emblems",
+      "evidence": {
+        "public": true,
+        "object_count": 43
+      }
+    },
+    {
+      "section": "06_sequences",
+      "object_key": "public.association_seed_ranks_id_seq",
+      "evidence": {
+        "max": "9223372036854775807",
+        "min": "1",
+        "cache": "1",
+        "cycle": false,
+        "start": "1",
+        "increment": "1",
+        "is_called": true,
+        "last_value": "48"
+      }
+    },
+    {
+      "section": "06_sequences",
+      "object_key": "public.coefficient_adjustment_events_id_seq",
+      "evidence": {
+        "max": "9223372036854775807",
+        "min": "1",
+        "cache": "1",
+        "cycle": false,
+        "start": "1",
+        "increment": "1",
+        "is_called": true,
+        "last_value": "10"
+      }
+    },
+    {
+      "section": "06_sequences",
+      "object_key": "public.weekly_featured_matches_id_seq",
+      "evidence": {
+        "max": "9223372036854775807",
+        "min": "1",
+        "cache": "1",
+        "cycle": false,
+        "start": "1",
+        "increment": "1",
+        "is_called": true,
+        "last_value": "38"
+      }
+    }
+  ],
+  "actual_runtime_verified": false,
+  "execution_approved": false
+}
