@@ -1,0 +1,12 @@
+import type {ImageSlot} from './player-image-operation.mjs';
+export const CABINET_IMAGE_SLOTS:readonly ImageSlot[];
+export const CABINET_IMAGE_MAX_BYTES:number;
+export type CabinetImageCard={slot:ImageSlot;pending:boolean;url:string|null};
+export type CabinetImages={kind:'not-ready'|'unavailable'}|{kind:'ready';canWrite:boolean;slots:CabinetImageCard[]};
+export type CabinetImageReaders={emblems(id:string):Promise<unknown>;images(id:string):Promise<unknown>;pending(id:string):Promise<unknown>};
+export function projectCabinetImages(playerId:string,emblems:unknown,images:unknown,pending:unknown,canWrite:boolean):CabinetImages;
+export function loadCabinetImages(playerId:string,enabled:boolean,canWrite:boolean,readers:CabinetImageReaders):Promise<CabinetImages>;
+export function validCabinetImageFile(file:unknown):file is File;
+export function cabinetImageForm(slot:ImageSlot,action:'replace'|'delete',file?:File):FormData|null;
+export type CabinetImageReply={kind:'committed'|'aborted'}|{kind:'rejected';status:number}|{kind:'uncertain';operationId:string|null};
+export function cabinetImageReply(status:number,body:unknown):CabinetImageReply;

@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type sharp from 'sharp';
 import type { ImageInput, ImageOperationDeps, ImageSettings } from './player-image-operation.mjs';
+export const ADMIN_CUTOVER_IMPLEMENTED:boolean;
 export const IMAGE_MULTIPART_MAX_BYTES:number;
 export function imageWriteSwitches(env:Readonly<Record<string,string|undefined>>,cutoverImplemented:boolean):boolean;
 export function validImagePlayerId(id:unknown):id is string;

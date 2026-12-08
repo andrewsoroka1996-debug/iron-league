@@ -3,6 +3,8 @@ import PublicDiscordSignOut from './PublicDiscordSignOut';
 import PlayerCabinetMatches from './PlayerCabinetMatches';
 import PlayerCabinetTeams from './PlayerCabinetTeams';
 import PlayerCabinetEvents from './PlayerCabinetEvents';
+import PlayerCabinetImages from './PlayerCabinetImages';
+import type { CabinetImages } from '../../lib/player-cabinet-images.mjs';
 import { cabinetEventDigest } from '../../lib/player-cabinet-events.mjs';
 import type { CabinetTeams } from '../../lib/player-cabinet-teams.mjs';
 import { combineCabinetGames, type CabinetSeason } from '../../lib/player-cabinet-season.mjs';
@@ -21,8 +23,8 @@ const stateLabels: Record<CabinetEvent['state'], string> = {
 };
 
 /** Initial read-only workspace; no placeholder actions or simulated results. */
-export default function PlayerCabinetHome({ nickname, profileHref, interseason, seasonal, teams }: {
-  nickname: string; profileHref: string; interseason: CabinetInterseason; seasonal: CabinetSeason; teams: CabinetTeams;
+export default function PlayerCabinetHome({ nickname, profileHref, interseason, seasonal, teams, playerId, images }: {
+  nickname: string; profileHref: string; interseason: CabinetInterseason; seasonal: CabinetSeason; teams: CabinetTeams; playerId:string; images:CabinetImages;
 }) {
   const games = combineCabinetGames(seasonal,interseason);
   const digest = cabinetEventDigest(games,Date.now());
@@ -38,6 +40,7 @@ export default function PlayerCabinetHome({ nickname, profileHref, interseason, 
           </div>
           <PublicDiscordSignOut />
         </header>
+        <PlayerCabinetImages key={playerId} playerId={playerId} images={images} />
         <PlayerCabinetEvents digest={digest} partial={seasonal.kind !== 'ready' || interseason.kind !== 'ready'} />
         <section className="space-y-3 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5">
           <h2 className="text-xl font-bold">Мої сезонні змагання · Сезон {seasonal.season}</h2>

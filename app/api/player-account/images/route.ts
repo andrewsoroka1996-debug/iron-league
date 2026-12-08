@@ -2,16 +2,14 @@ import { NextRequest, NextResponse } from 'next/server';
 import { checkAccountPost, readAccountForm } from '../../../../lib/player-account-request-policy';
 import { checkPlayerOwnershipForRequest } from '../../../../lib/player-account-ownership-server';
 import { playerCabinetEnabled } from '../../../../lib/player-cabinet-interseason.mjs';
-import { IMAGE_MULTIPART_MAX_BYTES, imageWriteSwitches, parsePlayerImageForm, validImagePlayerId } from '../../../../lib/player-image-adapters.mjs';
+import { ADMIN_CUTOVER_IMPLEMENTED, IMAGE_MULTIPART_MAX_BYTES, imageWriteSwitches, parsePlayerImageForm, validImagePlayerId } from '../../../../lib/player-image-adapters.mjs';
 import { acquirePlayerImageRequest } from '../../../../lib/player-image-admission.mjs';
 import { markPrivateSessionResponse } from '../../../../lib/player-session-policy';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 export const revalidate=0;
-// Must remain false until the legacy admin writer has been replaced and recovery is ready.
-// No environment variable can override this source-controlled cutover fence in 6F2B.
-const ADMIN_CUTOVER_IMPLEMENTED=false;
+// The shared source-controlled cutover fence remains false.
 
 export async function POST(request:NextRequest) {
   const reply=(body:Record<string,unknown>,status:number,access?:Awaited<ReturnType<typeof checkPlayerOwnershipForRequest>>)=>{

@@ -49,7 +49,7 @@ test('6F2B Storage upload is immutable and all errors propagate without retries'
   for(const cb of [()=>a.begin(op),()=>a.resolve(op,'abort'),()=>a.readOperation('id'),()=>a.upload('player-emblems','a.webp',webp),()=>a.remove('player-emblems','a.webp'),()=>a.candidates(),()=>a.ack('player-emblems','a.webp')])await assert.rejects(cb(),e=>!e.message.includes('secret'));
 });
 test('6F2B API gate and ownership precede bounded body and privileged import, identity stays server-derived',()=>{
-  const r=read('app/api/player-account/images/route.ts');assert.match(r,/const ADMIN_CUTOVER_IMPLEMENTED=false/);
+  const r=read('app/api/player-account/images/route.ts');assert.match(r,/import \{ ADMIN_CUTOVER_IMPLEMENTED,/);assert.match(read('lib/player-image-adapters.mjs'),/export const ADMIN_CUTOVER_IMPLEMENTED=false/);
   const keys=['if(!imageWriteSwitches','const gate=checkAccountPost','const access=await checkPlayerOwnershipForRequest','if(access.decision!==','if(!access.authUserId','const parsed=await readAccountForm','const input=await parsePlayerImageForm','await import(','await mutateVerifiedPlayerImage'];
   assert.ok(keys.every((k,i)=>r.includes(k)&&(!i||r.indexOf(k)>r.indexOf(keys[i-1]))));assert.match(r,/actor:\{kind:'player',userId:access.authUserId,discordId:access.verifiedDiscordId\}/);assert.match(r,/markPrivateSessionResponse\(response.headers\)/);assert.doesNotMatch(r,/export async function (GET|PUT|DELETE)|request\.formData\(/);
   const o=read('lib/player-account-ownership-server.ts');assert.match(o,/authUserId: authData.user.id,\s*verifiedDiscordId,/);assert.match(o,/getDiscordProviderId\(discordIdentity\)/);
