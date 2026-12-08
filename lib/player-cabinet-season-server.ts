@@ -14,7 +14,7 @@ export async function loadVerifiedCabinetSeason(playerId: string): Promise<Cabin
   return loadPersonalSeason(playerId, season, async (id, selectedSeason) => {
     const { supabase } = await import('./supabase');
     const {data,error,count} = await supabase.from('matches')
-      .select('id,season,competition,division,stage,group_name,round,leg,participant_type,home_id,away_id,home_goals,away_goals,status,series_id,series_home_id,series_away_id,is_tiebreak', {count:'exact'})
+      .select('id,season,competition,division,stage,group_name,round,leg,participant_type,home_id,away_id,home_goals,away_goals,status,series_id,series_home_id,series_away_id,is_tiebreak,played_at', {count:'exact'})
       .eq('season',selectedSeason).eq('participant_type','player')
       .or(`home_id.eq.${id},away_id.eq.${id}`).order('id',{ascending:true}).limit(SEASON_MATCH_LIMIT+1);
     if (error || !data) throw new Error('Seasonal match read failed');

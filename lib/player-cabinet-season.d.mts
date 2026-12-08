@@ -3,6 +3,7 @@ export type SeasonCabinetRow = {
   id: string; season: number; competition: string; division: number | null; stage: string | null;
   group_name: string | null; round: number | null; leg: number | null; participant_type: string;
   home_id: string; away_id: string; home_goals: number | null; away_goals: number | null; status: string;
+  played_at?: string | null;
   series_id: string | null; series_home_id: string | null; series_away_id: string | null; is_tiebreak: boolean | null;
 };
 export type CabinetGame = {
@@ -11,7 +12,7 @@ export type CabinetGame = {
   leg: number | null; opponentId: string; opponentName: string; home: boolean;
   status: 'scheduled' | 'finished' | 'closed_unplayed' | 'other'; goalsFor: number | null; goalsAgainst: number | null;
   groupKey: string; seriesId: string | null; seriesHomeId: string | null; seriesAwayId: string | null;
-  isTiebreak: boolean; twoLeg: boolean; tieLabel: string | null;
+  isTiebreak: boolean; twoLeg: boolean; tieLabel: string | null; playedAt?: string | null;
 };
 export type CabinetSeason = {kind:'ready'; season:number; games:CabinetGame[]} | {kind:'unavailable'|'not-ready'; season:number};
 export type CabinetGameGroup = {key:string; games:CabinetGame[]; aggregate:{goalsFor:number; goalsAgainst:number}|null};

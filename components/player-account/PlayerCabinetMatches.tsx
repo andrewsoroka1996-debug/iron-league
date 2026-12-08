@@ -16,7 +16,7 @@ export default function PlayerCabinetMatches({games,partial}: {games:CabinetGame
   const groups = opponentMatchGroups(games,{status,competition,opponent});
   const progress = calendarProgress(games);
   const byCompetition = competitionProgress(games);
-  return <section className="space-y-4 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5">
+  return <section id="cabinet-matches" className="space-y-4 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5">
     <h2 className="text-xl font-bold">Мої матчі</h2>
     {partial&&<p role="status" className="text-sm text-amber-200">Частина джерел недоступна або ще не підключена. Прогрес лише за завантаженими матчами.</p>}
     <PlayerCabinetProgress progress={progress} />
