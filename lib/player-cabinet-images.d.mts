@@ -10,3 +10,4 @@ export function validCabinetImageFile(file:unknown):file is File;
 export function cabinetImageForm(slot:ImageSlot,action:'replace'|'delete',file?:File):FormData|null;
 export type CabinetImageReply={kind:'committed'|'aborted'}|{kind:'rejected';status:number}|{kind:'uncertain';operationId:string|null};
 export function cabinetImageReply(status:number,body:unknown):CabinetImageReply;
+export function publicProfileImageUrl(playerId:unknown,slot:unknown,path:unknown):string|null;

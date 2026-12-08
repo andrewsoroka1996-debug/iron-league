@@ -16,6 +16,8 @@ import { notFound } from "next/navigation";
 import { players } from "../../../data/players";
 import { resolvePublicPlayer } from "../../../lib/dynamic-player-profiles-server";
 import NewPlayerPublicProfile from "../../../components/player-account/NewPlayerPublicProfile";
+import PlayerPublicImages from "../../../components/PlayerPublicImages";
+import { loadResolvedPublicPlayerImages } from "../../../lib/player-public-images-server";
 
 import { season1 } from "../../../data/seasons/season-1";
 import { season2 } from "../../../data/seasons/season-2";
@@ -2075,6 +2077,7 @@ export default async function PlayerPage({
     );
 
   const emblemUrls = await getPlayerEmblemUrls();
+  const publicImages = await loadResolvedPublicPlayerImages(player);
 
   return (
     <main className="min-h-screen bg-[#030711] text-white">
@@ -2168,6 +2171,8 @@ export default async function PlayerPage({
       {playerAccountsEnabled(process.env.PLAYER_ACCOUNTS_ENABLED) && (
         <PlayerAccountPanel key={playerId} playerId={playerId} />
       )}
+
+      <PlayerPublicImages key={player.id} images={publicImages} />
 
       {/* HEAVY PROFILE DATA */}
 
