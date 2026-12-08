@@ -15,6 +15,7 @@ const knownPlayerIds: ReadonlySet<string> = new Set(players.map((p) => p.id));
 
 type CheckedAccess = {
   authUserId?: string;
+  verifiedDiscordId?: string; // Server-only; never serialize this access object.
   decision: PlayerOwnershipDecision;
   /** Replay auth-cookie changes on the actual response, never on a shared cache. */
   applyAuthCookies: (response: NextResponse) => void;
@@ -89,6 +90,7 @@ export async function checkPlayerOwnershipForRequest(
 
     return {
       authUserId: authData.user.id,
+      verifiedDiscordId,
       decision: decidePlayerOwnership({
         requestedPlayerId,
         knownPlayerIds: validatedPlayerIds,
