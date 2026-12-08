@@ -3,6 +3,7 @@ import { checkAccountPost, readAccountForm } from '../../../../lib/player-accoun
 import { checkPlayerOwnershipForRequest } from '../../../../lib/player-account-ownership-server';
 import { playerCabinetEnabled } from '../../../../lib/player-cabinet-interseason.mjs';
 import { IMAGE_MULTIPART_MAX_BYTES, imageWriteSwitches, parsePlayerImageForm, validImagePlayerId } from '../../../../lib/player-image-adapters.mjs';
+import { acquirePlayerImageRequest } from '../../../../lib/player-image-admission.mjs';
 import { markPrivateSessionResponse } from '../../../../lib/player-session-policy';
 
 export const runtime='nodejs';
@@ -32,6 +33,8 @@ export async function POST(request:NextRequest) {
     return reply({error:'Немає доступу до зміни зображень'},status,access);
   }
   if(!access.authUserId || !access.verifiedDiscordId) return reply({error:'Не вдалося перевірити сесію'},503,access);
+  const release=acquirePlayerImageRequest(access.authUserId);
+  if(!release) return reply({error:'Зачекайте завершення поточного запиту'},429,access);
   try {
     const parsed=await readAccountForm(request,IMAGE_MULTIPART_MAX_BYTES);
     if(!parsed.ok) return reply({error:parsed.error},parsed.status,access);
@@ -45,5 +48,5 @@ export async function POST(request:NextRequest) {
     return reply({error:'Стан операції потребує перевірки. Не повторюйте завантаження.',status:'uncertain',operationId:result.operationId},503,access);
   } catch {
     return reply({error:'Не вдалося завершити запит. Перевірте стан зображення.',status:'uncertain'},503,access);
-  }
+  } finally { release(); }
 }

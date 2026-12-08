@@ -1,0 +1,10 @@
+import type {ImageActor,ImageOperationDeps,StoredImageOperation} from './player-image-operation.mjs';
+export const RECOVERY_ATTESTATION:'writers-drained-and-storage-settled';
+export type RecoveryCommand={mode:'list';playerId:string}|{mode:'preview';operationId:string}|{mode:'abort';operationId:string;previewHash:string;attestation:typeof RECOVERY_ATTESTATION}|{mode:'cleanup';attestation:typeof RECOVERY_ATTESTATION};
+export type RecoveryDeps=Pick<ImageOperationDeps,'readOperation'|'resolve'>&{listPending(playerId:string):Promise<unknown>;candidates():Promise<unknown>;remove(bucket:string,path:string):Promise<void>;ack(bucket:string,path:string):Promise<unknown>};
+type PublicOperation=Omit<StoredImageOperation,'actor'>;
+export type RecoveryResult={status:'invalid'|'unavailable'|'not_found'|'stale'|'uncertain'}|{status:'ok';operations:PublicOperation[]}|{status:'pending'|'committed'|'aborted';operation:PublicOperation;previewHash?:string}|{status:'cleanup';cleaned:number;failed:number;unavailable:boolean};
+export function imageRecoverySwitches(env:Readonly<Record<string,string|undefined>>,cutoverImplemented:boolean):boolean;
+export function parseImageRecoveryCommand(body:unknown):RecoveryCommand|null;
+export function listPendingPlayerImages(playerId:string,deps:Pick<RecoveryDeps,'listPending'>):Promise<RecoveryResult>;
+export function recoverPlayerImage(command:RecoveryCommand,actor:ImageActor,deps:RecoveryDeps):Promise<RecoveryResult>;

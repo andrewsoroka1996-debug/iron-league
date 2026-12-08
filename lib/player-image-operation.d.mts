@@ -16,3 +16,5 @@ export type ImageOperationDeps = {
 };
 export function runPlayerImageOperation(input:ImageInput,deps:ImageOperationDeps):Promise<{status:'invalid'}|{status:'committed'|'aborted'|'uncertain';operationId:string}>;
 export function cleanRetiredPlayerImages(deps:{candidates():Promise<unknown>;remove(bucket:string,path:string):Promise<void>;ack(bucket:string,path:string):Promise<unknown>}):Promise<{cleaned:number;failed:number;unavailable:boolean}>;
+export type StoredImageOperation = ImageOperation & {bucket:string;oldPath:string|null;newPath:string|null;state:'pending'|'committed'|'aborted';resolvedAt:string|null};
+export function storedImageOperation(row:unknown):StoredImageOperation|null;
