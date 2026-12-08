@@ -89,8 +89,12 @@ export default async function PlayerAccountHomePage() {
   // No privileged reader is imported until the server has verified the owner.
   if (state.kind === "linked" && playerCabinetEnabled(process.env)) {
     const { loadVerifiedCabinetInterseason } = await import("../../lib/player-cabinet-interseason-server");
-    const interseason = await loadVerifiedCabinetInterseason(state.playerId);
-    return <PlayerCabinetHome nickname={state.nickname} profileHref={state.href} interseason={interseason} />;
+    const { loadVerifiedCabinetSeason } = await import("../../lib/player-cabinet-season-server");
+    const [interseason, seasonal] = await Promise.all([
+      loadVerifiedCabinetInterseason(state.playerId),
+      loadVerifiedCabinetSeason(state.playerId),
+    ]);
+    return <PlayerCabinetHome nickname={state.nickname} profileHref={state.href} interseason={interseason} seasonal={seasonal} />;
   }
   const newApplicationsAvailable = profileApplicationsEnabled();
   const existingApplicationsAvailable = existingPlayerApplicationsEnabled(

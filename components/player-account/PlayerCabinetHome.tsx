@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import PublicDiscordSignOut from './PublicDiscordSignOut';
+import PlayerCabinetMatches from './PlayerCabinetMatches';
+import { combineCabinetGames, type CabinetSeason } from '../../lib/player-cabinet-season.mjs';
 import type { CabinetInterseason, CabinetEvent } from '../../lib/player-cabinet-interseason.mjs';
 
 function tieLabel(tie: CabinetEvent['currentTies'][number]): string {
@@ -15,8 +17,8 @@ const stateLabels: Record<CabinetEvent['state'], string> = {
 };
 
 /** Initial read-only workspace; no placeholder actions or simulated results. */
-export default function PlayerCabinetHome({ nickname, profileHref, interseason }: {
-  nickname: string; profileHref: string; interseason: CabinetInterseason;
+export default function PlayerCabinetHome({ nickname, profileHref, interseason, seasonal }: {
+  nickname: string; profileHref: string; interseason: CabinetInterseason; seasonal: CabinetSeason;
 }) {
   return (
     <main className="min-h-screen bg-[#030711] px-4 py-8 text-white">
@@ -30,6 +32,18 @@ export default function PlayerCabinetHome({ nickname, profileHref, interseason }
           </div>
           <PublicDiscordSignOut />
         </header>
+        <section className="space-y-3 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5">
+          <h2 className="text-xl font-bold">Мої сезонні змагання · Сезон {seasonal.season}</h2>
+          {seasonal.kind === 'not-ready' && <p className="text-sm text-white/70">Сезонні дані ще не підключено.</p>}
+          {seasonal.kind === 'unavailable' && <p role="status" className="text-sm text-amber-200">Не вдалося завантажити повний список особистих сезонних матчів.</p>}
+          {seasonal.kind === 'ready' && (seasonal.games.length === 0 ? <p className="text-sm text-white/70">Особистих матчів у календарі поки немає.</p> :
+            [...new Map(seasonal.games.map(g=>[g.competitionKey,g.competitionLabel])).entries()].map(([key,label])=>{
+              const own=seasonal.games.filter(g=>g.competitionKey===key);
+              return <article key={key} className="rounded-lg border border-white/10 p-3"><h3 className="font-bold">{label}</h3><p className="text-sm text-white/70">Підтверджено: {own.filter(g=>g.status==='finished').length}/{own.length} · Заплановано: {own.filter(g=>g.status==='scheduled').length} · Закрито без гри: {own.filter(g=>g.status==='closed_unplayed').length}</p></article>;
+            }))}
+          <p className="text-xs text-white/60">Показано лише змагання, де вже є особисті матчі. Командна участь та майбутні змагання без пар ще не підключені.</p>
+        </section>
+        {(seasonal.kind === 'ready' || interseason.kind === 'ready') && <PlayerCabinetMatches games={combineCabinetGames(seasonal,interseason)} />}
         <section className="space-y-4 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5">
           <h2 className="text-xl font-bold">Мої міжсезонні турніри</h2>
           {interseason.kind === 'not-ready' && <p className="text-sm text-white/70">Міжсезонні дані ще не підключено до кабінету.</p>}
