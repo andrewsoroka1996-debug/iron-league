@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import PublicDiscordSignOut from './PublicDiscordSignOut';
 import PlayerCabinetMatches from './PlayerCabinetMatches';
+import PlayerCabinetTeams from './PlayerCabinetTeams';
+import type { CabinetTeams } from '../../lib/player-cabinet-teams.mjs';
 import { combineCabinetGames, type CabinetSeason } from '../../lib/player-cabinet-season.mjs';
 import type { CabinetInterseason, CabinetEvent } from '../../lib/player-cabinet-interseason.mjs';
 
@@ -17,8 +19,8 @@ const stateLabels: Record<CabinetEvent['state'], string> = {
 };
 
 /** Initial read-only workspace; no placeholder actions or simulated results. */
-export default function PlayerCabinetHome({ nickname, profileHref, interseason, seasonal }: {
-  nickname: string; profileHref: string; interseason: CabinetInterseason; seasonal: CabinetSeason;
+export default function PlayerCabinetHome({ nickname, profileHref, interseason, seasonal, teams }: {
+  nickname: string; profileHref: string; interseason: CabinetInterseason; seasonal: CabinetSeason; teams: CabinetTeams;
 }) {
   return (
     <main className="min-h-screen bg-[#030711] px-4 py-8 text-white">
@@ -41,8 +43,9 @@ export default function PlayerCabinetHome({ nickname, profileHref, interseason, 
               const own=seasonal.games.filter(g=>g.competitionKey===key);
               return <article key={key} className="rounded-lg border border-white/10 p-3"><h3 className="font-bold">{label}</h3><p className="text-sm text-white/70">Підтверджено: {own.filter(g=>g.status==='finished').length}/{own.length} · Заплановано: {own.filter(g=>g.status==='scheduled').length} · Закрито без гри: {own.filter(g=>g.status==='closed_unplayed').length}</p></article>;
             }))}
-          <p className="text-xs text-white/60">Показано лише змагання, де вже є особисті матчі. Командна участь та майбутні змагання без пар ще не підключені.</p>
+          <p className="text-xs text-white/60">Показано лише змагання, де вже є особисті матчі. Командна участь показана окремо. Майбутні особисті змагання без підтверджених пар тут не відображаються.</p>
         </section>
+        <PlayerCabinetTeams teams={teams} season={seasonal.season} />
         {(seasonal.kind === 'ready' || interseason.kind === 'ready') && <PlayerCabinetMatches games={combineCabinetGames(seasonal,interseason)} />}
         <section className="space-y-4 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5">
           <h2 className="text-xl font-bold">Мої міжсезонні турніри</h2>

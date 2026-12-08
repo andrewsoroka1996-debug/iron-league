@@ -90,11 +90,13 @@ export default async function PlayerAccountHomePage() {
   if (state.kind === "linked" && playerCabinetEnabled(process.env)) {
     const { loadVerifiedCabinetInterseason } = await import("../../lib/player-cabinet-interseason-server");
     const { loadVerifiedCabinetSeason } = await import("../../lib/player-cabinet-season-server");
-    const [interseason, seasonal] = await Promise.all([
+    const { loadVerifiedCabinetTeams } = await import("../../lib/player-cabinet-teams-server");
+    const [interseason, seasonal, teams] = await Promise.all([
       loadVerifiedCabinetInterseason(state.playerId),
       loadVerifiedCabinetSeason(state.playerId),
+      loadVerifiedCabinetTeams(state.playerId),
     ]);
-    return <PlayerCabinetHome nickname={state.nickname} profileHref={state.href} interseason={interseason} seasonal={seasonal} />;
+    return <PlayerCabinetHome nickname={state.nickname} profileHref={state.href} interseason={interseason} seasonal={seasonal} teams={teams} />;
   }
   const newApplicationsAvailable = profileApplicationsEnabled();
   const existingApplicationsAvailable = existingPlayerApplicationsEnabled(

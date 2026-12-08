@@ -18,7 +18,7 @@ export default function PlayerCabinetMatches({games}: {games:CabinetGame[]}) {
   const counts = {scheduled:games.filter(g=>g.status==='scheduled').length,finished:games.filter(g=>g.status==='finished').length,closed:games.filter(g=>g.status==='closed_unplayed').length};
   return <section className="space-y-4 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5">
     <h2 className="text-xl font-bold">Мої матчі</h2>
-    <p className="text-xs text-white/70">За підключеними джерелами: заплановано {counts.scheduled} · підтверджено {counts.finished} · закрито без гри {counts.closed}. Тижні ще не призначено. Co-op буде підключено окремо.</p>
+    <p className="text-xs text-white/70">За підключеними джерелами: заплановано {counts.scheduled} · підтверджено {counts.finished} · закрито без гри {counts.closed}. Тижні ще не призначено. Матчі Co-op показано окремо в командних змаганнях.</p>
     <div className="grid gap-3 sm:grid-cols-3">
       <label className="text-sm">Статус<select value={status} onChange={e=>{setStatus(e.target.value);setLimit(30);}} className="mt-1 block w-full rounded-md bg-[#14243a] p-2 text-white">
         <option value="scheduled">Заплановані</option><option value="finished">Підтверджені</option><option value="closed_unplayed">Закриті без гри</option><option value="other">Інший статус</option><option value="all">Усі матчі</option>
