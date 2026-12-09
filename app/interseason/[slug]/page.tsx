@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import SiteHeader from '../../../components/public/SiteHeader';
 import SiteFooter from '../../../components/public/SiteFooter';
+import { getHistoricalEvent, historicalNames } from '../../../lib/interseason-history-server';
+import HistoricalInterseason from '../../../components/HistoricalInterseason';
 import { getPublishedInterseason } from '../../../lib/interseason-public-data';
 import { preparePublishedInterseasonView, type PublishedNode } from '../../../lib/interseason-public-bracket.mjs';
 
@@ -11,6 +13,8 @@ export const revalidate = 0;
 type Params = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
+  const historical = getHistoricalEvent(slug);
+  if (historical) return {title: `${historical.title} — архів Iron League`};
   const data = await getPublishedInterseason(slug);
   return { title: data ? `${data.tournament.title} — міжсезонний турнір` : 'Турнір не знайдено', robots: { index: Boolean(data), follow: Boolean(data) } };
 }
@@ -75,10 +79,12 @@ function Bracket({ nodes, names, bracket, heading, rounds }: { nodes: PublishedN
 }
 export default async function InterseasonTournamentPage({ params }: Params) {
   const { slug } = await params;
+  const historical = getHistoricalEvent(slug);
+  if (historical) return <HistoricalInterseason event={historical} names={historicalNames()}/>;
   const data = await getPublishedInterseason(slug);
   if (!data) notFound();
   const { tournament } = data;
-  // Historical imports have a separate format and will receive their own reader later.
+  // The source-controlled historical archive is handled above, not by the live reader.
   if (tournament.kind !== 'double_elimination') notFound();
   let view: ReturnType<typeof preparePublishedInterseasonView>;
   try {

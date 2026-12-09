@@ -3,7 +3,7 @@ export type DirectoryPlayer = {
   id: string;
   nickname: string;
   account?: string | null;
-  source: "legacy" | "dynamic";
+  source: "legacy" | "dynamic" | "historical";
 };
 
 type BasePlayer = { id: string; nickname: string; account?: string | null };

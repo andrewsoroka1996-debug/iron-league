@@ -2,7 +2,8 @@ import StadiumBackground from "../../components/StadiumBackground";
 import SiteHeader from "../../components/public/SiteHeader";
 import SiteFooter from "../../components/public/SiteFooter";
 import { players } from "../../data/players";
-import { mergePlayerDirectory, searchPlayerDirectory } from "../../lib/player-directory";
+import { listHistoricalProfiles } from "../../lib/interseason-history-server";
+import { mergePlayerDirectory, searchPlayerDirectory, type DirectoryPlayer } from "../../lib/player-directory";
 import { dynamicProfilesEnabled, listDynamicPlayers } from "../../lib/dynamic-player-profiles-server";
 import PlayerEmblem from "../../components/PlayerEmblem";
 import { getPlayerEmblemUrls } from "../../lib/player-emblem-urls";
@@ -431,9 +432,15 @@ export default async function PlayersPage({
     }
   }
 
-  const directory = seasonMode
+  const directory: DirectoryPlayer[] = seasonMode
     ? []
     : mergePlayerDirectory(players, newRegisteredPlayers);
+  if (!seasonMode) {
+    for (const p of listHistoricalProfiles()) {
+      if (!directory.some(d=>d.id===p.id||d.nickname.toLowerCase()===p.nickname.toLowerCase())) directory.push({...p,source:"historical"});
+    }
+    directory.sort((a,b)=>a.nickname.localeCompare(b.nickname,"uk",{sensitivity:"base"}));
+  }
   const matchingDirectory = seasonMode
     ? []
     : searchPlayerDirectory(directory, searchQuery);
@@ -821,10 +828,10 @@ export default async function PlayersPage({
                     </div>
                   </div>
                   <div className="mt-4 text-xs font-semibold text-blue-300">
-                    {player.source === "dynamic" ? "Новий схвалений профіль" : "Профіль Iron League"}
+                    {player.source === "historical" ? "Історичний профіль" : player.source === "dynamic" ? "Новий схвалений профіль" : "Профіль Iron League"}
                   </div>
                   <div className="mt-3 flex items-center justify-between gap-3 border-t border-white/10 pt-3">
-                    <span className="text-[11px] font-semibold text-white/40">{player.source === "dynamic" ? "Поза сезонними складами" : "Єдиний реєстр"}</span>
+                    <span className="text-[11px] font-semibold text-white/40">{player.source !== "legacy" ? "Поза сезонними складами" : "Єдиний реєстр"}</span>
                     <span className="inline-flex items-center gap-2 text-xs font-bold text-blue-300 transition group-hover:text-blue-200">Відкрити профіль <span className="text-base leading-none transition group-hover:translate-x-1">→</span></span>
                   </div>
                 </a>

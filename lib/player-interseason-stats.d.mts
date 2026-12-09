@@ -5,5 +5,6 @@ export type InterseasonStatsReady = {kind:'ready';stats:CareerStats;tournaments:
 export type InterseasonStats = InterseasonStatsReady | {kind:'not-ready'} | {kind:'unavailable'};
 export function interseasonStatsEnabled(env:Readonly<Record<string,string|undefined>>,implemented?:boolean):boolean;
 export function combineCareerStats(seasonal:CareerStats,interseason:CareerStats):CareerStats;
-export function summarizeInterseason(events:CabinetEvent[]):InterseasonStatsReady;
-export function loadInterseasonStats(playerId:string,enabled:boolean,readers:Parameters<typeof loadPersonalInterseason>[2]):Promise<InterseasonStats>;
+export type StatsEvent = Pick<CabinetEvent,'id'|'slug'|'title'|'eventStatus'|'state'|'scheduled'|'approved'> & {games: Pick<CabinetEvent['games'][number],'key'|'status'|'goalsFor'|'goalsAgainst'>[]};
+export function summarizeInterseason(events:StatsEvent[]):InterseasonStatsReady;
+export function loadInterseasonStats(playerId:string,enabled:boolean,readers:Parameters<typeof loadPersonalInterseason>[2],historicalEvents?:StatsEvent[]):Promise<InterseasonStats>;

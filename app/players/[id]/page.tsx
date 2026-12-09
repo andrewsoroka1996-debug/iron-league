@@ -14,6 +14,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 
 import { players } from "../../../data/players";
+import { listHistoricalProfiles, getHistoricalProfileStats } from "../../../lib/interseason-history-server";
 import { resolvePublicPlayer } from "../../../lib/dynamic-player-profiles-server";
 import NewPlayerPublicProfile from "../../../components/player-account/NewPlayerPublicProfile";
 import PlayerInterseasonStats from "../../../components/PlayerInterseasonStats";
@@ -2055,7 +2056,11 @@ export default async function PlayerPage({
     ========================================
   */
 
+  // Read-only archive identity; deliberately outside account/auth and seasonal rosters.
+  const historical = listHistoricalProfiles().find(p=>p.id===playerId);
   const player = await resolvePublicPlayer(playerId);
+  if (historical && player) notFound(); // A competing canonical identity must be reconciled before release.
+  if (historical) return <main className="min-h-screen bg-[#030711] text-white"><SiteHeader/><div className="mx-auto max-w-7xl px-4 py-8"><p className="text-xs font-bold uppercase tracking-widest text-blue-300">Історичний профіль Iron League</p><h1 className="mt-2 text-3xl font-black">{historical.nickname}</h1><p className="mt-3 text-sm text-white/60">Участь у міжсезонних турнірах. Профіль архівний, не створює обліковий запис чи участь у сезонах.</p></div><PlayerInterseasonStats data={getHistoricalProfileStats(playerId)}/><SiteFooter/></main>;
 
   if (!player) {
     notFound();

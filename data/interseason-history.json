@@ -1,0 +1,4040 @@
+{
+  "schemaVersion": 1,
+  "baseCommit": "a13f5df4d434333fd539fc415fdb241d3aa3d776",
+  "catalogVerifiedCount": 105,
+  "newHistoricalProfiles": [
+    {
+      "id": "jackson-ua89",
+      "nickname": "Jackson_UA89",
+      "account": null
+    }
+  ],
+  "sources": [
+    {
+      "filename": "challenge.place3(20261209-153025).har",
+      "sha256": "91f25678d64187b4d5d01a432a46196830b784f5af110b000920e8ec652c77e0",
+      "stageId": "6a1abf603961bb98b5f91a6c"
+    },
+    {
+      "filename": "challenge.place3(20261209-153618).har",
+      "sha256": "525c7a70cf53cc719237ec6803397edd2bb259bc3fb25be94b1cee9380358457",
+      "stageId": "6a24421f68cd4992df2a2bc7"
+    },
+    {
+      "filename": "challenge.place3(20261209-154432).har",
+      "sha256": "36e003e81960317b8ff6bc82fbdb1d591b21089fe401d73cac54b61a2a7fc08a",
+      "stageId": "6a8814c8622168d4e2322cc9"
+    },
+    {
+      "filename": "image(20261209-154647).webp",
+      "sha256": "5ccba60b59a3d3916767cd31a49456a0cf205c6a1082a921b708b17e8b90fe44",
+      "stageId": "6a92de7cdf6f6cb0e4d5f9b3",
+      "method": "manual score transcription; user confirmed single matches"
+    }
+  ],
+  "events": [
+    {
+      "slug": "iron-national-cup",
+      "title": "IRON NATIONAL CUP",
+      "format": "groups-and-win-series",
+      "status": "completed",
+      "startDate": null,
+      "endDate": null,
+      "sources": {
+        "groups": "https://challenge.place/c/69e399497bb157f638c9b35b/stage/6a1abf603961bb98b5f91a6c",
+        "playoff": "https://challenge.place/c/69e399497bb157f638c9b35b/stage/6a24421f68cd4992df2a2bc7"
+      },
+      "participants": [
+        {
+          "playerId": "proevolution10",
+          "historicalName": "ProEvolution10(olesvokal10)",
+          "sourceCompetitorId": "69e399c79abb1f97a84e3174",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "thelp9",
+          "historicalName": "TheLP9(thelp9)",
+          "sourceCompetitorId": "69e399c79abb1f97a84e3195",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "taraaasyk-unl",
+          "historicalName": "taraaasyk_UNL(taraaasyk)",
+          "sourceCompetitorId": "69e399c79abb1f97a84e3186",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "cybercothlete",
+          "historicalName": "Cybercothlete(antonchernichko6861)",
+          "sourceCompetitorId": "69e399c79abb1f97a84e316f",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "levlad11",
+          "historicalName": "Levlad11(levlad11_55485)",
+          "sourceCompetitorId": "69e399c79abb1f97a84e3175",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "everlast-ua",
+          "historicalName": "EverlasT_UA(everlast_ua )",
+          "sourceCompetitorId": "69e399c79abb1f97a84e3178",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "frenky777",
+          "historicalName": "Frenky777(gooner19890625)",
+          "sourceCompetitorId": "69e399c79abb1f97a84e3194",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "arthurchamp07",
+          "historicalName": "ArthurChamp07(arthurchamp07)",
+          "sourceCompetitorId": "69e399c79abb1f97a84e31a5",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "ruslanuapes",
+          "historicalName": "ruslanua1",
+          "sourceCompetitorId": "6a1af64fb16546cf8fce8dde",
+          "mapping": "exact-account-alias"
+        },
+        {
+          "playerId": "saimonspy",
+          "historicalName": "SaimonSpy(saimonspy)",
+          "sourceCompetitorId": "69e399c79abb1f97a84e3177",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "volodyabes",
+          "historicalName": "VolodyaBES(volodya_bes_)",
+          "sourceCompetitorId": "69e399c79abb1f97a84e3172",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "glorytoukraine",
+          "historicalName": "GLORYtoUkraine(serginho1927)",
+          "sourceCompetitorId": "69e399c79abb1f97a84e3173",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "4ydeca",
+          "historicalName": "topoviy4",
+          "sourceCompetitorId": "6a1af64864b4ce10a2cdf9d0",
+          "mapping": "exact-account-alias"
+        },
+        {
+          "playerId": "arseniy",
+          "historicalName": "arsenii03321",
+          "sourceCompetitorId": "6a1acfd711aeafd7ae69b768",
+          "mapping": "exact-account-alias"
+        },
+        {
+          "playerId": "as0910",
+          "historicalName": "as0910(artem0910freedom)",
+          "sourceCompetitorId": "69e399c79abb1f97a84e319b",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "canb14",
+          "historicalName": "CAHb14(alex5688)",
+          "sourceCompetitorId": "69e399c79abb1f97a84e317a",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "futband1t",
+          "historicalName": "futband1t(futband1t)",
+          "sourceCompetitorId": "69e399c79abb1f97a84e3184",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "roma-zubrik",
+          "historicalName": "Roma_zubrik(roma_zubrik)",
+          "sourceCompetitorId": "69e399c79abb1f97a84e3179",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "lack0o",
+          "historicalName": "lack0o(lack09663)",
+          "sourceCompetitorId": "69e399c79abb1f97a84e318b",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "valdemar",
+          "historicalName": "ValdemaR(valdemar1408)",
+          "sourceCompetitorId": "69e399c79abb1f97a84e318d",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "burdey1992",
+          "historicalName": "Burdey1992(burdey1992)",
+          "sourceCompetitorId": "69e399c79abb1f97a84e3180",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "jackson-ua89",
+          "historicalName": "Jackson_UA89",
+          "sourceCompetitorId": "6a1acfe403dec21f73082866",
+          "mapping": "confirmed-alias"
+        },
+        {
+          "playerId": "peerseey-7",
+          "historicalName": "Peerseey_7(persey3433)",
+          "sourceCompetitorId": "69e399c79abb1f97a84e31a9",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "ruslan228",
+          "historicalName": "Ruslan228(ruslan_trotsenko)",
+          "sourceCompetitorId": "69e399c79abb1f97a84e3193",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "alexliv",
+          "historicalName": "AlexLiv(alex_530)",
+          "sourceCompetitorId": "69e399c79abb1f97a84e317c",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "gadyuka-88",
+          "historicalName": "gadyuka_88(gadyuka_88)",
+          "sourceCompetitorId": "69e399c79abb1f97a84e316e",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "mykhaok",
+          "historicalName": "MykhaOK(mykhaok_99447)",
+          "sourceCompetitorId": "69e399c79abb1f97a84e3181",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "vladiken7",
+          "historicalName": "vladiken4070",
+          "sourceCompetitorId": "6a1acfde79d491a4902a9273",
+          "mapping": "confirmed-alias"
+        },
+        {
+          "playerId": "holy",
+          "historicalName": "h0ly-(h0ly28)",
+          "sourceCompetitorId": "69e399c79abb1f97a84e3187",
+          "mapping": "confirmed-alias"
+        },
+        {
+          "playerId": "andrew-sm",
+          "historicalName": "Andrew_SM(andrewhr1354)",
+          "sourceCompetitorId": "69e399c79abb1f97a84e317f",
+          "mapping": "confirmed-alias"
+        },
+        {
+          "playerId": "monkeyscott",
+          "historicalName": "monkeyscott(monkey_1980)",
+          "sourceCompetitorId": "69e399c79abb1f97a84e318a",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "kol3nbka",
+          "historicalName": "K0L3NbKA(k0l3nbka)",
+          "sourceCompetitorId": "69e399c79abb1f97a84e319e",
+          "mapping": "confirmed-alias"
+        }
+      ],
+      "groups": [
+        {
+          "number": 1,
+          "name": "Group 1",
+          "sourceGroupId": "6a1abf603961bb98b5f91a6e",
+          "standings": [
+            {
+              "playerId": "proevolution10",
+              "rank": 1,
+              "matchesPlayed": 7,
+              "wins": 5,
+              "draws": 2,
+              "losses": 0,
+              "scoreFor": 21,
+              "scoreAgainst": 10,
+              "scoreDifference": 11,
+              "points": 17
+            },
+            {
+              "playerId": "thelp9",
+              "rank": 2,
+              "matchesPlayed": 7,
+              "wins": 5,
+              "draws": 1,
+              "losses": 1,
+              "scoreFor": 16,
+              "scoreAgainst": 8,
+              "scoreDifference": 8,
+              "points": 16
+            },
+            {
+              "playerId": "taraaasyk-unl",
+              "rank": 3,
+              "matchesPlayed": 7,
+              "wins": 4,
+              "draws": 2,
+              "losses": 1,
+              "scoreFor": 18,
+              "scoreAgainst": 9,
+              "scoreDifference": 9,
+              "points": 14
+            },
+            {
+              "playerId": "cybercothlete",
+              "rank": 4,
+              "matchesPlayed": 7,
+              "wins": 4,
+              "draws": 1,
+              "losses": 2,
+              "scoreFor": 13,
+              "scoreAgainst": 11,
+              "scoreDifference": 2,
+              "points": 13
+            },
+            {
+              "playerId": "levlad11",
+              "rank": 5,
+              "matchesPlayed": 7,
+              "wins": 3,
+              "draws": 0,
+              "losses": 4,
+              "scoreFor": 10,
+              "scoreAgainst": 11,
+              "scoreDifference": -1,
+              "points": 9
+            },
+            {
+              "playerId": "everlast-ua",
+              "rank": 6,
+              "matchesPlayed": 7,
+              "wins": 2,
+              "draws": 1,
+              "losses": 4,
+              "scoreFor": 10,
+              "scoreAgainst": 17,
+              "scoreDifference": -7,
+              "points": 7
+            },
+            {
+              "playerId": "frenky777",
+              "rank": 7,
+              "matchesPlayed": 7,
+              "wins": 1,
+              "draws": 1,
+              "losses": 5,
+              "scoreFor": 5,
+              "scoreAgainst": 14,
+              "scoreDifference": -9,
+              "points": 4
+            },
+            {
+              "playerId": "arthurchamp07",
+              "rank": 8,
+              "matchesPlayed": 7,
+              "wins": 0,
+              "draws": 0,
+              "losses": 7,
+              "scoreFor": 5,
+              "scoreAgainst": 18,
+              "scoreDifference": -13,
+              "points": 0
+            }
+          ]
+        },
+        {
+          "number": 2,
+          "name": "Group 2",
+          "sourceGroupId": "6a1abf603961bb98b5f91a6f",
+          "standings": [
+            {
+              "playerId": "ruslanuapes",
+              "rank": 1,
+              "matchesPlayed": 7,
+              "wins": 5,
+              "draws": 1,
+              "losses": 1,
+              "scoreFor": 25,
+              "scoreAgainst": 10,
+              "scoreDifference": 15,
+              "points": 16
+            },
+            {
+              "playerId": "saimonspy",
+              "rank": 2,
+              "matchesPlayed": 7,
+              "wins": 5,
+              "draws": 0,
+              "losses": 2,
+              "scoreFor": 24,
+              "scoreAgainst": 10,
+              "scoreDifference": 14,
+              "points": 15
+            },
+            {
+              "playerId": "volodyabes",
+              "rank": 3,
+              "matchesPlayed": 7,
+              "wins": 4,
+              "draws": 1,
+              "losses": 2,
+              "scoreFor": 15,
+              "scoreAgainst": 10,
+              "scoreDifference": 5,
+              "points": 13
+            },
+            {
+              "playerId": "glorytoukraine",
+              "rank": 4,
+              "matchesPlayed": 7,
+              "wins": 3,
+              "draws": 2,
+              "losses": 2,
+              "scoreFor": 17,
+              "scoreAgainst": 12,
+              "scoreDifference": 5,
+              "points": 11
+            },
+            {
+              "playerId": "4ydeca",
+              "rank": 5,
+              "matchesPlayed": 7,
+              "wins": 3,
+              "draws": 0,
+              "losses": 4,
+              "scoreFor": 22,
+              "scoreAgainst": 23,
+              "scoreDifference": -1,
+              "points": 9
+            },
+            {
+              "playerId": "arseniy",
+              "rank": 6,
+              "matchesPlayed": 7,
+              "wins": 3,
+              "draws": 0,
+              "losses": 4,
+              "scoreFor": 15,
+              "scoreAgainst": 25,
+              "scoreDifference": -10,
+              "points": 9
+            },
+            {
+              "playerId": "as0910",
+              "rank": 7,
+              "matchesPlayed": 7,
+              "wins": 1,
+              "draws": 2,
+              "losses": 4,
+              "scoreFor": 11,
+              "scoreAgainst": 24,
+              "scoreDifference": -13,
+              "points": 5
+            },
+            {
+              "playerId": "canb14",
+              "rank": 8,
+              "matchesPlayed": 7,
+              "wins": 1,
+              "draws": 0,
+              "losses": 6,
+              "scoreFor": 7,
+              "scoreAgainst": 22,
+              "scoreDifference": -15,
+              "points": 3
+            }
+          ]
+        },
+        {
+          "number": 3,
+          "name": "Group 3",
+          "sourceGroupId": "6a1abf603961bb98b5f91a70",
+          "standings": [
+            {
+              "playerId": "futband1t",
+              "rank": 1,
+              "matchesPlayed": 7,
+              "wins": 5,
+              "draws": 1,
+              "losses": 1,
+              "scoreFor": 19,
+              "scoreAgainst": 7,
+              "scoreDifference": 12,
+              "points": 16
+            },
+            {
+              "playerId": "roma-zubrik",
+              "rank": 2,
+              "matchesPlayed": 7,
+              "wins": 5,
+              "draws": 0,
+              "losses": 2,
+              "scoreFor": 20,
+              "scoreAgainst": 10,
+              "scoreDifference": 10,
+              "points": 15
+            },
+            {
+              "playerId": "lack0o",
+              "rank": 3,
+              "matchesPlayed": 7,
+              "wins": 3,
+              "draws": 3,
+              "losses": 1,
+              "scoreFor": 10,
+              "scoreAgainst": 7,
+              "scoreDifference": 3,
+              "points": 12
+            },
+            {
+              "playerId": "valdemar",
+              "rank": 4,
+              "matchesPlayed": 7,
+              "wins": 3,
+              "draws": 2,
+              "losses": 2,
+              "scoreFor": 23,
+              "scoreAgainst": 14,
+              "scoreDifference": 9,
+              "points": 11
+            },
+            {
+              "playerId": "burdey1992",
+              "rank": 5,
+              "matchesPlayed": 7,
+              "wins": 3,
+              "draws": 2,
+              "losses": 2,
+              "scoreFor": 26,
+              "scoreAgainst": 19,
+              "scoreDifference": 7,
+              "points": 11
+            },
+            {
+              "playerId": "jackson-ua89",
+              "rank": 6,
+              "matchesPlayed": 7,
+              "wins": 3,
+              "draws": 0,
+              "losses": 4,
+              "scoreFor": 16,
+              "scoreAgainst": 17,
+              "scoreDifference": -1,
+              "points": 9
+            },
+            {
+              "playerId": "peerseey-7",
+              "rank": 7,
+              "matchesPlayed": 7,
+              "wins": 1,
+              "draws": 1,
+              "losses": 5,
+              "scoreFor": 7,
+              "scoreAgainst": 28,
+              "scoreDifference": -21,
+              "points": 4
+            },
+            {
+              "playerId": "ruslan228",
+              "rank": 8,
+              "matchesPlayed": 7,
+              "wins": 0,
+              "draws": 1,
+              "losses": 6,
+              "scoreFor": 4,
+              "scoreAgainst": 23,
+              "scoreDifference": -19,
+              "points": 1
+            }
+          ]
+        },
+        {
+          "number": 4,
+          "name": "Group 4",
+          "sourceGroupId": "6a1abf603961bb98b5f91a71",
+          "standings": [
+            {
+              "playerId": "alexliv",
+              "rank": 1,
+              "matchesPlayed": 7,
+              "wins": 7,
+              "draws": 0,
+              "losses": 0,
+              "scoreFor": 25,
+              "scoreAgainst": 7,
+              "scoreDifference": 18,
+              "points": 21
+            },
+            {
+              "playerId": "gadyuka-88",
+              "rank": 2,
+              "matchesPlayed": 7,
+              "wins": 4,
+              "draws": 2,
+              "losses": 1,
+              "scoreFor": 20,
+              "scoreAgainst": 10,
+              "scoreDifference": 10,
+              "points": 14
+            },
+            {
+              "playerId": "mykhaok",
+              "rank": 3,
+              "matchesPlayed": 7,
+              "wins": 2,
+              "draws": 3,
+              "losses": 2,
+              "scoreFor": 13,
+              "scoreAgainst": 13,
+              "scoreDifference": 0,
+              "points": 9
+            },
+            {
+              "playerId": "vladiken7",
+              "rank": 4,
+              "matchesPlayed": 7,
+              "wins": 2,
+              "draws": 3,
+              "losses": 2,
+              "scoreFor": 14,
+              "scoreAgainst": 15,
+              "scoreDifference": -1,
+              "points": 9
+            },
+            {
+              "playerId": "holy",
+              "rank": 5,
+              "matchesPlayed": 7,
+              "wins": 2,
+              "draws": 2,
+              "losses": 3,
+              "scoreFor": 15,
+              "scoreAgainst": 18,
+              "scoreDifference": -3,
+              "points": 8
+            },
+            {
+              "playerId": "andrew-sm",
+              "rank": 6,
+              "matchesPlayed": 7,
+              "wins": 1,
+              "draws": 3,
+              "losses": 3,
+              "scoreFor": 10,
+              "scoreAgainst": 14,
+              "scoreDifference": -4,
+              "points": 6
+            },
+            {
+              "playerId": "monkeyscott",
+              "rank": 7,
+              "matchesPlayed": 7,
+              "wins": 1,
+              "draws": 3,
+              "losses": 3,
+              "scoreFor": 12,
+              "scoreAgainst": 15,
+              "scoreDifference": -3,
+              "points": 6
+            },
+            {
+              "playerId": "kol3nbka",
+              "rank": 8,
+              "matchesPlayed": 7,
+              "wins": 0,
+              "draws": 2,
+              "losses": 5,
+              "scoreFor": 9,
+              "scoreAgainst": 26,
+              "scoreDifference": -17,
+              "points": 2
+            }
+          ]
+        }
+      ],
+      "groupGames": [
+        {
+          "id": "6a1b51a011aeafd7ae53a94a",
+          "group": 1,
+          "round": 1,
+          "homeId": "taraaasyk-unl",
+          "awayId": "thelp9",
+          "homeGoals": 2,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a94c",
+          "group": 1,
+          "round": 1,
+          "homeId": "proevolution10",
+          "awayId": "levlad11",
+          "homeGoals": 3,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a94e",
+          "group": 1,
+          "round": 1,
+          "homeId": "everlast-ua",
+          "awayId": "cybercothlete",
+          "homeGoals": 0,
+          "awayGoals": 3
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a950",
+          "group": 1,
+          "round": 1,
+          "homeId": "arthurchamp07",
+          "awayId": "frenky777",
+          "homeGoals": 0,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a988",
+          "group": 2,
+          "round": 1,
+          "homeId": "canb14",
+          "awayId": "volodyabes",
+          "homeGoals": 1,
+          "awayGoals": 4
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a98a",
+          "group": 2,
+          "round": 1,
+          "homeId": "ruslanuapes",
+          "awayId": "4ydeca",
+          "homeGoals": 2,
+          "awayGoals": 4
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a98c",
+          "group": 2,
+          "round": 1,
+          "homeId": "arseniy",
+          "awayId": "saimonspy",
+          "homeGoals": 1,
+          "awayGoals": 6
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a98e",
+          "group": 2,
+          "round": 1,
+          "homeId": "as0910",
+          "awayId": "glorytoukraine",
+          "homeGoals": 1,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9c0",
+          "group": 3,
+          "round": 1,
+          "homeId": "burdey1992",
+          "awayId": "futband1t",
+          "homeGoals": 3,
+          "awayGoals": 5
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9c2",
+          "group": 3,
+          "round": 1,
+          "homeId": "jackson-ua89",
+          "awayId": "lack0o",
+          "homeGoals": 0,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9c4",
+          "group": 3,
+          "round": 1,
+          "homeId": "peerseey-7",
+          "awayId": "ruslan228",
+          "homeGoals": 0,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9c6",
+          "group": 3,
+          "round": 1,
+          "homeId": "valdemar",
+          "awayId": "roma-zubrik",
+          "homeGoals": 3,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9f8",
+          "group": 4,
+          "round": 1,
+          "homeId": "vladiken7",
+          "awayId": "monkeyscott",
+          "homeGoals": 1,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9fa",
+          "group": 4,
+          "round": 1,
+          "homeId": "mykhaok",
+          "awayId": "kol3nbka",
+          "homeGoals": 3,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9fc",
+          "group": 4,
+          "round": 1,
+          "homeId": "holy",
+          "awayId": "gadyuka-88",
+          "homeGoals": 2,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9fe",
+          "group": 4,
+          "round": 1,
+          "homeId": "alexliv",
+          "awayId": "andrew-sm",
+          "homeGoals": 4,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a953",
+          "group": 1,
+          "round": 2,
+          "homeId": "thelp9",
+          "awayId": "levlad11",
+          "homeGoals": 3,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a955",
+          "group": 1,
+          "round": 2,
+          "homeId": "taraaasyk-unl",
+          "awayId": "everlast-ua",
+          "homeGoals": 2,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a957",
+          "group": 1,
+          "round": 2,
+          "homeId": "frenky777",
+          "awayId": "proevolution10",
+          "homeGoals": 0,
+          "awayGoals": 4
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a959",
+          "group": 1,
+          "round": 2,
+          "homeId": "cybercothlete",
+          "awayId": "arthurchamp07",
+          "homeGoals": 2,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a990",
+          "group": 2,
+          "round": 2,
+          "homeId": "volodyabes",
+          "awayId": "4ydeca",
+          "homeGoals": 4,
+          "awayGoals": 3
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a992",
+          "group": 2,
+          "round": 2,
+          "homeId": "canb14",
+          "awayId": "arseniy",
+          "homeGoals": 1,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a994",
+          "group": 2,
+          "round": 2,
+          "homeId": "glorytoukraine",
+          "awayId": "ruslanuapes",
+          "homeGoals": 1,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a996",
+          "group": 2,
+          "round": 2,
+          "homeId": "saimonspy",
+          "awayId": "as0910",
+          "homeGoals": 5,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9c8",
+          "group": 3,
+          "round": 2,
+          "homeId": "futband1t",
+          "awayId": "lack0o",
+          "homeGoals": 1,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9ca",
+          "group": 3,
+          "round": 2,
+          "homeId": "burdey1992",
+          "awayId": "peerseey-7",
+          "homeGoals": 7,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9cc",
+          "group": 3,
+          "round": 2,
+          "homeId": "roma-zubrik",
+          "awayId": "jackson-ua89",
+          "homeGoals": 1,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9ce",
+          "group": 3,
+          "round": 2,
+          "homeId": "ruslan228",
+          "awayId": "valdemar",
+          "homeGoals": 2,
+          "awayGoals": 8
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53aa00",
+          "group": 4,
+          "round": 2,
+          "homeId": "monkeyscott",
+          "awayId": "kol3nbka",
+          "homeGoals": 2,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53aa02",
+          "group": 4,
+          "round": 2,
+          "homeId": "vladiken7",
+          "awayId": "holy",
+          "homeGoals": 2,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53aa04",
+          "group": 4,
+          "round": 2,
+          "homeId": "andrew-sm",
+          "awayId": "mykhaok",
+          "homeGoals": 1,
+          "awayGoals": 3
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53aa06",
+          "group": 4,
+          "round": 2,
+          "homeId": "gadyuka-88",
+          "awayId": "alexliv",
+          "homeGoals": 2,
+          "awayGoals": 3
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a95c",
+          "group": 1,
+          "round": 3,
+          "homeId": "everlast-ua",
+          "awayId": "thelp9",
+          "homeGoals": 0,
+          "awayGoals": 3
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a95e",
+          "group": 1,
+          "round": 3,
+          "homeId": "levlad11",
+          "awayId": "frenky777",
+          "homeGoals": 2,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a960",
+          "group": 1,
+          "round": 3,
+          "homeId": "arthurchamp07",
+          "awayId": "taraaasyk-unl",
+          "homeGoals": 3,
+          "awayGoals": 7
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a962",
+          "group": 1,
+          "round": 3,
+          "homeId": "proevolution10",
+          "awayId": "cybercothlete",
+          "homeGoals": 2,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a998",
+          "group": 2,
+          "round": 3,
+          "homeId": "arseniy",
+          "awayId": "volodyabes",
+          "homeGoals": 1,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a99a",
+          "group": 2,
+          "round": 3,
+          "homeId": "4ydeca",
+          "awayId": "glorytoukraine",
+          "homeGoals": 2,
+          "awayGoals": 4
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a99c",
+          "group": 2,
+          "round": 3,
+          "homeId": "as0910",
+          "awayId": "canb14",
+          "homeGoals": 1,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a99e",
+          "group": 2,
+          "round": 3,
+          "homeId": "ruslanuapes",
+          "awayId": "saimonspy",
+          "homeGoals": 2,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9d0",
+          "group": 3,
+          "round": 3,
+          "homeId": "peerseey-7",
+          "awayId": "futband1t",
+          "homeGoals": 0,
+          "awayGoals": 8
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9d2",
+          "group": 3,
+          "round": 3,
+          "homeId": "lack0o",
+          "awayId": "roma-zubrik",
+          "homeGoals": 1,
+          "awayGoals": 4
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9d4",
+          "group": 3,
+          "round": 3,
+          "homeId": "valdemar",
+          "awayId": "burdey1992",
+          "homeGoals": 3,
+          "awayGoals": 3
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9d6",
+          "group": 3,
+          "round": 3,
+          "homeId": "jackson-ua89",
+          "awayId": "ruslan228",
+          "homeGoals": 6,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53aa08",
+          "group": 4,
+          "round": 3,
+          "homeId": "holy",
+          "awayId": "monkeyscott",
+          "homeGoals": 2,
+          "awayGoals": 4
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53aa0a",
+          "group": 4,
+          "round": 3,
+          "homeId": "kol3nbka",
+          "awayId": "andrew-sm",
+          "homeGoals": 2,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53aa0c",
+          "group": 4,
+          "round": 3,
+          "homeId": "alexliv",
+          "awayId": "vladiken7",
+          "homeGoals": 5,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53aa0e",
+          "group": 4,
+          "round": 3,
+          "homeId": "mykhaok",
+          "awayId": "gadyuka-88",
+          "homeGoals": 0,
+          "awayGoals": 4
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a965",
+          "group": 1,
+          "round": 4,
+          "homeId": "thelp9",
+          "awayId": "frenky777",
+          "homeGoals": 2,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a967",
+          "group": 1,
+          "round": 4,
+          "homeId": "everlast-ua",
+          "awayId": "arthurchamp07",
+          "homeGoals": 2,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a969",
+          "group": 1,
+          "round": 4,
+          "homeId": "cybercothlete",
+          "awayId": "levlad11",
+          "homeGoals": 2,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a96b",
+          "group": 1,
+          "round": 4,
+          "homeId": "taraaasyk-unl",
+          "awayId": "proevolution10",
+          "homeGoals": 2,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9a0",
+          "group": 2,
+          "round": 4,
+          "homeId": "volodyabes",
+          "awayId": "glorytoukraine",
+          "homeGoals": 2,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9a2",
+          "group": 2,
+          "round": 4,
+          "homeId": "arseniy",
+          "awayId": "as0910",
+          "homeGoals": 5,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9a4",
+          "group": 2,
+          "round": 4,
+          "homeId": "saimonspy",
+          "awayId": "4ydeca",
+          "homeGoals": 4,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9a6",
+          "group": 2,
+          "round": 4,
+          "homeId": "canb14",
+          "awayId": "ruslanuapes",
+          "homeGoals": 1,
+          "awayGoals": 4
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9d8",
+          "group": 3,
+          "round": 4,
+          "homeId": "futband1t",
+          "awayId": "roma-zubrik",
+          "homeGoals": 0,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9da",
+          "group": 3,
+          "round": 4,
+          "homeId": "peerseey-7",
+          "awayId": "valdemar",
+          "homeGoals": 1,
+          "awayGoals": 4
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9dc",
+          "group": 3,
+          "round": 4,
+          "homeId": "ruslan228",
+          "awayId": "lack0o",
+          "homeGoals": 0,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9de",
+          "group": 3,
+          "round": 4,
+          "homeId": "burdey1992",
+          "awayId": "jackson-ua89",
+          "homeGoals": 6,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53aa10",
+          "group": 4,
+          "round": 4,
+          "homeId": "monkeyscott",
+          "awayId": "andrew-sm",
+          "homeGoals": 0,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53aa12",
+          "group": 4,
+          "round": 4,
+          "homeId": "holy",
+          "awayId": "alexliv",
+          "homeGoals": 0,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53aa14",
+          "group": 4,
+          "round": 4,
+          "homeId": "gadyuka-88",
+          "awayId": "kol3nbka",
+          "homeGoals": 5,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53aa16",
+          "group": 4,
+          "round": 4,
+          "homeId": "vladiken7",
+          "awayId": "mykhaok",
+          "homeGoals": 2,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a96e",
+          "group": 1,
+          "round": 5,
+          "homeId": "arthurchamp07",
+          "awayId": "thelp9",
+          "homeGoals": 0,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a970",
+          "group": 1,
+          "round": 5,
+          "homeId": "frenky777",
+          "awayId": "cybercothlete",
+          "homeGoals": 1,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a972",
+          "group": 1,
+          "round": 5,
+          "homeId": "proevolution10",
+          "awayId": "everlast-ua",
+          "homeGoals": 5,
+          "awayGoals": 3
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a974",
+          "group": 1,
+          "round": 5,
+          "homeId": "levlad11",
+          "awayId": "taraaasyk-unl",
+          "homeGoals": 2,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9a8",
+          "group": 2,
+          "round": 5,
+          "homeId": "as0910",
+          "awayId": "volodyabes",
+          "homeGoals": 2,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9aa",
+          "group": 2,
+          "round": 5,
+          "homeId": "glorytoukraine",
+          "awayId": "saimonspy",
+          "homeGoals": 3,
+          "awayGoals": 4
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9ac",
+          "group": 2,
+          "round": 5,
+          "homeId": "ruslanuapes",
+          "awayId": "arseniy",
+          "homeGoals": 7,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9ae",
+          "group": 2,
+          "round": 5,
+          "homeId": "4ydeca",
+          "awayId": "canb14",
+          "homeGoals": 4,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9e0",
+          "group": 3,
+          "round": 5,
+          "homeId": "valdemar",
+          "awayId": "futband1t",
+          "homeGoals": 1,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9e2",
+          "group": 3,
+          "round": 5,
+          "homeId": "roma-zubrik",
+          "awayId": "ruslan228",
+          "homeGoals": 4,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9e4",
+          "group": 3,
+          "round": 5,
+          "homeId": "jackson-ua89",
+          "awayId": "peerseey-7",
+          "homeGoals": 1,
+          "awayGoals": 3
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9e6",
+          "group": 3,
+          "round": 5,
+          "homeId": "lack0o",
+          "awayId": "burdey1992",
+          "homeGoals": 1,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53aa18",
+          "group": 4,
+          "round": 5,
+          "homeId": "alexliv",
+          "awayId": "monkeyscott",
+          "homeGoals": 3,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53aa1a",
+          "group": 4,
+          "round": 5,
+          "homeId": "andrew-sm",
+          "awayId": "gadyuka-88",
+          "homeGoals": 0,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53aa1c",
+          "group": 4,
+          "round": 5,
+          "homeId": "mykhaok",
+          "awayId": "holy",
+          "homeGoals": 2,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53aa1e",
+          "group": 4,
+          "round": 5,
+          "homeId": "kol3nbka",
+          "awayId": "vladiken7",
+          "homeGoals": 1,
+          "awayGoals": 4
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a977",
+          "group": 1,
+          "round": 6,
+          "homeId": "thelp9",
+          "awayId": "cybercothlete",
+          "homeGoals": 3,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a979",
+          "group": 1,
+          "round": 6,
+          "homeId": "arthurchamp07",
+          "awayId": "proevolution10",
+          "homeGoals": 1,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a97b",
+          "group": 1,
+          "round": 6,
+          "homeId": "taraaasyk-unl",
+          "awayId": "frenky777",
+          "homeGoals": 2,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a97d",
+          "group": 1,
+          "round": 6,
+          "homeId": "everlast-ua",
+          "awayId": "levlad11",
+          "homeGoals": 3,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9b0",
+          "group": 2,
+          "round": 6,
+          "homeId": "volodyabes",
+          "awayId": "saimonspy",
+          "homeGoals": 2,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9b2",
+          "group": 2,
+          "round": 6,
+          "homeId": "as0910",
+          "awayId": "ruslanuapes",
+          "homeGoals": 1,
+          "awayGoals": 7
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9b4",
+          "group": 2,
+          "round": 6,
+          "homeId": "canb14",
+          "awayId": "glorytoukraine",
+          "homeGoals": 0,
+          "awayGoals": 4
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9b6",
+          "group": 2,
+          "round": 6,
+          "homeId": "arseniy",
+          "awayId": "4ydeca",
+          "homeGoals": 3,
+          "awayGoals": 5
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9e8",
+          "group": 3,
+          "round": 6,
+          "homeId": "futband1t",
+          "awayId": "ruslan228",
+          "homeGoals": 1,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9ea",
+          "group": 3,
+          "round": 6,
+          "homeId": "valdemar",
+          "awayId": "jackson-ua89",
+          "homeGoals": 3,
+          "awayGoals": 4
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9ec",
+          "group": 3,
+          "round": 6,
+          "homeId": "burdey1992",
+          "awayId": "roma-zubrik",
+          "homeGoals": 3,
+          "awayGoals": 5
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9ee",
+          "group": 3,
+          "round": 6,
+          "homeId": "peerseey-7",
+          "awayId": "lack0o",
+          "homeGoals": 0,
+          "awayGoals": 4
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53aa20",
+          "group": 4,
+          "round": 6,
+          "homeId": "monkeyscott",
+          "awayId": "gadyuka-88",
+          "homeGoals": 1,
+          "awayGoals": 3
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53aa22",
+          "group": 4,
+          "round": 6,
+          "homeId": "alexliv",
+          "awayId": "mykhaok",
+          "homeGoals": 2,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53aa24",
+          "group": 4,
+          "round": 6,
+          "homeId": "vladiken7",
+          "awayId": "andrew-sm",
+          "homeGoals": 1,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53aa26",
+          "group": 4,
+          "round": 6,
+          "homeId": "holy",
+          "awayId": "kol3nbka",
+          "homeGoals": 4,
+          "awayGoals": 3
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a980",
+          "group": 1,
+          "round": 7,
+          "homeId": "proevolution10",
+          "awayId": "thelp9",
+          "homeGoals": 3,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a982",
+          "group": 1,
+          "round": 7,
+          "homeId": "cybercothlete",
+          "awayId": "taraaasyk-unl",
+          "homeGoals": 0,
+          "awayGoals": 3
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a984",
+          "group": 1,
+          "round": 7,
+          "homeId": "levlad11",
+          "awayId": "arthurchamp07",
+          "homeGoals": 2,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a986",
+          "group": 1,
+          "round": 7,
+          "homeId": "frenky777",
+          "awayId": "everlast-ua",
+          "homeGoals": 2,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9b8",
+          "group": 2,
+          "round": 7,
+          "homeId": "ruslanuapes",
+          "awayId": "volodyabes",
+          "homeGoals": 2,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9ba",
+          "group": 2,
+          "round": 7,
+          "homeId": "saimonspy",
+          "awayId": "canb14",
+          "homeGoals": 3,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9bc",
+          "group": 2,
+          "round": 7,
+          "homeId": "4ydeca",
+          "awayId": "as0910",
+          "homeGoals": 2,
+          "awayGoals": 4
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9be",
+          "group": 2,
+          "round": 7,
+          "homeId": "glorytoukraine",
+          "awayId": "arseniy",
+          "homeGoals": 4,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9f0",
+          "group": 3,
+          "round": 7,
+          "homeId": "jackson-ua89",
+          "awayId": "futband1t",
+          "homeGoals": 1,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9f2",
+          "group": 3,
+          "round": 7,
+          "homeId": "ruslan228",
+          "awayId": "burdey1992",
+          "homeGoals": 1,
+          "awayGoals": 3
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9f4",
+          "group": 3,
+          "round": 7,
+          "homeId": "lack0o",
+          "awayId": "valdemar",
+          "homeGoals": 1,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53a9f6",
+          "group": 3,
+          "round": 7,
+          "homeId": "roma-zubrik",
+          "awayId": "peerseey-7",
+          "homeGoals": 4,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53aa28",
+          "group": 4,
+          "round": 7,
+          "homeId": "mykhaok",
+          "awayId": "monkeyscott",
+          "homeGoals": 2,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53aa2a",
+          "group": 4,
+          "round": 7,
+          "homeId": "gadyuka-88",
+          "awayId": "vladiken7",
+          "homeGoals": 4,
+          "awayGoals": 3
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53aa2c",
+          "group": 4,
+          "round": 7,
+          "homeId": "kol3nbka",
+          "awayId": "alexliv",
+          "homeGoals": 0,
+          "awayGoals": 6
+        },
+        {
+          "id": "6a1b51a011aeafd7ae53aa2e",
+          "group": 4,
+          "round": 7,
+          "homeId": "andrew-sm",
+          "awayId": "holy",
+          "homeGoals": 3,
+          "awayGoals": 4
+        }
+      ],
+      "playoffPairs": [
+        {
+          "id": "6a24421f68cd4992df2a2bc9",
+          "round": 1,
+          "position": 1,
+          "playerA": "proevolution10",
+          "playerB": "valdemar",
+          "seriesWinsA": 2,
+          "seriesWinsB": 0,
+          "winnerId": "proevolution10",
+          "games": [
+            {
+              "id": "6a24421f68cd4992df2a2bca",
+              "leg": 1,
+              "homeId": "proevolution10",
+              "awayId": "valdemar",
+              "homeGoals": 3,
+              "awayGoals": 2
+            },
+            {
+              "id": "6a24421f68cd4992df2a2bcb",
+              "leg": 2,
+              "homeId": "valdemar",
+              "awayId": "proevolution10",
+              "homeGoals": 1,
+              "awayGoals": 5
+            }
+          ]
+        },
+        {
+          "id": "6a24421f68cd4992df2a2bcc",
+          "round": 1,
+          "position": 2,
+          "playerA": "gadyuka-88",
+          "playerB": "lack0o",
+          "seriesWinsA": 1,
+          "seriesWinsB": 0,
+          "winnerId": "gadyuka-88",
+          "games": [
+            {
+              "id": "6a24421f68cd4992df2a2bcd",
+              "leg": 1,
+              "homeId": "gadyuka-88",
+              "awayId": "lack0o",
+              "homeGoals": 2,
+              "awayGoals": 2
+            },
+            {
+              "id": "6a24421f68cd4992df2a2bce",
+              "leg": 2,
+              "homeId": "lack0o",
+              "awayId": "gadyuka-88",
+              "homeGoals": 0,
+              "awayGoals": 2
+            }
+          ]
+        },
+        {
+          "id": "6a24421f68cd4992df2a2bcf",
+          "round": 1,
+          "position": 3,
+          "playerA": "alexliv",
+          "playerB": "glorytoukraine",
+          "seriesWinsA": 1,
+          "seriesWinsB": 0,
+          "winnerId": "alexliv",
+          "games": [
+            {
+              "id": "6a24421f68cd4992df2a2bd0",
+              "leg": 1,
+              "homeId": "alexliv",
+              "awayId": "glorytoukraine",
+              "homeGoals": 3,
+              "awayGoals": 1
+            },
+            {
+              "id": "6a24421f68cd4992df2a2bd1",
+              "leg": 2,
+              "homeId": "glorytoukraine",
+              "awayId": "alexliv",
+              "homeGoals": 3,
+              "awayGoals": 3
+            }
+          ]
+        },
+        {
+          "id": "6a24421f68cd4992df2a2bd2",
+          "round": 1,
+          "position": 4,
+          "playerA": "roma-zubrik",
+          "playerB": "volodyabes",
+          "seriesWinsA": 0,
+          "seriesWinsB": 2,
+          "winnerId": "volodyabes",
+          "games": [
+            {
+              "id": "6a24421f68cd4992df2a2bd3",
+              "leg": 1,
+              "homeId": "roma-zubrik",
+              "awayId": "volodyabes",
+              "homeGoals": 0,
+              "awayGoals": 1
+            },
+            {
+              "id": "6a24421f68cd4992df2a2bd4",
+              "leg": 2,
+              "homeId": "volodyabes",
+              "awayId": "roma-zubrik",
+              "homeGoals": 2,
+              "awayGoals": 0
+            }
+          ]
+        },
+        {
+          "id": "6a24421f68cd4992df2a2bd5",
+          "round": 1,
+          "position": 5,
+          "playerA": "ruslanuapes",
+          "playerB": "cybercothlete",
+          "seriesWinsA": 2,
+          "seriesWinsB": 0,
+          "winnerId": "ruslanuapes",
+          "games": [
+            {
+              "id": "6a24421f68cd4992df2a2bd6",
+              "leg": 1,
+              "homeId": "ruslanuapes",
+              "awayId": "cybercothlete",
+              "homeGoals": 2,
+              "awayGoals": 1
+            },
+            {
+              "id": "6a24421f68cd4992df2a2bd7",
+              "leg": 2,
+              "homeId": "cybercothlete",
+              "awayId": "ruslanuapes",
+              "homeGoals": 0,
+              "awayGoals": 2
+            }
+          ]
+        },
+        {
+          "id": "6a24421f68cd4992df2a2bd8",
+          "round": 1,
+          "position": 6,
+          "playerA": "saimonspy",
+          "playerB": "taraaasyk-unl",
+          "seriesWinsA": 1,
+          "seriesWinsB": 0,
+          "winnerId": "saimonspy",
+          "games": [
+            {
+              "id": "6a24421f68cd4992df2a2bd9",
+              "leg": 1,
+              "homeId": "saimonspy",
+              "awayId": "taraaasyk-unl",
+              "homeGoals": 2,
+              "awayGoals": 2
+            },
+            {
+              "id": "6a24421f68cd4992df2a2bda",
+              "leg": 2,
+              "homeId": "taraaasyk-unl",
+              "awayId": "saimonspy",
+              "homeGoals": 2,
+              "awayGoals": 2
+            },
+            {
+              "id": "6a26fb973c16102c98ac9b25",
+              "leg": 3,
+              "homeId": "saimonspy",
+              "awayId": "taraaasyk-unl",
+              "homeGoals": 4,
+              "awayGoals": 2
+            }
+          ]
+        },
+        {
+          "id": "6a24421f68cd4992df2a2bdb",
+          "round": 1,
+          "position": 7,
+          "playerA": "futband1t",
+          "playerB": "vladiken7",
+          "seriesWinsA": 1,
+          "seriesWinsB": 0,
+          "winnerId": "futband1t",
+          "games": [
+            {
+              "id": "6a24421f68cd4992df2a2bdc",
+              "leg": 1,
+              "homeId": "futband1t",
+              "awayId": "vladiken7",
+              "homeGoals": 2,
+              "awayGoals": 1
+            },
+            {
+              "id": "6a24421f68cd4992df2a2bdd",
+              "leg": 2,
+              "homeId": "vladiken7",
+              "awayId": "futband1t",
+              "homeGoals": 2,
+              "awayGoals": 2
+            }
+          ]
+        },
+        {
+          "id": "6a24421f68cd4992df2a2bde",
+          "round": 1,
+          "position": 8,
+          "playerA": "thelp9",
+          "playerB": "mykhaok",
+          "seriesWinsA": 1,
+          "seriesWinsB": 2,
+          "winnerId": "mykhaok",
+          "games": [
+            {
+              "id": "6a24421f68cd4992df2a2bdf",
+              "leg": 1,
+              "homeId": "thelp9",
+              "awayId": "mykhaok",
+              "homeGoals": 0,
+              "awayGoals": 1
+            },
+            {
+              "id": "6a24421f68cd4992df2a2be0",
+              "leg": 2,
+              "homeId": "mykhaok",
+              "awayId": "thelp9",
+              "homeGoals": 1,
+              "awayGoals": 3
+            },
+            {
+              "id": "6a269e8e25bfbc3aa89f7808",
+              "leg": 3,
+              "homeId": "thelp9",
+              "awayId": "mykhaok",
+              "homeGoals": 0,
+              "awayGoals": 1
+            }
+          ]
+        },
+        {
+          "id": "6a24421f68cd4992df2a2be2",
+          "round": 2,
+          "position": 1,
+          "playerA": "proevolution10",
+          "playerB": "gadyuka-88",
+          "seriesWinsA": 1,
+          "seriesWinsB": 2,
+          "winnerId": "gadyuka-88",
+          "games": [
+            {
+              "id": "6a24421f68cd4992df2a2be3",
+              "leg": 1,
+              "homeId": "proevolution10",
+              "awayId": "gadyuka-88",
+              "homeGoals": 2,
+              "awayGoals": 1
+            },
+            {
+              "id": "6a24421f68cd4992df2a2be4",
+              "leg": 2,
+              "homeId": "gadyuka-88",
+              "awayId": "proevolution10",
+              "homeGoals": 5,
+              "awayGoals": 0
+            },
+            {
+              "id": "6a29ab0a43e971555defd5ea",
+              "leg": 3,
+              "homeId": "proevolution10",
+              "awayId": "gadyuka-88",
+              "homeGoals": 1,
+              "awayGoals": 3
+            }
+          ]
+        },
+        {
+          "id": "6a24421f68cd4992df2a2be5",
+          "round": 2,
+          "position": 2,
+          "playerA": "alexliv",
+          "playerB": "volodyabes",
+          "seriesWinsA": 0,
+          "seriesWinsB": 2,
+          "winnerId": "volodyabes",
+          "games": [
+            {
+              "id": "6a24421f68cd4992df2a2be6",
+              "leg": 1,
+              "homeId": "alexliv",
+              "awayId": "volodyabes",
+              "homeGoals": 0,
+              "awayGoals": 2
+            },
+            {
+              "id": "6a24421f68cd4992df2a2be7",
+              "leg": 2,
+              "homeId": "volodyabes",
+              "awayId": "alexliv",
+              "homeGoals": 3,
+              "awayGoals": 0
+            }
+          ]
+        },
+        {
+          "id": "6a24421f68cd4992df2a2be8",
+          "round": 2,
+          "position": 3,
+          "playerA": "ruslanuapes",
+          "playerB": "saimonspy",
+          "seriesWinsA": 0,
+          "seriesWinsB": 2,
+          "winnerId": "saimonspy",
+          "games": [
+            {
+              "id": "6a24421f68cd4992df2a2be9",
+              "leg": 1,
+              "homeId": "ruslanuapes",
+              "awayId": "saimonspy",
+              "homeGoals": 0,
+              "awayGoals": 1
+            },
+            {
+              "id": "6a24421f68cd4992df2a2bea",
+              "leg": 2,
+              "homeId": "saimonspy",
+              "awayId": "ruslanuapes",
+              "homeGoals": 1,
+              "awayGoals": 0
+            }
+          ]
+        },
+        {
+          "id": "6a24421f68cd4992df2a2beb",
+          "round": 2,
+          "position": 4,
+          "playerA": "futband1t",
+          "playerB": "mykhaok",
+          "seriesWinsA": 0,
+          "seriesWinsB": 1,
+          "winnerId": "mykhaok",
+          "games": [
+            {
+              "id": "6a24421f68cd4992df2a2bec",
+              "leg": 1,
+              "homeId": "futband1t",
+              "awayId": "mykhaok",
+              "homeGoals": 1,
+              "awayGoals": 1
+            },
+            {
+              "id": "6a24421f68cd4992df2a2bed",
+              "leg": 2,
+              "homeId": "mykhaok",
+              "awayId": "futband1t",
+              "homeGoals": 2,
+              "awayGoals": 1
+            }
+          ]
+        },
+        {
+          "id": "6a24421f68cd4992df2a2bef",
+          "round": 3,
+          "position": 1,
+          "playerA": "gadyuka-88",
+          "playerB": "volodyabes",
+          "seriesWinsA": 0,
+          "seriesWinsB": 2,
+          "winnerId": "volodyabes",
+          "games": [
+            {
+              "id": "6a24421f68cd4992df2a2bf0",
+              "leg": 1,
+              "homeId": "gadyuka-88",
+              "awayId": "volodyabes",
+              "homeGoals": 0,
+              "awayGoals": 3
+            },
+            {
+              "id": "6a24421f68cd4992df2a2bf1",
+              "leg": 2,
+              "homeId": "volodyabes",
+              "awayId": "gadyuka-88",
+              "homeGoals": 3,
+              "awayGoals": 0
+            }
+          ]
+        },
+        {
+          "id": "6a24421f68cd4992df2a2bf2",
+          "round": 3,
+          "position": 2,
+          "playerA": "saimonspy",
+          "playerB": "mykhaok",
+          "seriesWinsA": 2,
+          "seriesWinsB": 0,
+          "winnerId": "saimonspy",
+          "games": [
+            {
+              "id": "6a24421f68cd4992df2a2bf3",
+              "leg": 1,
+              "homeId": "saimonspy",
+              "awayId": "mykhaok",
+              "homeGoals": 3,
+              "awayGoals": 1
+            },
+            {
+              "id": "6a24421f68cd4992df2a2bf4",
+              "leg": 2,
+              "homeId": "mykhaok",
+              "awayId": "saimonspy",
+              "homeGoals": 0,
+              "awayGoals": 2
+            }
+          ]
+        },
+        {
+          "id": "6a24421f68cd4992df2a2bf6",
+          "round": 4,
+          "position": 1,
+          "playerA": "volodyabes",
+          "playerB": "saimonspy",
+          "seriesWinsA": 2,
+          "seriesWinsB": 0,
+          "winnerId": "volodyabes",
+          "games": [
+            {
+              "id": "6a24421f68cd4992df2a2bf7",
+              "leg": 1,
+              "homeId": "volodyabes",
+              "awayId": "saimonspy",
+              "homeGoals": 2,
+              "awayGoals": 0
+            },
+            {
+              "id": "6a24421f68cd4992df2a2bf8",
+              "leg": 2,
+              "homeId": "saimonspy",
+              "awayId": "volodyabes",
+              "homeGoals": 2,
+              "awayGoals": 4
+            }
+          ]
+        }
+      ],
+      "thirdPlace": {
+        "sourceId": "6a24421f68cd4992df2a2bf9",
+        "playerA": "gadyuka-88",
+        "playerB": "mykhaok",
+        "status": "no-result"
+      },
+      "championId": "volodyabes",
+      "finalistId": "saimonspy",
+      "totals": {
+        "matches": 145,
+        "goals": 583,
+        "draws": 27
+      }
+    },
+    {
+      "slug": "iron-trend-cup",
+      "title": "IRON TREND CUP",
+      "format": "groups-and-single-game-playoff",
+      "status": "completed",
+      "startDate": null,
+      "endDate": null,
+      "sources": {
+        "groups": "https://challenge.place/c/6a2dcc3d887b5492a7e81819/stage/6a8814c8622168d4e2322cc9",
+        "playoff": "https://challenge.place/c/6a2dcc3d887b5492a7e81819/stage/6a92de7cdf6f6cb0e4d5f9b3"
+      },
+      "participants": [
+        {
+          "playerId": "4ydeca",
+          "historicalName": "4ydeca(topoviy4)",
+          "sourceCompetitorId": "6a2dcc73edad9b95a8cf49b9",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "volodyathegooner",
+          "historicalName": "VolodyaTheGooner(the_chemodan_clan1991)",
+          "sourceCompetitorId": "6a2dcc73edad9b95a8cf49a5",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "klinovuy",
+          "historicalName": "Klinovuy(klinovuy)",
+          "sourceCompetitorId": "6a2dcc73edad9b95a8cf498f",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "canb14",
+          "historicalName": "CAHb14(alex5688)",
+          "sourceCompetitorId": "6a2dcc73edad9b95a8cf4981",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "alexliv",
+          "historicalName": "AlexLiv(alex_530)",
+          "sourceCompetitorId": "6a2dcc73edad9b95a8cf497d",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "glorytoukraine",
+          "historicalName": "GLORYtoUkraine(serginho1927)",
+          "sourceCompetitorId": "6a2dcc73edad9b95a8cf4988",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "rufer",
+          "historicalName": "RUFER(sonnotoki)",
+          "sourceCompetitorId": "6a2dcf80392c39a2fd237d0f",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "gv1don-14",
+          "historicalName": "Ma_Jude_Bell_5",
+          "sourceCompetitorId": "6a887e23d6d4951f132f38e3",
+          "mapping": "confirmed-alias"
+        },
+        {
+          "playerId": "proevolution10",
+          "historicalName": "ProEvolution10(olesvokal10)",
+          "sourceCompetitorId": "6a2dcc73edad9b95a8cf499b",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "roma-zubrik",
+          "historicalName": "Roma_zubrik(roma_zubrik)",
+          "sourceCompetitorId": "6a2dcc73edad9b95a8cf499c",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "zidane4423",
+          "historicalName": "Zidane4423(zidane4493)",
+          "sourceCompetitorId": "6a2dcf2e2cfebc42d6673476",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "ruslanuapes",
+          "historicalName": "RuslanUApes(ruslanua1)",
+          "sourceCompetitorId": "6a2dcc73edad9b95a8cf49b4",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "pes-ukr",
+          "historicalName": "PES_UKR(anatoliy00954)",
+          "sourceCompetitorId": "6a2dcc73edad9b95a8cf4998",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "lack0o",
+          "historicalName": "lack0o(lack09663)",
+          "sourceCompetitorId": "6a2dcc73edad9b95a8cf49b1",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "kol3nbka",
+          "historicalName": "K0L3NbKA(k0l3nbka)",
+          "sourceCompetitorId": "6a2dcc73edad9b95a8cf498d",
+          "mapping": "confirmed-alias"
+        },
+        {
+          "playerId": "arthurchamp07",
+          "historicalName": "ArthurChamp07(arthurchamp07)",
+          "sourceCompetitorId": "6a2ea70023488ed2c1fe23d3",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "burdey1992",
+          "historicalName": "Burdey1992(burdey1992)",
+          "sourceCompetitorId": "6a2dcc73edad9b95a8cf4980",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "volodyabes",
+          "historicalName": "VolodyaBES(volodya_bes_)",
+          "sourceCompetitorId": "6a2dcc73edad9b95a8cf49a4",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "nf-dr-k",
+          "historicalName": "[-NF-]Dr.K",
+          "sourceCompetitorId": "6a887e300cb294631adf667b",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "ruslan228",
+          "historicalName": "Ruslan228(ruslan_trotsenko)",
+          "sourceCompetitorId": "6a2dcc73edad9b95a8cf499d",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "valdemar",
+          "historicalName": "ValdemaR(valdemar1408)",
+          "sourceCompetitorId": "6a2dcc73edad9b95a8cf49a1",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "deyl",
+          "historicalName": "_deyl_(deyl_23)",
+          "sourceCompetitorId": "6a2dcc73edad9b95a8cf49a8",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "goall-getter",
+          "historicalName": "Goall Getter(alexanderlubotin)",
+          "sourceCompetitorId": "6a2dcc73edad9b95a8cf4989",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "frenky777",
+          "historicalName": "Frenky777(gooner19890625)",
+          "sourceCompetitorId": "6a2dcc73edad9b95a8cf4987",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "holy",
+          "historicalName": "h0ly-(h0ly28)",
+          "sourceCompetitorId": "6a2dcc73edad9b95a8cf49b0",
+          "mapping": "confirmed-alias"
+        },
+        {
+          "playerId": "taraaasyk-unl",
+          "historicalName": "taraaasyk_UNL(taraaasyk)",
+          "sourceCompetitorId": "6a2dcc73edad9b95a8cf49b8",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "yokoay",
+          "historicalName": "YokoAY(andrey9207)",
+          "sourceCompetitorId": "6a2dcc73edad9b95a8cf49a7",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "thelp9",
+          "historicalName": "TheLP9(thelp9)",
+          "sourceCompetitorId": "6a2dcc73edad9b95a8cf49a0",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "joker-pes",
+          "historicalName": "JoKeR_PES(nikita100526)",
+          "sourceCompetitorId": "6a2dcc73edad9b95a8cf498c",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "levlad11",
+          "historicalName": "Levlad11(levlad11_55485)",
+          "sourceCompetitorId": "6a2dcc73edad9b95a8cf4990",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "casey-js",
+          "historicalName": "Casey_Js(casey_js)",
+          "sourceCompetitorId": "6a2dcf6ebd14906e6295754b",
+          "mapping": "catalog-match"
+        },
+        {
+          "playerId": "antidemon39",
+          "historicalName": "antidemon39(antidemon30.11)",
+          "sourceCompetitorId": "6a2dcc73edad9b95a8cf49a9",
+          "mapping": "catalog-match"
+        }
+      ],
+      "groups": [
+        {
+          "number": 1,
+          "name": "Group 1",
+          "sourceGroupId": "6a8814c8622168d4e2322ccb",
+          "standings": [
+            {
+              "playerId": "4ydeca",
+              "rank": 1,
+              "matchesPlayed": 7,
+              "wins": 6,
+              "draws": 1,
+              "losses": 0,
+              "scoreFor": 34,
+              "scoreAgainst": 10,
+              "scoreDifference": 24,
+              "points": 19
+            },
+            {
+              "playerId": "volodyathegooner",
+              "rank": 2,
+              "matchesPlayed": 7,
+              "wins": 3,
+              "draws": 2,
+              "losses": 2,
+              "scoreFor": 15,
+              "scoreAgainst": 19,
+              "scoreDifference": -4,
+              "points": 11
+            },
+            {
+              "playerId": "klinovuy",
+              "rank": 3,
+              "matchesPlayed": 7,
+              "wins": 3,
+              "draws": 0,
+              "losses": 4,
+              "scoreFor": 14,
+              "scoreAgainst": 15,
+              "scoreDifference": -1,
+              "points": 9
+            },
+            {
+              "playerId": "canb14",
+              "rank": 4,
+              "matchesPlayed": 7,
+              "wins": 2,
+              "draws": 3,
+              "losses": 2,
+              "scoreFor": 11,
+              "scoreAgainst": 17,
+              "scoreDifference": -6,
+              "points": 9
+            },
+            {
+              "playerId": "alexliv",
+              "rank": 5,
+              "matchesPlayed": 7,
+              "wins": 2,
+              "draws": 2,
+              "losses": 3,
+              "scoreFor": 12,
+              "scoreAgainst": 11,
+              "scoreDifference": 1,
+              "points": 8
+            },
+            {
+              "playerId": "glorytoukraine",
+              "rank": 6,
+              "matchesPlayed": 7,
+              "wins": 2,
+              "draws": 2,
+              "losses": 3,
+              "scoreFor": 15,
+              "scoreAgainst": 21,
+              "scoreDifference": -6,
+              "points": 8
+            },
+            {
+              "playerId": "rufer",
+              "rank": 7,
+              "matchesPlayed": 7,
+              "wins": 2,
+              "draws": 2,
+              "losses": 3,
+              "scoreFor": 9,
+              "scoreAgainst": 15,
+              "scoreDifference": -6,
+              "points": 8
+            },
+            {
+              "playerId": "gv1don-14",
+              "rank": 8,
+              "matchesPlayed": 7,
+              "wins": 1,
+              "draws": 2,
+              "losses": 4,
+              "scoreFor": 10,
+              "scoreAgainst": 12,
+              "scoreDifference": -2,
+              "points": 5
+            }
+          ]
+        },
+        {
+          "number": 2,
+          "name": "Group 2",
+          "sourceGroupId": "6a8814c8622168d4e2322ccc",
+          "standings": [
+            {
+              "playerId": "proevolution10",
+              "rank": 1,
+              "matchesPlayed": 7,
+              "wins": 6,
+              "draws": 0,
+              "losses": 1,
+              "scoreFor": 31,
+              "scoreAgainst": 11,
+              "scoreDifference": 20,
+              "points": 18
+            },
+            {
+              "playerId": "roma-zubrik",
+              "rank": 2,
+              "matchesPlayed": 7,
+              "wins": 5,
+              "draws": 1,
+              "losses": 1,
+              "scoreFor": 24,
+              "scoreAgainst": 9,
+              "scoreDifference": 15,
+              "points": 16
+            },
+            {
+              "playerId": "zidane4423",
+              "rank": 3,
+              "matchesPlayed": 7,
+              "wins": 4,
+              "draws": 0,
+              "losses": 3,
+              "scoreFor": 12,
+              "scoreAgainst": 15,
+              "scoreDifference": -3,
+              "points": 12
+            },
+            {
+              "playerId": "ruslanuapes",
+              "rank": 4,
+              "matchesPlayed": 7,
+              "wins": 3,
+              "draws": 2,
+              "losses": 2,
+              "scoreFor": 17,
+              "scoreAgainst": 16,
+              "scoreDifference": 1,
+              "points": 11
+            },
+            {
+              "playerId": "pes-ukr",
+              "rank": 5,
+              "matchesPlayed": 7,
+              "wins": 3,
+              "draws": 1,
+              "losses": 3,
+              "scoreFor": 15,
+              "scoreAgainst": 22,
+              "scoreDifference": -7,
+              "points": 10
+            },
+            {
+              "playerId": "lack0o",
+              "rank": 6,
+              "matchesPlayed": 7,
+              "wins": 2,
+              "draws": 1,
+              "losses": 4,
+              "scoreFor": 8,
+              "scoreAgainst": 15,
+              "scoreDifference": -7,
+              "points": 7
+            },
+            {
+              "playerId": "kol3nbka",
+              "rank": 7,
+              "matchesPlayed": 7,
+              "wins": 2,
+              "draws": 0,
+              "losses": 5,
+              "scoreFor": 4,
+              "scoreAgainst": 13,
+              "scoreDifference": -9,
+              "points": 6
+            },
+            {
+              "playerId": "arthurchamp07",
+              "rank": 8,
+              "matchesPlayed": 7,
+              "wins": 0,
+              "draws": 1,
+              "losses": 6,
+              "scoreFor": 8,
+              "scoreAgainst": 18,
+              "scoreDifference": -10,
+              "points": 1
+            }
+          ]
+        },
+        {
+          "number": 3,
+          "name": "Group 3",
+          "sourceGroupId": "6a8814c8622168d4e2322ccd",
+          "standings": [
+            {
+              "playerId": "burdey1992",
+              "rank": 1,
+              "matchesPlayed": 7,
+              "wins": 6,
+              "draws": 1,
+              "losses": 0,
+              "scoreFor": 19,
+              "scoreAgainst": 9,
+              "scoreDifference": 10,
+              "points": 19
+            },
+            {
+              "playerId": "volodyabes",
+              "rank": 2,
+              "matchesPlayed": 7,
+              "wins": 4,
+              "draws": 2,
+              "losses": 1,
+              "scoreFor": 25,
+              "scoreAgainst": 11,
+              "scoreDifference": 14,
+              "points": 14
+            },
+            {
+              "playerId": "nf-dr-k",
+              "rank": 3,
+              "matchesPlayed": 7,
+              "wins": 4,
+              "draws": 2,
+              "losses": 1,
+              "scoreFor": 19,
+              "scoreAgainst": 8,
+              "scoreDifference": 11,
+              "points": 14
+            },
+            {
+              "playerId": "ruslan228",
+              "rank": 4,
+              "matchesPlayed": 7,
+              "wins": 3,
+              "draws": 1,
+              "losses": 3,
+              "scoreFor": 13,
+              "scoreAgainst": 11,
+              "scoreDifference": 2,
+              "points": 10
+            },
+            {
+              "playerId": "valdemar",
+              "rank": 5,
+              "matchesPlayed": 7,
+              "wins": 2,
+              "draws": 2,
+              "losses": 3,
+              "scoreFor": 13,
+              "scoreAgainst": 17,
+              "scoreDifference": -4,
+              "points": 8
+            },
+            {
+              "playerId": "deyl",
+              "rank": 6,
+              "matchesPlayed": 7,
+              "wins": 1,
+              "draws": 3,
+              "losses": 3,
+              "scoreFor": 7,
+              "scoreAgainst": 10,
+              "scoreDifference": -3,
+              "points": 6
+            },
+            {
+              "playerId": "goall-getter",
+              "rank": 7,
+              "matchesPlayed": 7,
+              "wins": 1,
+              "draws": 1,
+              "losses": 5,
+              "scoreFor": 9,
+              "scoreAgainst": 21,
+              "scoreDifference": -12,
+              "points": 4
+            },
+            {
+              "playerId": "frenky777",
+              "rank": 8,
+              "matchesPlayed": 7,
+              "wins": 0,
+              "draws": 2,
+              "losses": 5,
+              "scoreFor": 3,
+              "scoreAgainst": 21,
+              "scoreDifference": -18,
+              "points": 2
+            }
+          ]
+        },
+        {
+          "number": 4,
+          "name": "Group 4",
+          "sourceGroupId": "6a8814c8622168d4e2322cce",
+          "standings": [
+            {
+              "playerId": "holy",
+              "rank": 1,
+              "matchesPlayed": 7,
+              "wins": 5,
+              "draws": 1,
+              "losses": 1,
+              "scoreFor": 18,
+              "scoreAgainst": 8,
+              "scoreDifference": 10,
+              "points": 16
+            },
+            {
+              "playerId": "taraaasyk-unl",
+              "rank": 2,
+              "matchesPlayed": 7,
+              "wins": 4,
+              "draws": 2,
+              "losses": 1,
+              "scoreFor": 12,
+              "scoreAgainst": 5,
+              "scoreDifference": 7,
+              "points": 14
+            },
+            {
+              "playerId": "yokoay",
+              "rank": 3,
+              "matchesPlayed": 7,
+              "wins": 3,
+              "draws": 2,
+              "losses": 2,
+              "scoreFor": 8,
+              "scoreAgainst": 7,
+              "scoreDifference": 1,
+              "points": 11
+            },
+            {
+              "playerId": "thelp9",
+              "rank": 4,
+              "matchesPlayed": 7,
+              "wins": 3,
+              "draws": 1,
+              "losses": 3,
+              "scoreFor": 12,
+              "scoreAgainst": 9,
+              "scoreDifference": 3,
+              "points": 10
+            },
+            {
+              "playerId": "joker-pes",
+              "rank": 5,
+              "matchesPlayed": 7,
+              "wins": 3,
+              "draws": 1,
+              "losses": 3,
+              "scoreFor": 21,
+              "scoreAgainst": 19,
+              "scoreDifference": 2,
+              "points": 10
+            },
+            {
+              "playerId": "levlad11",
+              "rank": 6,
+              "matchesPlayed": 7,
+              "wins": 3,
+              "draws": 1,
+              "losses": 3,
+              "scoreFor": 22,
+              "scoreAgainst": 23,
+              "scoreDifference": -1,
+              "points": 10
+            },
+            {
+              "playerId": "casey-js",
+              "rank": 7,
+              "matchesPlayed": 7,
+              "wins": 2,
+              "draws": 0,
+              "losses": 5,
+              "scoreFor": 8,
+              "scoreAgainst": 13,
+              "scoreDifference": -5,
+              "points": 6
+            },
+            {
+              "playerId": "antidemon39",
+              "rank": 8,
+              "matchesPlayed": 7,
+              "wins": 0,
+              "draws": 2,
+              "losses": 5,
+              "scoreFor": 7,
+              "scoreAgainst": 24,
+              "scoreDifference": -17,
+              "points": 2
+            }
+          ]
+        }
+      ],
+      "groupGames": [
+        {
+          "id": "6a889e85d5783e63e4b3d815",
+          "group": 1,
+          "round": 1,
+          "homeId": "4ydeca",
+          "awayId": "canb14",
+          "homeGoals": 7,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d817",
+          "group": 1,
+          "round": 1,
+          "homeId": "volodyathegooner",
+          "awayId": "alexliv",
+          "homeGoals": 4,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d819",
+          "group": 1,
+          "round": 1,
+          "homeId": "klinovuy",
+          "awayId": "rufer",
+          "homeGoals": 3,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d81b",
+          "group": 1,
+          "round": 1,
+          "homeId": "glorytoukraine",
+          "awayId": "gv1don-14",
+          "homeGoals": 0,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d853",
+          "group": 2,
+          "round": 1,
+          "homeId": "kol3nbka",
+          "awayId": "arthurchamp07",
+          "homeGoals": 1,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d855",
+          "group": 2,
+          "round": 1,
+          "homeId": "pes-ukr",
+          "awayId": "roma-zubrik",
+          "homeGoals": 1,
+          "awayGoals": 5
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d857",
+          "group": 2,
+          "round": 1,
+          "homeId": "lack0o",
+          "awayId": "proevolution10",
+          "homeGoals": 0,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d859",
+          "group": 2,
+          "round": 1,
+          "homeId": "ruslanuapes",
+          "awayId": "zidane4423",
+          "homeGoals": 2,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d88b",
+          "group": 3,
+          "round": 1,
+          "homeId": "goall-getter",
+          "awayId": "valdemar",
+          "homeGoals": 4,
+          "awayGoals": 4
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d88d",
+          "group": 3,
+          "round": 1,
+          "homeId": "burdey1992",
+          "awayId": "nf-dr-k",
+          "homeGoals": 1,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d88f",
+          "group": 3,
+          "round": 1,
+          "homeId": "frenky777",
+          "awayId": "deyl",
+          "homeGoals": 0,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d891",
+          "group": 3,
+          "round": 1,
+          "homeId": "volodyabes",
+          "awayId": "ruslan228",
+          "homeGoals": 2,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8c3",
+          "group": 4,
+          "round": 1,
+          "homeId": "thelp9",
+          "awayId": "joker-pes",
+          "homeGoals": 2,
+          "awayGoals": 3
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8c5",
+          "group": 4,
+          "round": 1,
+          "homeId": "yokoay",
+          "awayId": "antidemon39",
+          "homeGoals": 3,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8c7",
+          "group": 4,
+          "round": 1,
+          "homeId": "casey-js",
+          "awayId": "holy",
+          "homeGoals": 0,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8c9",
+          "group": 4,
+          "round": 1,
+          "homeId": "taraaasyk-unl",
+          "awayId": "levlad11",
+          "homeGoals": 2,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d81e",
+          "group": 1,
+          "round": 2,
+          "homeId": "canb14",
+          "awayId": "alexliv",
+          "homeGoals": 1,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d820",
+          "group": 1,
+          "round": 2,
+          "homeId": "4ydeca",
+          "awayId": "klinovuy",
+          "homeGoals": 4,
+          "awayGoals": 3
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d822",
+          "group": 1,
+          "round": 2,
+          "homeId": "gv1don-14",
+          "awayId": "volodyathegooner",
+          "homeGoals": 0,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d824",
+          "group": 1,
+          "round": 2,
+          "homeId": "rufer",
+          "awayId": "glorytoukraine",
+          "homeGoals": 1,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d85b",
+          "group": 2,
+          "round": 2,
+          "homeId": "arthurchamp07",
+          "awayId": "roma-zubrik",
+          "homeGoals": 2,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d85d",
+          "group": 2,
+          "round": 2,
+          "homeId": "kol3nbka",
+          "awayId": "lack0o",
+          "homeGoals": 0,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d85f",
+          "group": 2,
+          "round": 2,
+          "homeId": "zidane4423",
+          "awayId": "pes-ukr",
+          "homeGoals": 3,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d861",
+          "group": 2,
+          "round": 2,
+          "homeId": "proevolution10",
+          "awayId": "ruslanuapes",
+          "homeGoals": 7,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d893",
+          "group": 3,
+          "round": 2,
+          "homeId": "valdemar",
+          "awayId": "nf-dr-k",
+          "homeGoals": 1,
+          "awayGoals": 4
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d895",
+          "group": 3,
+          "round": 2,
+          "homeId": "goall-getter",
+          "awayId": "frenky777",
+          "homeGoals": 3,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d897",
+          "group": 3,
+          "round": 2,
+          "homeId": "ruslan228",
+          "awayId": "burdey1992",
+          "homeGoals": 2,
+          "awayGoals": 3
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d899",
+          "group": 3,
+          "round": 2,
+          "homeId": "deyl",
+          "awayId": "volodyabes",
+          "homeGoals": 1,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8cb",
+          "group": 4,
+          "round": 2,
+          "homeId": "joker-pes",
+          "awayId": "yokoay",
+          "homeGoals": 4,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8cd",
+          "group": 4,
+          "round": 2,
+          "homeId": "thelp9",
+          "awayId": "casey-js",
+          "homeGoals": 1,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8cf",
+          "group": 4,
+          "round": 2,
+          "homeId": "levlad11",
+          "awayId": "antidemon39",
+          "homeGoals": 8,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8d1",
+          "group": 4,
+          "round": 2,
+          "homeId": "holy",
+          "awayId": "taraaasyk-unl",
+          "homeGoals": 2,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d827",
+          "group": 1,
+          "round": 3,
+          "homeId": "klinovuy",
+          "awayId": "canb14",
+          "homeGoals": 1,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d829",
+          "group": 1,
+          "round": 3,
+          "homeId": "alexliv",
+          "awayId": "gv1don-14",
+          "homeGoals": 1,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d82b",
+          "group": 1,
+          "round": 3,
+          "homeId": "glorytoukraine",
+          "awayId": "4ydeca",
+          "homeGoals": 2,
+          "awayGoals": 7
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d82d",
+          "group": 1,
+          "round": 3,
+          "homeId": "volodyathegooner",
+          "awayId": "rufer",
+          "homeGoals": 2,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d863",
+          "group": 2,
+          "round": 3,
+          "homeId": "lack0o",
+          "awayId": "arthurchamp07",
+          "homeGoals": 2,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d865",
+          "group": 2,
+          "round": 3,
+          "homeId": "roma-zubrik",
+          "awayId": "zidane4423",
+          "homeGoals": 4,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d867",
+          "group": 2,
+          "round": 3,
+          "homeId": "ruslanuapes",
+          "awayId": "kol3nbka",
+          "homeGoals": 1,
+          "awayGoals": 3
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d869",
+          "group": 2,
+          "round": 3,
+          "homeId": "pes-ukr",
+          "awayId": "proevolution10",
+          "homeGoals": 0,
+          "awayGoals": 7
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d89b",
+          "group": 3,
+          "round": 3,
+          "homeId": "frenky777",
+          "awayId": "valdemar",
+          "homeGoals": 0,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d89d",
+          "group": 3,
+          "round": 3,
+          "homeId": "nf-dr-k",
+          "awayId": "ruslan228",
+          "homeGoals": 4,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d89f",
+          "group": 3,
+          "round": 3,
+          "homeId": "volodyabes",
+          "awayId": "goall-getter",
+          "homeGoals": 7,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8a1",
+          "group": 3,
+          "round": 3,
+          "homeId": "burdey1992",
+          "awayId": "deyl",
+          "homeGoals": 2,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8d3",
+          "group": 4,
+          "round": 3,
+          "homeId": "joker-pes",
+          "awayId": "casey-js",
+          "homeGoals": 2,
+          "awayGoals": 3
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8d5",
+          "group": 4,
+          "round": 3,
+          "homeId": "levlad11",
+          "awayId": "yokoay",
+          "homeGoals": 0,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8d7",
+          "group": 4,
+          "round": 3,
+          "homeId": "taraaasyk-unl",
+          "awayId": "thelp9",
+          "homeGoals": 1,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8d9",
+          "group": 4,
+          "round": 3,
+          "homeId": "antidemon39",
+          "awayId": "holy",
+          "homeGoals": 1,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d830",
+          "group": 1,
+          "round": 4,
+          "homeId": "canb14",
+          "awayId": "gv1don-14",
+          "homeGoals": 1,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d832",
+          "group": 1,
+          "round": 4,
+          "homeId": "klinovuy",
+          "awayId": "glorytoukraine",
+          "homeGoals": 3,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d834",
+          "group": 1,
+          "round": 4,
+          "homeId": "rufer",
+          "awayId": "alexliv",
+          "homeGoals": 0,
+          "awayGoals": 4
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d836",
+          "group": 1,
+          "round": 4,
+          "homeId": "4ydeca",
+          "awayId": "volodyathegooner",
+          "homeGoals": 8,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d86b",
+          "group": 2,
+          "round": 4,
+          "homeId": "arthurchamp07",
+          "awayId": "zidane4423",
+          "homeGoals": 2,
+          "awayGoals": 3
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d86d",
+          "group": 2,
+          "round": 4,
+          "homeId": "lack0o",
+          "awayId": "ruslanuapes",
+          "homeGoals": 3,
+          "awayGoals": 3
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d86f",
+          "group": 2,
+          "round": 4,
+          "homeId": "proevolution10",
+          "awayId": "roma-zubrik",
+          "homeGoals": 3,
+          "awayGoals": 7
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d871",
+          "group": 2,
+          "round": 4,
+          "homeId": "kol3nbka",
+          "awayId": "pes-ukr",
+          "homeGoals": 0,
+          "awayGoals": 3
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8a3",
+          "group": 3,
+          "round": 4,
+          "homeId": "valdemar",
+          "awayId": "ruslan228",
+          "homeGoals": 2,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8a5",
+          "group": 3,
+          "round": 4,
+          "homeId": "frenky777",
+          "awayId": "volodyabes",
+          "homeGoals": 1,
+          "awayGoals": 9
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8a7",
+          "group": 3,
+          "round": 4,
+          "homeId": "deyl",
+          "awayId": "nf-dr-k",
+          "homeGoals": 1,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8a9",
+          "group": 3,
+          "round": 4,
+          "homeId": "goall-getter",
+          "awayId": "burdey1992",
+          "homeGoals": 0,
+          "awayGoals": 3
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8db",
+          "group": 4,
+          "round": 4,
+          "homeId": "joker-pes",
+          "awayId": "levlad11",
+          "homeGoals": 10,
+          "awayGoals": 3
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8dd",
+          "group": 4,
+          "round": 4,
+          "homeId": "casey-js",
+          "awayId": "taraaasyk-unl",
+          "homeGoals": 1,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8df",
+          "group": 4,
+          "round": 4,
+          "homeId": "holy",
+          "awayId": "yokoay",
+          "homeGoals": 2,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8e1",
+          "group": 4,
+          "round": 4,
+          "homeId": "thelp9",
+          "awayId": "antidemon39",
+          "homeGoals": 5,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d839",
+          "group": 1,
+          "round": 5,
+          "homeId": "glorytoukraine",
+          "awayId": "canb14",
+          "homeGoals": 4,
+          "awayGoals": 4
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d83b",
+          "group": 1,
+          "round": 5,
+          "homeId": "gv1don-14",
+          "awayId": "rufer",
+          "homeGoals": 2,
+          "awayGoals": 3
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d83d",
+          "group": 1,
+          "round": 5,
+          "homeId": "volodyathegooner",
+          "awayId": "klinovuy",
+          "homeGoals": 3,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d83f",
+          "group": 1,
+          "round": 5,
+          "homeId": "alexliv",
+          "awayId": "4ydeca",
+          "homeGoals": 1,
+          "awayGoals": 3
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d873",
+          "group": 2,
+          "round": 5,
+          "homeId": "ruslanuapes",
+          "awayId": "arthurchamp07",
+          "homeGoals": 3,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d875",
+          "group": 2,
+          "round": 5,
+          "homeId": "zidane4423",
+          "awayId": "proevolution10",
+          "homeGoals": 1,
+          "awayGoals": 5
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d877",
+          "group": 2,
+          "round": 5,
+          "homeId": "pes-ukr",
+          "awayId": "lack0o",
+          "homeGoals": 3,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d879",
+          "group": 2,
+          "round": 5,
+          "homeId": "roma-zubrik",
+          "awayId": "kol3nbka",
+          "homeGoals": 1,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8ab",
+          "group": 3,
+          "round": 5,
+          "homeId": "volodyabes",
+          "awayId": "valdemar",
+          "homeGoals": 3,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8ad",
+          "group": 3,
+          "round": 5,
+          "homeId": "ruslan228",
+          "awayId": "deyl",
+          "homeGoals": 4,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8af",
+          "group": 3,
+          "round": 5,
+          "homeId": "burdey1992",
+          "awayId": "frenky777",
+          "homeGoals": 2,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8b1",
+          "group": 3,
+          "round": 5,
+          "homeId": "nf-dr-k",
+          "awayId": "goall-getter",
+          "homeGoals": 1,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8e3",
+          "group": 4,
+          "round": 5,
+          "homeId": "taraaasyk-unl",
+          "awayId": "joker-pes",
+          "homeGoals": 3,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8e5",
+          "group": 4,
+          "round": 5,
+          "homeId": "levlad11",
+          "awayId": "holy",
+          "homeGoals": 2,
+          "awayGoals": 5
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8e7",
+          "group": 4,
+          "round": 5,
+          "homeId": "casey-js",
+          "awayId": "antidemon39",
+          "homeGoals": 2,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8e9",
+          "group": 4,
+          "round": 5,
+          "homeId": "yokoay",
+          "awayId": "thelp9",
+          "homeGoals": 1,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d842",
+          "group": 1,
+          "round": 6,
+          "homeId": "canb14",
+          "awayId": "rufer",
+          "homeGoals": 0,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d844",
+          "group": 1,
+          "round": 6,
+          "homeId": "glorytoukraine",
+          "awayId": "volodyathegooner",
+          "homeGoals": 3,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d846",
+          "group": 1,
+          "round": 6,
+          "homeId": "4ydeca",
+          "awayId": "gv1don-14",
+          "homeGoals": 3,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d848",
+          "group": 1,
+          "round": 6,
+          "homeId": "klinovuy",
+          "awayId": "alexliv",
+          "homeGoals": 0,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d87b",
+          "group": 2,
+          "round": 6,
+          "homeId": "arthurchamp07",
+          "awayId": "proevolution10",
+          "homeGoals": 1,
+          "awayGoals": 3
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d87d",
+          "group": 2,
+          "round": 6,
+          "homeId": "ruslanuapes",
+          "awayId": "pes-ukr",
+          "homeGoals": 3,
+          "awayGoals": 3
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d87f",
+          "group": 2,
+          "round": 6,
+          "homeId": "kol3nbka",
+          "awayId": "zidane4423",
+          "homeGoals": 0,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d881",
+          "group": 2,
+          "round": 6,
+          "homeId": "lack0o",
+          "awayId": "roma-zubrik",
+          "homeGoals": 0,
+          "awayGoals": 5
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8b3",
+          "group": 3,
+          "round": 6,
+          "homeId": "valdemar",
+          "awayId": "deyl",
+          "homeGoals": 1,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8b5",
+          "group": 3,
+          "round": 6,
+          "homeId": "volodyabes",
+          "awayId": "burdey1992",
+          "homeGoals": 0,
+          "awayGoals": 3
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8b7",
+          "group": 3,
+          "round": 6,
+          "homeId": "goall-getter",
+          "awayId": "ruslan228",
+          "homeGoals": 0,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8b9",
+          "group": 3,
+          "round": 6,
+          "homeId": "frenky777",
+          "awayId": "nf-dr-k",
+          "homeGoals": 0,
+          "awayGoals": 6
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8eb",
+          "group": 4,
+          "round": 6,
+          "homeId": "joker-pes",
+          "awayId": "holy",
+          "homeGoals": 0,
+          "awayGoals": 6
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8ed",
+          "group": 4,
+          "round": 6,
+          "homeId": "taraaasyk-unl",
+          "awayId": "antidemon39",
+          "homeGoals": 3,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8ef",
+          "group": 4,
+          "round": 6,
+          "homeId": "thelp9",
+          "awayId": "levlad11",
+          "homeGoals": 0,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8f1",
+          "group": 4,
+          "round": 6,
+          "homeId": "casey-js",
+          "awayId": "yokoay",
+          "homeGoals": 0,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d84b",
+          "group": 1,
+          "round": 7,
+          "homeId": "volodyathegooner",
+          "awayId": "canb14",
+          "homeGoals": 3,
+          "awayGoals": 3
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d84d",
+          "group": 1,
+          "round": 7,
+          "homeId": "rufer",
+          "awayId": "4ydeca",
+          "homeGoals": 2,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d84f",
+          "group": 1,
+          "round": 7,
+          "homeId": "alexliv",
+          "awayId": "glorytoukraine",
+          "homeGoals": 2,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d851",
+          "group": 1,
+          "round": 7,
+          "homeId": "gv1don-14",
+          "awayId": "klinovuy",
+          "homeGoals": 2,
+          "awayGoals": 3
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d883",
+          "group": 2,
+          "round": 7,
+          "homeId": "pes-ukr",
+          "awayId": "arthurchamp07",
+          "homeGoals": 4,
+          "awayGoals": 3
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d885",
+          "group": 2,
+          "round": 7,
+          "homeId": "proevolution10",
+          "awayId": "kol3nbka",
+          "homeGoals": 5,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d887",
+          "group": 2,
+          "round": 7,
+          "homeId": "roma-zubrik",
+          "awayId": "ruslanuapes",
+          "homeGoals": 0,
+          "awayGoals": 3
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d889",
+          "group": 2,
+          "round": 7,
+          "homeId": "zidane4423",
+          "awayId": "lack0o",
+          "homeGoals": 3,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8bb",
+          "group": 3,
+          "round": 7,
+          "homeId": "burdey1992",
+          "awayId": "valdemar",
+          "homeGoals": 5,
+          "awayGoals": 4
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8bd",
+          "group": 3,
+          "round": 7,
+          "homeId": "deyl",
+          "awayId": "goall-getter",
+          "homeGoals": 4,
+          "awayGoals": 1
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8bf",
+          "group": 3,
+          "round": 7,
+          "homeId": "nf-dr-k",
+          "awayId": "volodyabes",
+          "homeGoals": 2,
+          "awayGoals": 3
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8c1",
+          "group": 3,
+          "round": 7,
+          "homeId": "ruslan228",
+          "awayId": "frenky777",
+          "homeGoals": 1,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8f3",
+          "group": 4,
+          "round": 7,
+          "homeId": "antidemon39",
+          "awayId": "joker-pes",
+          "homeGoals": 2,
+          "awayGoals": 2
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8f5",
+          "group": 4,
+          "round": 7,
+          "homeId": "holy",
+          "awayId": "thelp9",
+          "homeGoals": 1,
+          "awayGoals": 3
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8f7",
+          "group": 4,
+          "round": 7,
+          "homeId": "yokoay",
+          "awayId": "taraaasyk-unl",
+          "homeGoals": 0,
+          "awayGoals": 0
+        },
+        {
+          "id": "6a889e85d5783e63e4b3d8f9",
+          "group": 4,
+          "round": 7,
+          "homeId": "levlad11",
+          "awayId": "casey-js",
+          "homeGoals": 5,
+          "awayGoals": 2
+        }
+      ],
+      "playoffPairs": [
+        {
+          "id": "trend-series-1",
+          "round": 1,
+          "position": 1,
+          "playerA": "4ydeca",
+          "playerB": "nf-dr-k",
+          "winnerId": "4ydeca",
+          "games": [
+            {
+              "id": "trend-game-1",
+              "leg": 1,
+              "homeId": "4ydeca",
+              "awayId": "nf-dr-k",
+              "homeGoals": 1,
+              "awayGoals": 0
+            }
+          ]
+        },
+        {
+          "id": "trend-series-2",
+          "round": 1,
+          "position": 2,
+          "playerA": "taraaasyk-unl",
+          "playerB": "ruslanuapes",
+          "winnerId": "taraaasyk-unl",
+          "games": [
+            {
+              "id": "trend-game-2",
+              "leg": 1,
+              "homeId": "taraaasyk-unl",
+              "awayId": "ruslanuapes",
+              "homeGoals": 1,
+              "awayGoals": 0
+            }
+          ]
+        },
+        {
+          "id": "trend-series-3",
+          "round": 1,
+          "position": 3,
+          "playerA": "roma-zubrik",
+          "playerB": "yokoay",
+          "winnerId": "roma-zubrik",
+          "games": [
+            {
+              "id": "trend-game-3",
+              "leg": 1,
+              "homeId": "roma-zubrik",
+              "awayId": "yokoay",
+              "homeGoals": 1,
+              "awayGoals": 0
+            }
+          ]
+        },
+        {
+          "id": "trend-series-4",
+          "round": 1,
+          "position": 4,
+          "playerA": "volodyabes",
+          "playerB": "zidane4423",
+          "winnerId": "volodyabes",
+          "games": [
+            {
+              "id": "trend-game-4",
+              "leg": 1,
+              "homeId": "volodyabes",
+              "awayId": "zidane4423",
+              "homeGoals": 5,
+              "awayGoals": 1
+            }
+          ]
+        },
+        {
+          "id": "trend-series-5",
+          "round": 1,
+          "position": 5,
+          "playerA": "volodyathegooner",
+          "playerB": "thelp9",
+          "winnerId": "volodyathegooner",
+          "games": [
+            {
+              "id": "trend-game-5",
+              "leg": 1,
+              "homeId": "volodyathegooner",
+              "awayId": "thelp9",
+              "homeGoals": 4,
+              "awayGoals": 2
+            }
+          ]
+        },
+        {
+          "id": "trend-series-6",
+          "round": 1,
+          "position": 6,
+          "playerA": "burdey1992",
+          "playerB": "klinovuy",
+          "winnerId": "burdey1992",
+          "games": [
+            {
+              "id": "trend-game-6",
+              "leg": 1,
+              "homeId": "burdey1992",
+              "awayId": "klinovuy",
+              "homeGoals": 3,
+              "awayGoals": 1
+            }
+          ]
+        },
+        {
+          "id": "trend-series-7",
+          "round": 1,
+          "position": 7,
+          "playerA": "proevolution10",
+          "playerB": "ruslan228",
+          "winnerId": "proevolution10",
+          "games": [
+            {
+              "id": "trend-game-7",
+              "leg": 1,
+              "homeId": "proevolution10",
+              "awayId": "ruslan228",
+              "homeGoals": 2,
+              "awayGoals": 1
+            }
+          ]
+        },
+        {
+          "id": "trend-series-8",
+          "round": 1,
+          "position": 8,
+          "playerA": "holy",
+          "playerB": "canb14",
+          "winnerId": "holy",
+          "games": [
+            {
+              "id": "trend-game-8",
+              "leg": 1,
+              "homeId": "holy",
+              "awayId": "canb14",
+              "homeGoals": 2,
+              "awayGoals": 0
+            }
+          ]
+        },
+        {
+          "id": "trend-series-9",
+          "round": 2,
+          "position": 1,
+          "playerA": "4ydeca",
+          "playerB": "taraaasyk-unl",
+          "winnerId": "4ydeca",
+          "games": [
+            {
+              "id": "trend-game-9",
+              "leg": 1,
+              "homeId": "4ydeca",
+              "awayId": "taraaasyk-unl",
+              "homeGoals": 3,
+              "awayGoals": 1
+            }
+          ]
+        },
+        {
+          "id": "trend-series-10",
+          "round": 2,
+          "position": 2,
+          "playerA": "roma-zubrik",
+          "playerB": "volodyabes",
+          "winnerId": "volodyabes",
+          "games": [
+            {
+              "id": "trend-game-10",
+              "leg": 1,
+              "homeId": "roma-zubrik",
+              "awayId": "volodyabes",
+              "homeGoals": 2,
+              "awayGoals": 3
+            }
+          ]
+        },
+        {
+          "id": "trend-series-11",
+          "round": 2,
+          "position": 3,
+          "playerA": "volodyathegooner",
+          "playerB": "burdey1992",
+          "winnerId": "burdey1992",
+          "games": [
+            {
+              "id": "trend-game-11",
+              "leg": 1,
+              "homeId": "volodyathegooner",
+              "awayId": "burdey1992",
+              "homeGoals": 2,
+              "awayGoals": 3
+            }
+          ]
+        },
+        {
+          "id": "trend-series-12",
+          "round": 2,
+          "position": 4,
+          "playerA": "proevolution10",
+          "playerB": "holy",
+          "winnerId": "holy",
+          "games": [
+            {
+              "id": "trend-game-12",
+              "leg": 1,
+              "homeId": "proevolution10",
+              "awayId": "holy",
+              "homeGoals": 3,
+              "awayGoals": 4
+            }
+          ]
+        },
+        {
+          "id": "trend-series-13",
+          "round": 3,
+          "position": 1,
+          "playerA": "4ydeca",
+          "playerB": "volodyabes",
+          "winnerId": "4ydeca",
+          "games": [
+            {
+              "id": "trend-game-13",
+              "leg": 1,
+              "homeId": "4ydeca",
+              "awayId": "volodyabes",
+              "homeGoals": 3,
+              "awayGoals": 2
+            }
+          ]
+        },
+        {
+          "id": "trend-series-14",
+          "round": 3,
+          "position": 2,
+          "playerA": "burdey1992",
+          "playerB": "holy",
+          "winnerId": "burdey1992",
+          "games": [
+            {
+              "id": "trend-game-14",
+              "leg": 1,
+              "homeId": "burdey1992",
+              "awayId": "holy",
+              "homeGoals": 4,
+              "awayGoals": 3
+            }
+          ]
+        },
+        {
+          "id": "trend-series-15",
+          "round": 4,
+          "position": 1,
+          "playerA": "4ydeca",
+          "playerB": "burdey1992",
+          "winnerId": "burdey1992",
+          "games": [
+            {
+              "id": "trend-game-15",
+              "leg": 1,
+              "homeId": "4ydeca",
+              "awayId": "burdey1992",
+              "homeGoals": 2,
+              "awayGoals": 3
+            }
+          ]
+        }
+      ],
+      "thirdPlace": {
+        "playerA": "volodyabes",
+        "playerB": "holy",
+        "status": "no-result"
+      },
+      "championId": "burdey1992",
+      "finalistId": "4ydeca",
+      "totals": {
+        "matches": 127,
+        "goals": 517,
+        "draws": 22
+      }
+    }
+  ]
+}
