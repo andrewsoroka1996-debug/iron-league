@@ -1,0 +1,10 @@
+import type { CabinetImages } from './player-cabinet-images.mjs';
+export type AdminImagePlayer={id:string;nickname:string;source:'legacy'|'dynamic'};
+export type AdminImageCatalog={kind:'ready';players:AdminImagePlayer[]}|{kind:'unavailable'};
+export type AdminImageReadQuery={view:'catalog'}|{view:'inventory';playerId:string};
+export function parseAdminImageReadQuery(query:URLSearchParams):AdminImageReadQuery|null;
+export function emptyAdminImageReadBody(value:unknown):boolean;
+export function encodeAdminImagePassword(value:unknown):string|null;
+export function loadAdminImageCatalog(legacyPlayers:readonly {id:string;nickname:string}[],dynamicEnabled:boolean,readers:{legacy(start:number,end:number):Promise<unknown>;dynamic(start:number,end:number):Promise<unknown>}):Promise<AdminImageCatalog>;
+export function parseAdminImageCatalog(value:unknown):AdminImagePlayer[]|null;
+export function parseAdminImageInventory(playerId:string,value:unknown):Extract<CabinetImages,{kind:'ready'}>|null;
