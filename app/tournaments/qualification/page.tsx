@@ -1,3 +1,5 @@
+import PublicMatchEvidence from "../../../components/PublicMatchEvidence";
+import { publicResultEvidenceEnabled, seasonalEvidenceCard } from "../../../lib/public-result-evidence.mjs";
 import { players } from "../../../data/players";
 import PlayerTableEmblem from "../../../components/PlayerTableEmblem";
 import { getPlayerEmblemUrls } from "../../../lib/player-emblem-urls";
@@ -1252,6 +1254,7 @@ export default async function QualificationPage({
                                   null &&
                                 match.away_goals !==
                                   null;
+                              const proofCard=publicResultEvidenceEnabled(process.env)?seasonalEvidenceCard(season,{...match,participant_type:"player",competition:"season-qualification"}):null;
 
                               return (
                                 <div
@@ -1375,6 +1378,7 @@ export default async function QualificationPage({
                                       )}
                                     </div>
                                   </div>
+                                  {proofCard&&<PublicMatchEvidence card={proofCard} nameA={getPlayerName(match.home_id)} nameB={getPlayerName(match.away_id)}><span className="mt-2 block text-xs font-semibold text-blue-300">Деталі матчу</span></PublicMatchEvidence>}
                                 </div>
                               );
                             }

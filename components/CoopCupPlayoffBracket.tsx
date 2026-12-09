@@ -1,3 +1,5 @@
+import { PublicSeriesEvidence, type MatchEvidenceEntry } from "./PublicMatchEvidence";
+import { publicResultEvidenceEnabled, seasonalEvidenceCard } from "../lib/public-result-evidence.mjs";
 import { Fragment } from "react";
 import MobileCupBracketToggle from "./public/MobileCupBracketToggle";
 import { players } from "../data/players";
@@ -250,6 +252,13 @@ export default async function CoopCupPlayoffBracket({
         ?.name ??
       teamId
     );
+  }
+
+  function proofEntries(matches: CupMatch[]): MatchEvidenceEntry[] {
+    return publicResultEvidenceEnabled(process.env)?matches.flatMap(match=>{
+      const card=seasonalEvidenceCard(season,{...match,participant_type:"team",competition:"iron-coop-cup"});
+      return card?[{card,nameA:getTeamName(card.a)??card.a,nameB:getTeamName(card.b)??card.b,label:match.leg?`Матч ${match.leg}`:undefined}]:[];
+    }):[];
   }
 
   function getPlayerName(
@@ -720,6 +729,7 @@ export default async function CoopCupPlayoffBracket({
       slot.winnerId !==
       null;
 
+    const evidenceEntries=proofEntries(slot.matches);
     return (
       <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#07101d]">
         <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.025] px-4 py-3">
@@ -883,6 +893,7 @@ export default async function CoopCupPlayoffBracket({
               </div>
             </div>
 
+            {evidenceEntries.length>0&&<PublicSeriesEvidence entries={evidenceEntries}><span className="mt-2 block text-xs font-semibold text-blue-300">Деталі протистояння</span></PublicSeriesEvidence>}
             {slot.winnerId && (
               <div className="mt-3 border-t border-white/5 pt-3 text-xs font-bold text-blue-300">
                 Переможець:{" "}
@@ -966,6 +977,7 @@ export default async function CoopCupPlayoffBracket({
     const first = slot.matches.find((match) => match.leg === 1) ?? null;
     const second = slot.matches.find((match) => match.leg === 2) ?? null;
     const complete = slot.winnerId !== null;
+    const evidenceEntries=proofEntries(slot.matches);
 
     function legScore(match: CupMatch | null) {
       if (!match || !isFinished(match)) return "—";
@@ -1039,10 +1051,11 @@ export default async function CoopCupPlayoffBracket({
           title="Рахунки обох матчів показані з погляду першої команди"
         >
           {slot.actual ? (
+            evidenceEntries.length>0?<PublicSeriesEvidence entries={evidenceEntries}><span className="flex justify-between gap-2 text-blue-300"><span>1-й: {legScore(first)}</span><span>2-й: {legScore(second)}</span></span></PublicSeriesEvidence>:(
             <>
               <span className="whitespace-nowrap">1-й: <b className="text-white/85">{legScore(first)}</b></span>
               <span className="whitespace-nowrap">2-й: <b className="text-white/85">{legScore(second)}</b></span>
-            </>
+            </>)
           ) : (
             <span className="truncate">Очікує визначення учасників</span>
           )}

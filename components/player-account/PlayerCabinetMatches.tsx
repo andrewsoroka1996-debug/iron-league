@@ -47,13 +47,17 @@ export default function PlayerCabinetMatches({games,partial,resultsOnly=false,re
         <div className="mt-3 space-y-3">{bucket.groups.map(group=>{
           const first=group.games[0];
           return <div key={group.key} className="space-y-2 rounded-lg border border-white/10 p-2">
-            <p className="text-xs text-white/70">{[first.tieLabel,first.stage===null?null:stageLabels.get(first.stage)??first.stage,first.groupName?`Група ${first.groupName}`:null,first.source==='season'&&first.round!==null?`Тур / номер пари ${first.round}`:null,first.isTiebreak?'Вирішальна гра':null].filter(Boolean).join(' · ')}</p>
+            <p className="text-xs text-white/70">{[first.tieLabel,first.stage===null?null:stageLabels.get(first.stage)??first.stage,first.groupName?`Група ${first.groupName}`:null,first.source==='season'&&first.round!==null?`${first.competitionKey.split(':')[2]==='division'||first.stage==='group'?'Тур':'Пара №'} ${first.round}`:null,first.isTiebreak?'Вирішальна гра':null].filter(Boolean).join(' · ')}</p>
             {group.aggregate && <p className="text-sm text-blue-200">Сумарний рахунок: {group.aggregate.goalsFor} : {group.aggregate.goalsAgainst}</p>}
-            {group.games.map(game=><div key={game.key} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#14243a] p-3 text-sm">
+            {group.games.map(game=>{
+              const played=game.status==='finished'&&game.goalsFor!==null&&game.goalsAgainst!==null;
+              const outcome=played?(game.goalsFor!>game.goalsAgainst!?'win':game.goalsFor!<game.goalsAgainst!?'loss':'draw'):null;
+              const outcomeColor=outcome==='win'?'text-emerald-300':outcome==='loss'?'text-red-300':'text-amber-200';
+              return <div key={game.key} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#14243a] p-3 text-sm">
               <span>{game.twoLeg&&game.leg!==null?`Матч ${game.leg} · `:''}{game.source==='season'?(game.home?'Вдома':'На виїзді'):(game.home?'Сторона A':'Сторона B')}</span>
               <span className={game.status==='finished'?'text-emerald-300':game.status==='scheduled'?'text-blue-200':'text-white/70'}>{labels[game.status]}</span>
-              {game.status==='finished'&&<strong>{game.goalsFor} : {game.goalsAgainst}</strong>}
-            </div>)}
+              {played&&<strong className={outcomeColor}>{game.goalsFor} : {game.goalsAgainst} <span className="ml-1 text-xs">{outcome==='win'?'Перемога':outcome==='loss'?'Поразка':'Нічия'}</span></strong>}
+            </div>})}
             {!resultsOnly&&resultPlayerId&&nickname&&<PlayerResultV2 games={group.games.filter(g=>g.source==='season'||interseasonSubmissionEnabled)} playerId={resultPlayerId} nickname={nickname}/>}
           </div>;
         })}</div>

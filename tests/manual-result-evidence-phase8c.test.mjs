@@ -1,0 +1,76 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+import {createHash} from 'node:crypto';
+import ts from 'typescript';
+import * as http from '../lib/player-account-request-policy.ts';
+import * as session from '../lib/player-session-policy.ts';
+import * as adminPolicy from '../lib/player-image-admin-policy.mjs';
+import * as contract from '../lib/player-result-v2-contract.mjs';
+import * as evidence from '../lib/public-result-evidence.mjs';
+import * as core from '../lib/manual-result-evidence.mjs';
+import * as images from '../lib/player-image-operation.mjs';
+import * as results from '../lib/player-result-request-v2.mjs';
+import {createImageAdmission} from '../lib/player-image-admission.mjs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const clone=x=>JSON.parse(JSON.stringify(x));
+const id='11111111-1111-4111-8111-111111111111',actor={userId:id,discordId:'123456789012345678'},card={key:'season:m1',participantType:'team',a:'team1',b:'team2',goalsA:3,goalsB:2},draft={card,generation:'8'};
+const png=Uint8Array.from([137,80,78,71,13,10,26,10,1,2,3,4]),webp=Uint8Array.from([82,73,70,70,4,0,0,0,87,69,66,80,86,80,56,32]);
+const origin='https://ironleague.com.ua',endpoint=origin+'/api/admin/manual-result-evidence';
+const env={NODE_ENV:'production',VERCEL_ENV:'production',PLAYER_ACCOUNTS_ENABLED:'true',IRON_LEAGUE_PUBLIC_DISCORD_AUTH_ENABLED:'true',IRON_LEAGUE_PLAYER_RESULT_WRITES_ENABLED:'true',NEXT_PUBLIC_SUPABASE_URL:'https://mrihbcbmpzenhepaglcm.supabase.co',IRON_LEAGUE_RESULT_EVIDENCE_SCHEMA_READY:'true',IRON_LEAGUE_MANUAL_RESULT_EVIDENCE_ENABLED:'true'};
+function compile(path,modules){
+ const output=ts.transpileModule(read(path),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true},reportDiagnostics:true});assert.equal(output.diagnostics.filter(d=>d.category===ts.DiagnosticCategory.Error).length,0,path);
+ const m={exports:{}};runInNewContext(output.outputText,{module:m,exports:m.exports,require:n=>{const k=Object.hasOwn(modules,n)?n:n.split('/').at(-1);if(!Object.hasOwn(modules,k))throw Error('Unexpected import '+n);return modules[k];},process:{env},URL,Request,Response,FormData,File,Uint8Array});return m.exports;
+}
+function req(body,headers={},url=endpoint){const r=new Request(url,{method:'POST',headers:{origin,host:'ironleague.com.ua','x-admin-password-encoded':'secret',...(body instanceof FormData?{}:{'content-type':'application/json'}),...headers},body:body instanceof FormData?body:JSON.stringify(body)});Object.defineProperty(r,'nextUrl',{value:new URL(url)});return r;}
+function form(){const f=new FormData();f.set('draft',JSON.stringify(draft));f.set('file',new File([png],'proof.png',{type:'image/png'}));return f;}
+function routeHarness({on=true,allowed=true,password=true,busy=false}={}){
+ const calls=[],acquire=createImageAdmission(),route=compile('app/api/admin/manual-result-evidence/route.ts',{
+  'next/server':{NextResponse:Response},'admin-password-server':{adminPasswordMatches:()=>{calls.push('password');return password;}},'manual-result-evidence-gate':{manualResultEvidenceEnabled:()=>on},'player-account-request-policy':{...http,readAccountJson:async r=>{calls.push('json');return http.readAccountJson(r);},readAccountForm:async(r,m)=>{calls.push('form');return http.readAccountForm(r,m);}},'player-account-admin-access-server':{withPlayerAccountAdminDiscordGuard:async(r,fn)=>{calls.push('discord');return allowed?fn(actor):Response.json({}, {status:403});}},'player-result-v2-contract.mjs':contract,'manual-result-evidence.mjs':core,'player-result-request-v2.mjs':results,'player-image-operation.mjs':images,'player-image-admin-policy.mjs':adminPolicy,'player-image-admission.mjs':{createImageAdmission:()=>u=>{calls.push('admission');return busy?null:acquire(u);}},'player-session-policy':session,
+  get 'manual-result-evidence-server'(){calls.push('import');return {manualResultEvidenceSnapshot:async(a,key)=>{assert.deepEqual(clone(a),actor);assert.equal(key,card.key);calls.push('snapshot');return {status:'snapshot',...draft,attachment:'empty'};},manualResultEvidenceList:async(a,s,q,c)=>{assert.deepEqual(clone(a),actor);assert.deepEqual([s,q,c],['season','team',null]);calls.push('list');return {status:'list',items:[],nextAfter:null};},manualResultEvidenceInspect:async(a,p)=>{assert.deepEqual(clone(a),actor);assert.equal(p,id);calls.push('inspect');return {status:'receipt',id};},manualResultEvidenceAttach:async(a,d,b,m)=>{assert.deepEqual(clone(a),actor);assert.deepEqual(clone(d),draft);assert.deepEqual(b,png);assert.equal(m,'image/png');calls.push('attach');return {status:'ready',receiptId:id};}};}
+ });return {route,calls,acquire};
+}
+test('8C manual gate requires independent exact switch and result/wrapper readiness, not public read opt-in',()=>{
+ const g=compile('lib/manual-result-evidence-gate.ts',{'player-result-v2-gate':{resultV2Enabled:e=>e.IRON_LEAGUE_PLAYER_RESULT_WRITES_ENABLED==='true'},'public-result-evidence.mjs':evidence});
+ assert.equal(g.manualResultEvidenceEnabled(env),false);assert.equal(g.manualResultEvidenceEnabled(env,true),true);
+ for(const k of ['IRON_LEAGUE_RESULT_EVIDENCE_SCHEMA_READY','IRON_LEAGUE_MANUAL_RESULT_EVIDENCE_ENABLED','IRON_LEAGUE_PLAYER_RESULT_WRITES_ENABLED'])assert.equal(g.manualResultEvidenceEnabled({...env,[k]:'false'},true),false);
+});
+test('8C actual manual admin route checks gate, origin, Discord, password and capacity before body or privileged import',async()=>{
+ for(const [opts,headers,url,status,calls] of [[{on:false},{},endpoint,404,[]],[{},{origin:'https://evil.example'},endpoint,403,[]],[{},{},endpoint+'?password=x',400,[]],[{allowed:false},{},endpoint,403,['discord']],[{password:false},{},endpoint,401,['discord','password']],[{busy:true},{},endpoint,429,['discord','password','admission']]]){const f=routeHarness(opts),r=req({mode:'snapshot',key:card.key},headers,url);assert.equal((await f.route.POST(r)).status,status);assert.equal(r.bodyUsed,false);assert.deepEqual(f.calls,calls);}
+});
+test('8C actual manual admin route exact list, snapshot, receipt and one upload; rejects caller actor/path',async()=>{
+ const f=routeHarness();for(const [body,op] of [[{mode:'list',scope:'season',query:'team',after:null},'list'],[{mode:'snapshot',key:card.key},'snapshot'],[{mode:'inspect',id},'inspect'],[form(),'attach']]){f.calls.length=0;const r=await f.route.POST(req(body));assert.equal(r.status,200);assert.match(r.headers.get('cache-control'),/no-store/);assert.deepEqual(f.calls,['discord','password','admission',op==='attach'?'form':'json','import',op]);}
+ for(const b of [{mode:'inspect',id,actor},{mode:'snapshot',key:card.key,path:'x'},{mode:'list',scope:'season',query:'x',after:'interseason:'+id+':U1-1:1'},{mode:'snapshot',key:'historical:foo'},{mode:'attach',draft}]){f.calls.length=0;assert.equal((await f.route.POST(req(b))).status,400);assert.ok(!f.calls.includes('import'));}
+ const bad=form();bad.append('file',new File([png],'second.png',{type:'image/png'}));f.calls.length=0;assert.equal((await f.route.POST(req(bad))).status,400);assert.ok(!f.calls.includes('import'));
+ const release=f.acquire(actor.userId);assert.equal(typeof release,'function');release();
+});
+function serverHarness({lostUpload=false,stale=false,lostFinalize=false}={}){
+ const calls=[];let row=null;
+ const db={rpc:async(n,a)=>{calls.push([n,clone(a)]);if(n==='il_public_manual_list_v1')return {data:[{card,nameA:'Team A',nameB:'Team B',label:'iron-coop-cup'}],error:null};if(n==='il_public_manual_snapshot_v1')return {data:{...draft,attachment:'empty'},error:null};if(n==='il_public_manual_reserve_v1'){row={id:a.p_id,userId:a.p_user,discordId:a.p_discord,card:a.p_card,generation:a.p_generation,path:`manual/${a.p_id}.webp`,sha256:a.p_hash,bytes:a.p_bytes,state:'reserved',created:true,current:!stale,metadataReady:false};return {data:row,error:null};}if(n==='il_public_manual_finalize_v1'){row={...row,state:'ready',created:false,metadataReady:true};return lostFinalize?{data:null,error:{}}:{data:row,error:null};}if(n==='il_public_manual_inspect_v1')return {data:row,error:null};throw Error('Unexpected RPC');},storage:{from:bucket=>({upload:async(path,bytes,options)=>{calls.push(['upload',bucket,path,clone(options)]);assert.deepEqual(bytes,webp);return lostUpload?{data:null,error:{}}:{data:{path},error:null};}})}};
+ const mod=compile('lib/manual-result-evidence-server.ts',{'server-only':{},sharp:()=>{},'supabase-admin':{supabaseAdmin:db},'player-result-request-v2.mjs':{...results,optimizeResultEvidence:async()=>webp},'manual-result-evidence.mjs':core,'public-result-evidence.mjs':evidence,'player-result-v2-contract.mjs':contract,'manual-result-evidence-gate':{manualResultEvidenceEnabled:()=>true}});return {mod,calls};
+}
+test('8C actual manual adapter exact CAS RPC, immutable WebP upload, no retry, inspection only after lost finalize',async()=>{
+ for(const [opts,status,expected] of [[{},'ready',['il_public_manual_reserve_v1','upload','il_public_manual_finalize_v1']],[{stale:true},'uncertain',['il_public_manual_reserve_v1']],[{lostUpload:true},'uncertain',['il_public_manual_reserve_v1','upload']],[{lostFinalize:true},'ready',['il_public_manual_reserve_v1','upload','il_public_manual_finalize_v1','il_public_manual_inspect_v1']]]){const f=serverHarness(opts);const r=await f.mod.manualResultEvidenceAttach(actor,draft,png,'image/png');assert.equal(r.status,status);assert.deepEqual(f.calls.map(c=>c[0]),expected);const args=f.calls[0][1];assert.equal(args.p_id,r.receiptId);assert.equal(args.p_generation,'8');assert.equal(args.p_hash,createHash('sha256').update(webp).digest('hex'));assert.equal(args.p_bytes,webp.length);assert.deepEqual(args.p_card,card);assert.equal(args.p_user,actor.userId);if(expected.includes('upload'))assert.deepEqual(f.calls[1],['upload',evidence.PROOF_BUCKET,`manual/${r.receiptId}.webp`,{contentType:'image/webp',upsert:false,cacheControl:'0'}]);}
+});
+test('8C actual manual list and snapshot use exact scopes, receipt strips path, hash and actor',async()=>{
+ const f=serverHarness();assert.deepEqual(clone(await f.mod.manualResultEvidenceList(actor,'season','team',null)),{status:'list',items:[{card,nameA:'Team A',nameB:'Team B',label:'iron-coop-cup'}],nextAfter:null});assert.deepEqual(clone(await f.mod.manualResultEvidenceSnapshot(actor,card.key)),{status:'snapshot',...draft,attachment:'empty'});const r=await f.mod.manualResultEvidenceAttach(actor,draft,png,'image/png');const receipt=clone(await f.mod.manualResultEvidenceInspect(actor,r.receiptId));assert.deepEqual(receipt,{status:'receipt',id:r.receiptId,...draft,state:'ready',current:true,metadataReady:true});
+});
+test('8C SQL review-only forward and reverse pin exact 14 routine bodies, no grants or destructive Storage DML',()=>{
+ const f=read('sql/REVIEW-ONLY-public-result-evidence-phase8c-forward.sql'),r=read('sql/REVIEW-ONLY-public-result-evidence-phase8c-reverse.sql');for(const s of [f,r]){assert.match(s,/BEGIN;\s*DO \$blocked\$ BEGIN RAISE EXCEPTION/);assert.match(s,/ROLLBACK;\s*$/);assert.doesNotMatch(s,/^\s*(?:GRANT|COMMIT)\b/im);assert.doesNotMatch(s,/(?:DELETE FROM|UPDATE|INSERT INTO|DROP TABLE)\s+storage\./i);assert.doesNotMatch(s,/DROP (?:TABLE|FUNCTION) [^;]*CASCADE/i);}
+ const funcs=[...f.matchAll(/CREATE FUNCTION public\.(\w+)\([^\n]*?\) RETURNS .*?AS \$\$([\s\S]*?)\$\$;/g)];assert.equal(funcs.length,14);for(const [_,name,body] of funcs){const hash=createHash('md5').update(body).digest('hex');assert.ok(f.includes(`md5(prosrc)='${hash}'`),name);assert.ok(r.includes(`md5(prosrc)='${hash}'`),name);assert.match(r,new RegExp(`DROP FUNCTION public\\.${name}\\(`));}
+ assert.match(f,/REVOKE ALL ON FUNCTION public\.il_result_request_decide_v2\(/);assert.match(r,/Nonempty proof state/);
+});
+test('8C SQL exact source generation and current binding; manual reserve no duplicate grant, only abandoned absent reserved can release',()=>{
+ const f=read('sql/REVIEW-ONLY-public-result-evidence-phase8c-forward.sql');assert.match(f,/generation=g\.generation\+1/);assert.match(f,/AFTER INSERT OR UPDATE OR DELETE ON public\.matches/);assert.match(f,/AFTER INSERT OR UPDATE OR DELETE ON public\.il_interseason_games/);assert.match(f,/AFTER UPDATE OF kind,status ON public\.il_interseason_tournaments/);
+ assert.match(f,/CREATE UNIQUE INDEX il_public_result_one_current_v1.*WHERE state IN \('reserved','ready'\)/);
+ const reserve=f.split('CREATE FUNCTION public.il_public_manual_reserve_v1')[1].split('CREATE FUNCTION public.il_public_manual_inspect_v1')[0];assert.ok(reserve.indexOf('il_verified_request_discord_v53')<reserve.indexOf('il_public_result_target_v1'));assert.match(reserve,/IS DISTINCT FROM \(p_card,p_generation\)/);assert.match(reserve,/il_public_manual_projection_v1\(b,t,false\)/);assert.match(reserve,/il_public_manual_projection_v1\(b,t,true\)/);
+ const finalize=f.split('CREATE FUNCTION public.il_public_manual_finalize_v1')[1].split('CREATE FUNCTION public.il_public_manual_abandon_v1')[0];assert.match(finalize,/v->'current' IS DISTINCT FROM 'true'::jsonb/);assert.match(finalize,/v->'metadataReady' IS DISTINCT FROM 'true'::jsonb/);
+ const abandon=f.split('CREATE FUNCTION public.il_public_manual_abandon_v1')[1].split('REVOKE ALL ON FUNCTION')[0];assert.match(abandon,/p_drain_confirmed IS DISTINCT FROM true OR p_absent_confirmed IS DISTINCT FROM true/);assert.match(abandon,/b.state<>'reserved' OR EXISTS\(SELECT 1 FROM storage.objects/);
+ const wrapper=f.split('CREATE FUNCTION public.il_public_result_decide_v1')[1].split('CREATE FUNCTION public.il_public_result_read_v1')[0];assert.ok(wrapper.indexOf('il_result_request_decide_v2')<wrapper.indexOf('il_public_result_target_v1'));assert.ok(wrapper.indexOf('il_public_result_target_v1')<wrapper.indexOf('INSERT INTO public.il_public_result_bindings'));
+ const server=read('lib/player-result-v2-server.ts');assert.match(server,/rpc\('il_public_result_decide_v1',args\)/);assert.doesNotMatch(server,/rpc\('il_result_request_decide_v2'/);
+});
+test('8C actual admin UI source only mounted behind manual gate, exact selected match/generation, no persistence or automatic retry',()=>{
+ const page=read('app/admin/player-result-submissions/page.tsx'),ui=read('components/admin/ManualResultEvidenceAdmin.tsx');assert.match(page,/await requireAdminPage\(true\)/);assert.match(page,/manualResultEvidenceEnabled\(process\.env\)&&<ManualResultEvidenceAdmin/);assert.match(ui,/same\(card,item.card\)/);assert.match(ui,/snapshot.attachment!=='empty'/);assert.match(ui,/card:snapshot.card,generation:snapshot.generation/);assert.match(ui,/setSnapshot\(null\);setFile\(null\);setReceipt\(null\)/);assert.match(ui,/mode:'inspect',id:receipt/);assert.doesNotMatch(ui,/localStorage|sessionStorage|supabaseAdmin|\.rpc\(/);
+ for(const p of ['components/admin/ManualResultEvidenceAdmin.tsx','app/admin/player-result-submissions/page.tsx','lib/result-evidence-browser.ts']){const c=ts.transpileModule(read(p),{compilerOptions:{jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022},reportDiagnostics:true});assert.equal(c.diagnostics.filter(d=>d.category===ts.DiagnosticCategory.Error).length,0,p);}
+});

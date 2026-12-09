@@ -1,3 +1,5 @@
+import { PublicSeriesEvidence, type MatchEvidenceEntry } from '../../../components/PublicMatchEvidence';
+import { publicResultEvidenceEnabled, interseasonEvidenceCard } from '../../../lib/public-result-evidence.mjs';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
@@ -37,7 +39,7 @@ function displaySource(source: PublishedNode['sourceA'], id: string | null, name
   if (source.kind === 'empty') return 'BYE';
   return `${source.kind === 'loser' ? 'Програв' : 'Переможець'} ${source.tieId ?? '—'}`;
 }
-function MatchCard({ node, names }: { node: PublishedNode; names: Record<string,string> }) {
+function MatchCard({ node, names, evidenceEntries }: { node: PublishedNode; names: Record<string,string>; evidenceEntries: readonly MatchEvidenceEntry[] }) {
   const complete = node.status === 'complete';
   const noGame = ['bye','empty','conditional','not-needed'].includes(node.status);
   return (
@@ -53,10 +55,11 @@ function MatchCard({ node, names }: { node: PublishedNode; names: Record<string,
         <span>{node.aggregateB ?? ''}</span>
       </div>
       <p className="mt-3 text-[10px] text-slate-500">{statusOf(node)}</p>
+      {evidenceEntries.length>0&&<PublicSeriesEvidence entries={evidenceEntries}><span className="mt-2 block text-left text-[11px] font-semibold text-blue-300">Деталі матчів</span></PublicSeriesEvidence>}
     </article>
   );
 }
-function Bracket({ nodes, names, bracket, heading, rounds }: { nodes: PublishedNode[]; names: Record<string,string>; bracket: 'U' | 'L' | 'G'; heading: string; rounds: number }) {
+function Bracket({ nodes, names, evidenceByTie, bracket, heading, rounds }: { nodes: PublishedNode[]; names: Record<string,string>; evidenceByTie: ReadonlyMap<string,MatchEvidenceEntry[]>; bracket: 'U' | 'L' | 'G'; heading: string; rounds: number }) {
   return (
     <section className="space-y-3 rounded-2xl border border-white/10 bg-[#07101d] p-4 sm:p-6">
       <h2 className="text-xl font-black">{heading}</h2>
@@ -68,7 +71,7 @@ function Bracket({ nodes, names, bracket, heading, rounds }: { nodes: PublishedN
             return (
               <div key={n} className="w-48 shrink-0 space-y-2">
                 <h3 className="rounded-lg bg-sky-900/20 px-3 py-2 text-xs font-bold text-sky-200">{bracket}{n} {n === rounds ? '· Фінал' : `· Раунд ${n}`}</h3>
-                {roundNodes.map((node) => <MatchCard key={node.id} node={node} names={names} />)}
+                {roundNodes.map((node) => <MatchCard key={node.id} node={node} names={names} evidenceEntries={evidenceByTie.get(node.id)??[]} />)}
               </div>
             );
           })}
@@ -94,6 +97,17 @@ export default async function InterseasonTournamentPage({ params }: Params) {
     console.error('INTERSEASON PUBLIC BRACKET INVALID', e instanceof Error ? e.message : 'unknown');
     return <main className="min-h-screen bg-[#030711] text-white"><SiteHeader /><div className="mx-auto max-w-5xl p-8"><h1 className="text-xl font-black">Турнір тимчасово недоступний</h1><p className="mt-3 text-slate-400">Дані турнірної сітки потребують перевірки адміністратором.</p><Link className="mt-5 inline-block text-sky-300" href="/interseason">До списку турнірів</Link></div><SiteFooter /></main>;
   }
+  // The trusted public snapshot was validated above; preserve each stored game's actual orientation.
+  const evidenceByTie=new Map<string,MatchEvidenceEntry[]>();
+  if(publicResultEvidenceEnabled(process.env))for(const game of [...data.games].sort((a,b)=>a.leg_number-b.leg_number)){
+    // Snapshot RPC selects games only for its verified tournament and omits tournament_id.
+    if ("tournament_id" in game && game.tournament_id !== tournament.id) continue;
+    const card=interseasonEvidenceCard(tournament,{...game,tournament_id:tournament.id});
+    if(!card)continue;
+    const entries=evidenceByTie.get(game.tie_key)??[];
+    entries.push({card,nameA:view.names[card.a]??card.a,nameB:view.names[card.b]??card.b,label:`Матч ${game.leg_number}`});
+    evidenceByTie.set(game.tie_key,entries);
+  }
   return (
     <main className="min-h-screen bg-[#030711] text-slate-50">
       <SiteHeader />
@@ -112,9 +126,9 @@ export default async function InterseasonTournamentPage({ params }: Params) {
             <div className="rounded-xl border border-slate-400/30 bg-slate-400/10 px-4 py-4 text-slate-100"><p className="text-xs font-bold uppercase tracking-wider">Фіналіст · 2 місце</p><p className="mt-2 break-words text-xl font-black">{view.names[view.finalistId] ?? view.finalistId}</p></div>
           </div>}
         </header>
-        <Bracket nodes={view.nodes} names={view.names} bracket="U" heading="Верхня сітка" rounds={6} />
-        <Bracket nodes={view.nodes} names={view.names} bracket="L" heading="Нижня сітка" rounds={10} />
-        <Bracket nodes={view.nodes} names={view.names} bracket="G" heading="Гранд-фінал" rounds={2} />
+        <Bracket nodes={view.nodes} names={view.names} evidenceByTie={evidenceByTie} bracket="U" heading="Верхня сітка" rounds={6} />
+        <Bracket nodes={view.nodes} names={view.names} evidenceByTie={evidenceByTie} bracket="L" heading="Нижня сітка" rounds={10} />
+        <Bracket nodes={view.nodes} names={view.names} evidenceByTie={evidenceByTie} bracket="G" heading="Гранд-фінал" rounds={2} />
         <section className="rounded-2xl border border-white/10 bg-[#07101d] p-4 sm:p-6">
           <h2 className="text-lg font-black">Учасники ({data.participants.length})</h2>
           <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">

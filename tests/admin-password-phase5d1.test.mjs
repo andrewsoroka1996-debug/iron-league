@@ -115,6 +115,11 @@ const routes = [
     "discord"
   ],
   [
+    "manual-result-evidence",
+    "POST",
+    "discord-password"
+  ],
+  [
     "match",
     "GET,POST,PUT",
     "password"
@@ -253,7 +258,7 @@ test('old 512 and 1024 limits remain; legacy limit 4096 fails closed', () => {
   }
   for (const bad of [0,-1,NaN,Infinity,1.5]) assert.equal(compareAdminPassword('a','a',bad),false);
 });
-test('all 46 admin routes retain 69 exported methods and use only the shared password verifier', () => {
+test('all 47 admin routes retain 70 exported methods and use only the shared password verifier', () => {
   assert.deepEqual(readdirSync('app/api/admin').filter(name=>existsSync(`app/api/admin/${name}/route.ts`)).sort(),routes.map(r=>r[0]));
   let total=0;
   for(const [name,methods,kind] of routes){
@@ -261,11 +266,11 @@ test('all 46 admin routes retain 69 exported methods and use only the shared pas
     const actual=[...s.matchAll(/export async function (GET|POST|PUT|PATCH|DELETE)\b/g)].map(m=>m[1]);
     assert.equal(actual.join(','),methods,name);total+=actual.length;
     assert.doesNotMatch(s,/process\.env\.ADMIN_PASSWORD|timingSafeEqual/,name);
-    if(kind==='discord') assert.match(s,/withPlayerAccountAdminDiscordGuard/,name);
-    if(kind==='password') assert.match(s,/adminPasswordMatches/,name);
+    if(kind==='discord'||kind==='discord-password') assert.match(s,/withPlayerAccountAdminDiscordGuard/,name);
+    if(kind==='password'||kind==='discord-password') assert.match(s,/adminPasswordMatches/,name);
     if(kind==='public-read') assert.deepEqual(actual,['GET'],name);
   }
-  assert.equal(total,69);
+  assert.equal(total,70);
 });
 test('server-only wrapper owns secret access, account handlers delegate with existing cap', () => {
   const wrapper=read('lib/admin-password-server.ts');assert.match(wrapper,/import "server-only"/);assert.match(wrapper,/compareAdminPassword\(candidate, process\.env\.ADMIN_PASSWORD, maxLength\)/);

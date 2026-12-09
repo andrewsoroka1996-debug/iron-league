@@ -81,7 +81,7 @@ export async function dispatchAdminResultV2(actor:VerifiedAdminActor,command:Adm
  const expected=command.mode==='approve'?'approved':command.mode==='reject'?'rejected':'cancelled';
  const args={p_id:item.id,p_action:command.mode,p_reason:'reason' in command?command.reason:null,p_user:actor.userId,p_discord:actor.discordId,...official};
  let row:unknown;
- try{row=await rpc('il_result_request_decide_v2',args);}catch{/* Unknown outcome: inspect exact immutable revision once, never retry a decision. */}
+ try{row=await rpc('il_public_result_decide_v1',args);}catch{/* Unknown outcome: inspect exact immutable revision once, never retry a decision. */}
  const matches=(raw:unknown)=>{
   const r=projected(raw,scope),stored=raw as Record<string,unknown>|null;
   return r&&r.id===item.id&&r.key===item.key&&r.generation===item.generation&&r.goalsA===item.goalsA&&r.goalsB===item.goalsB&&r.playerA===item.playerA&&r.playerB===item.playerB&&r.state===expected&&stored?.decided_by===actor.userId&&stored?.decided_discord_id===actor.discordId&&('reason' in command?r.decisionReason===command.reason:r.decisionReason===null)?r:null;

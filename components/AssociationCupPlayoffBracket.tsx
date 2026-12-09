@@ -256,7 +256,8 @@ function MatchCard({ card }: { card: CardData }) {
       {/* Match status remains visible without consuming a full team row. */}
       <div className={`flex min-w-0 items-center gap-1.5 border-t border-white/[0.08] bg-black/[0.12] px-3 text-[10px] font-semibold ${statusColor}`} title={status}>
         <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${finished ? "bg-emerald-400" : tiebreak ? "bg-amber-400" : "bg-slate-500"}`} aria-hidden="true" />
-        <span className="min-w-0 truncate">{status}</span>
+        <span className="min-w-0 flex-1 truncate">{status}</span>
+        {series?.series_id&&<a href={`#association-series-${encodeURIComponent(series.series_id)}`} className="shrink-0 text-blue-300 underline" aria-label="Перейти до окремих матчів протистояння">Матчі</a>}
       </div>
     </article>
   );

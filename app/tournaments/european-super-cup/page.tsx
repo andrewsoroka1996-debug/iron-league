@@ -1,3 +1,5 @@
+import PublicMatchEvidence from "../../../components/PublicMatchEvidence";
+import { publicResultEvidenceEnabled, seasonalEvidenceCard } from "../../../lib/public-result-evidence.mjs";
 import StadiumBackground from "../../../components/StadiumBackground";
 import { players } from "../../../data/players";
 
@@ -439,7 +441,10 @@ export default async function EuropeanSuperCupPage({
                       рахунок
                     </div>
 
-                    <div className="mt-3 text-5xl font-black text-blue-300">
+                    {(() => {
+                      const card=publicResultEvidenceEnabled(process.env)?seasonalEvidenceCard(season,{...match,participant_type:"player",competition:"european-super-cup"}):null;
+                      return card?<PublicMatchEvidence card={card} nameA={getPlayerName(match.home_id)} nameB={getPlayerName(match.away_id)}><span className="block mt-3 text-5xl font-black text-blue-300">{match.home_goals}:{match.away_goals}</span></PublicMatchEvidence>:
+                                          <div className="mt-3 text-5xl font-black text-blue-300">
                       {
                         match.home_goals
                       }
@@ -447,7 +452,8 @@ export default async function EuropeanSuperCupPage({
                       {
                         match.away_goals
                       }
-                    </div>
+                    </div>;
+                    })()}
                   </>
                 ) : (
                   <>

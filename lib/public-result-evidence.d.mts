@@ -1,0 +1,15 @@
+export const PUBLIC_RESULT_EVIDENCE_IMPLEMENTED:boolean;
+export const PROOF_BUCKET:string;
+export const PROOF_TTL_SECONDS:number;
+export type PublicResultCard={key:string;participantType:'player'|'team';a:string;b:string;goalsA:number;goalsB:number};
+export type CurrentProof={id:string;source:'submission'|'manual';generation:string;path:string};
+export type PublicProofResult={status:'disabled'|'invalid'|'unavailable'}|{status:'ready';url:string;expiresIn:number};
+export function proofGeneration(value:unknown):value is string;
+export function publicResultEvidenceEnabled(env:Readonly<Record<string,string|undefined>>,implemented?:boolean):boolean;
+export function parsePublicResultCard(value:unknown):PublicResultCard|null;
+export function seasonalEvidenceCard(season:number,row:unknown):PublicResultCard|null;
+export function interseasonEvidenceCard(tournament:unknown,row:unknown):PublicResultCard|null;
+export function proofPath(source:unknown,id:unknown):string|null;
+export function projectCurrentProof(raw:unknown,card:PublicResultCard):CurrentProof|null;
+export function readPublicResultProof(enabled:boolean,raw:unknown,deps:{read:(key:string)=>Promise<unknown>;sign:(bucket:string,path:string,ttl:number)=>Promise<unknown>}):Promise<PublicProofResult>;
+export function parsePublicProofResponse(raw:unknown):{url:string;expiresIn:number}|null;

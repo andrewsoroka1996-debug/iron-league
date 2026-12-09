@@ -1,3 +1,5 @@
+import PublicMatchEvidence from "./PublicMatchEvidence";
+import { publicResultEvidenceEnabled, seasonalEvidenceCard } from "../lib/public-result-evidence.mjs";
 import { players } from "../data/players";
 import { supabaseAdmin } from "../lib/supabase-admin";
 
@@ -258,6 +260,7 @@ export default async function EuropeanCupCalendar({
       match.status === "finished" &&
       match.home_goals !== null &&
       match.away_goals !== null;
+    const proofCard=publicResultEvidenceEnabled(process.env)?seasonalEvidenceCard(season,{...match,participant_type:"player",competition}):null;
 
     return (
       <div className="rounded-xl border border-white/10 bg-[#081321] px-3 py-3 text-white shadow-sm transition hover:border-blue-400/30 hover:bg-[#0b192a] sm:px-4 sm:py-4">
@@ -285,6 +288,7 @@ export default async function EuropeanCupCalendar({
           {/* SCORE */}
           <div className="min-w-[58px] text-center sm:min-w-[82px]">
             {finished ? (
+              proofCard ? <PublicMatchEvidence card={proofCard} nameA={getPlayerName(match.home_id)} nameB={getPlayerName(match.away_id)}><span className="block rounded-lg border border-white/15 bg-white/[0.08] px-2 py-1.5 text-sm font-black text-white shadow-inner sm:px-3 sm:py-2 sm:text-lg">{match.home_goals} : {match.away_goals}</span></PublicMatchEvidence> : (
               <div className="rounded-lg border border-white/15 bg-white/[0.08] px-2 py-1.5 text-sm font-black text-white shadow-inner sm:px-3 sm:py-2 sm:text-lg">
                 {match.home_goals}
 
@@ -294,6 +298,7 @@ export default async function EuropeanCupCalendar({
 
                 {match.away_goals}
               </div>
+              )
             ) : (
               <div className="rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1.5 text-xs font-black text-white/45 sm:px-3 sm:py-2">
                 VS

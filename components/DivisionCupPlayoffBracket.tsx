@@ -1,3 +1,5 @@
+import PublicMatchEvidence from "./PublicMatchEvidence";
+import { publicResultEvidenceEnabled, seasonalEvidenceCard } from "../lib/public-result-evidence.mjs";
 import { players } from "../data/players";
 import { supabase } from "../lib/supabase";
 
@@ -267,6 +269,7 @@ export default async function DivisionCupPlayoffBracket({
                           null &&
                         match.away_goals !==
                           null;
+                      const proofCard=publicResultEvidenceEnabled(process.env)?seasonalEvidenceCard(season,{...match,participant_type:"player",competition}):null;
 
                       return (
                         <div
@@ -278,6 +281,7 @@ export default async function DivisionCupPlayoffBracket({
                           <div className="border-b border-white/5 px-3 py-2 text-[10px] font-bold uppercase tracking-[0.18em] text-white/25">
                             Пара №
                             {slot}
+                            {proofCard&&<PublicMatchEvidence card={proofCard} nameA={getPlayerName(match.home_id)} nameB={getPlayerName(match.away_id)}><span className="text-blue-300 normal-case">Деталі матчу</span></PublicMatchEvidence>}
                           </div>
 
                           <div

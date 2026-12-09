@@ -1,3 +1,5 @@
+import PublicMatchEvidence from "../../components/PublicMatchEvidence";
+import { publicResultEvidenceEnabled, seasonalEvidenceCard } from "../../lib/public-result-evidence.mjs";
 
 import { players } from "../../data/players";
 import SiteHeader from "../../components/public/SiteHeader";
@@ -1001,6 +1003,7 @@ moreParams.set(
                       match.away_goals !== null;
 
                     const details = getMatchDetails(match);
+                    const proofCard = publicResultEvidenceEnabled(process.env) ? seasonalEvidenceCard(season, match) : null;
 
                     return (
                       <article
@@ -1032,11 +1035,17 @@ moreParams.set(
                           {/* SCORE */}
                           <div className="col-start-2 row-start-2 min-w-[74px] text-center lg:col-start-3 lg:row-start-1 lg:min-w-[90px]">
                             {finished ? (
-                              <div className="whitespace-nowrap rounded-xl bg-blue-500/15 px-2 py-2 text-xl font-black tabular-nums text-blue-300 sm:px-4 sm:text-2xl">
+                              proofCard ? (
+                                <PublicMatchEvidence card={proofCard} nameA={getParticipantName(match.home_id, match.participant_type)} nameB={getParticipantName(match.away_id, match.participant_type)}>
+                                  <span className="block whitespace-nowrap rounded-xl bg-blue-500/15 px-2 py-2 text-xl font-black tabular-nums text-blue-300 sm:px-4 sm:text-2xl">{match.home_goals} : {match.away_goals}</span>
+                                </PublicMatchEvidence>
+                              ) : (
+                                <div className="whitespace-nowrap rounded-xl bg-blue-500/15 px-2 py-2 text-xl font-black tabular-nums text-blue-300 sm:px-4 sm:text-2xl">
                                 {match.home_goals}
                                 {" : "}
                                 {match.away_goals}
                               </div>
+                              )
                             ) : (
                               <div className="rounded-xl border border-white/10 bg-white/[0.03] px-2 py-2 text-base font-black text-white/80 sm:px-4 sm:text-xl">
   {match.status === "closed_unplayed" ? "—" : "VS"}

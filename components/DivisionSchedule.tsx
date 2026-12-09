@@ -1,3 +1,5 @@
+import PublicMatchEvidence from "./PublicMatchEvidence";
+import { publicResultEvidenceEnabled, seasonalEvidenceCard } from "../lib/public-result-evidence.mjs";
 import { players } from "../data/players";
 
 type SeasonNumber = 1 | 2 | 3 | 4;
@@ -132,8 +134,9 @@ export default function DivisionSchedule({
                         null &&
                       match.away_goals !==
                         null;
+                    const proofCard = publicResultEvidenceEnabled(process.env)
+                      ? seasonalEvidenceCard(season, {...match, participant_type: "player", competition: "division"}) : null;
 
-                    
 return (
   <div
     key={match.id}
@@ -151,11 +154,17 @@ return (
     <div className="min-w-[58px] text-center">
       {finished ? (
         <div>
-          <div className="inline-flex min-w-[58px] justify-center rounded-lg bg-blue-500/15 px-2 py-2 text-sm font-black text-blue-300 md:min-w-24 md:rounded-xl md:px-5 md:text-xl">
+          {proofCard ? (
+            <PublicMatchEvidence card={proofCard} nameA={getNickname(match.home_id)} nameB={getNickname(match.away_id)}>
+              <span className="inline-flex min-w-[58px] justify-center rounded-lg bg-blue-500/15 px-2 py-2 text-sm font-black text-blue-300 md:min-w-24 md:rounded-xl md:px-5 md:text-xl">{match.home_goals} : {match.away_goals}</span>
+            </PublicMatchEvidence>
+          ) : (
+            <div className="inline-flex min-w-[58px] justify-center rounded-lg bg-blue-500/15 px-2 py-2 text-sm font-black text-blue-300 md:min-w-24 md:rounded-xl md:px-5 md:text-xl">
             {match.home_goals}
             {" : "}
             {match.away_goals}
           </div>
+          )}
 
           <div className="mt-1 text-[9px] font-bold uppercase tracking-wide text-green-400/70 md:mt-2 md:text-[10px] md:tracking-[0.18em]">
             Завершено

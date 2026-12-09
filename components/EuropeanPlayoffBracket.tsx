@@ -1,3 +1,5 @@
+import { PublicSeriesEvidence, type MatchEvidenceEntry } from "./PublicMatchEvidence";
+import { publicResultEvidenceEnabled, seasonalEvidenceCard } from "../lib/public-result-evidence.mjs";
 import MobileCupBracketToggle from "./public/MobileCupBracketToggle";
 import { players } from "../data/players";
 import { supabase } from "../lib/supabase";
@@ -48,6 +50,7 @@ type Tie = {
   matchesPlayed: number;
   expectedMatches: number;
   legScores: [string, string] | null;
+  proofEntries: MatchEvidenceEntry[];
 };
 
 type Bracket = Record<StageId, (Tie | null)[]>;
@@ -86,10 +89,14 @@ function orientedLegScore(match: Match | undefined, firstId: string, secondId: s
   return "—";
 }
 
-function toTie(matches: Match[]): Tie {
+function toTie(matches: Match[], season: Props["season"], competition: Competition): Tie {
   const ordered = [...matches].sort(
     (a, b) => (a.leg ?? 99) - (b.leg ?? 99) || a.id.localeCompare(b.id)
   );
+  const proofEntries: MatchEvidenceEntry[]=publicResultEvidenceEnabled(process.env)?ordered.flatMap(match=>{
+    const card=seasonalEvidenceCard(season,{...match,participant_type:"player",competition});
+    return card?[{card,nameA:playerName(card.a),nameB:playerName(card.b),label:match.leg?`Матч ${match.leg}`:undefined}]:[];
+  }):[];
   const first = ordered[0];
   const hasSeries = Boolean(first.series_id);
   const firstId = (hasSeries && first.series_home_id) || first.home_id;
@@ -125,6 +132,7 @@ function toTie(matches: Match[]): Tie {
             : null,
       matchesPlayed: summary.matchesPlayed,
       expectedMatches: 2,
+      proofEntries,
       legScores: [
         orientedLegScore(ordered.find((match) => match.leg === 1), firstId, secondId),
         orientedLegScore(ordered.find((match) => match.leg === 2), firstId, secondId),
@@ -149,11 +157,12 @@ function toTie(matches: Match[]): Tie {
       : null,
     matchesPlayed: isDone ? 1 : 0,
     expectedMatches: 1,
+    proofEntries,
     legScores: null,
   };
 }
 
-function makeBracket(matches: Match[]): { bracket: Bracket; overflow: Tie[] } {
+function makeBracket(matches: Match[], season: Props["season"], competition: Competition): { bracket: Bracket; overflow: Tie[] } {
   const bracket = {} as Bracket;
   const overflow: Tie[] = [];
 
@@ -169,7 +178,7 @@ function makeBracket(matches: Match[]): { bracket: Bracket; overflow: Tie[] } {
     }
 
     const ties = [...groups.values()]
-      .map(toTie)
+      .map(matches=>toTie(matches,season,competition))
       .sort((a, b) => (a.round ?? 999) - (b.round ?? 999) || a.id.localeCompare(b.id));
     const slots: (Tie | null)[] = Array.from({ length: stage.count }, () => null);
     const unassigned: Tie[] = [];
@@ -256,6 +265,7 @@ function BracketCard({ tie, number, final = false }: {
 
       <div className="flex items-center gap-1.5 border-t border-white/[0.08] bg-black/[0.12] px-3 text-[10px] font-semibold text-slate-400">
         <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${isWinner ? "bg-emerald-400" : tie?.matchesPlayed ? "bg-amber-400" : "bg-slate-500"}`} aria-hidden="true" />
+        {tie?.proofEntries.length?<PublicSeriesEvidence entries={tie.proofEntries}><span className="block truncate text-left text-blue-300">{tie.legScores?`1-й ${tie.legScores[0]} · 2-й ${tie.legScores[1]}`:'Деталі матчу'}</span></PublicSeriesEvidence>:(
         <span className="min-w-0 truncate" title={tie?.legScores ? `1-й матч: ${tie.legScores[0]}; 2-й матч: ${tie.legScores[1]}` : undefined}>
           {!tie
             ? "Очікується жеребкування"
@@ -265,6 +275,7 @@ function BracketCard({ tie, number, final = false }: {
                 ? "Результат матчу"
                 : "Матч ще не зіграно"}
         </span>
+        )}
       </div>
     </article>
   );
@@ -367,7 +378,7 @@ export default async function EuropeanPlayoffBracket({ season, competition }: Pr
     );
   }
 
-  const { bracket, overflow } = makeBracket((data ?? []) as Match[]);
+  const { bracket, overflow } = makeBracket((data ?? []) as Match[],season,competition);
   const actualTies = STAGES.reduce(
     (total, stage) => total + bracket[stage.id].filter(Boolean).length,
     0

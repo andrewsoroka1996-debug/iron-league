@@ -1,3 +1,5 @@
+import PublicMatchEvidence from "./PublicMatchEvidence";
+import { publicResultEvidenceEnabled, seasonalEvidenceCard } from "../lib/public-result-evidence.mjs";
 import Link from "next/link";
 
 import { players } from "../data/players";
@@ -139,9 +141,10 @@ function getPlayerName(
 */
 
 function MatchScore({
-  match,
+  match, season,
 }: {
   match: MatchRow;
+  season: SeasonNumber;
 }) {
   if (
     match.home_goals ===
@@ -156,6 +159,8 @@ function MatchScore({
     );
   }
 
+  const proofCard=publicResultEvidenceEnabled(process.env)?seasonalEvidenceCard(season,{...match,participant_type:"player",competition:"associations-cup"}):null;
+  if(proofCard)return <PublicMatchEvidence card={proofCard} nameA={getPlayerName(match.home_id)} nameB={getPlayerName(match.away_id)}><span className="font-black text-white">{match.home_goals} : {match.away_goals}</span></PublicMatchEvidence>;
   return (
     <span className="font-black text-white">
       {match.home_goals}
@@ -419,7 +424,8 @@ export default async function AssociationCupMatches({
                       key={
                         item.seriesId
                       }
-                      className="overflow-hidden rounded-3xl border border-white/10 bg-[#07101d]"
+                      id={`association-series-${item.seriesId}`}
+                      className="scroll-mt-24 overflow-hidden rounded-3xl border border-white/10 bg-[#07101d]"
                     >
                       {/* SERIES HEADER */}
 
@@ -503,6 +509,7 @@ export default async function AssociationCupMatches({
 
                                 <div className="min-w-[64px] rounded-lg border border-white/[0.07] bg-black/20 px-3 py-2 text-center text-sm">
                                   <MatchScore
+                                    season={season}
                                     match={
                                       match
                                     }
