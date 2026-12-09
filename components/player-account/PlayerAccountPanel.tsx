@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { PlayerMatchGroup } from "../../lib/player-account-match-groups";
 import PlayerAccountMatches from "./PlayerAccountMatches";
-import PlayerResultSubmissionForm from "./PlayerResultSubmissionForm";
+
 
 type Tab = "matches" | "result" | "emblem" | "settings";
 
@@ -124,11 +124,8 @@ export default function PlayerAccountPanel({ playerId }: { playerId: string }) {
           ) : active === "result" ? (
             <>
               <h3 className="mb-3 font-bold text-blue-200">Подати результат</h3>
-              <PlayerResultSubmissionForm
-                playerId={playerId}
-                groups={state.data.groups}
-                playerNames={state.data.playerNames}
-              />
+              <p className="text-sm text-white/70">Подання результатів доступне в особистому кабінеті після підключення нового механізму.</p>
+              <a href="/account#cabinet-section-matches" className="mt-3 inline-flex min-h-11 items-center text-blue-300 underline">Відкрити особистий кабінет</a>
             </>
           ) : active === "emblem" ? (
             <>

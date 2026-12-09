@@ -1,3 +1,5 @@
+import {resultV2Enabled} from '../../lib/player-result-v2-gate';
+import {interseasonResultsEnabled} from '../../lib/interseason-result-contract.mjs';
 import Link from "next/link";
 import PublicDiscordSignOut from "../../components/player-account/PublicDiscordSignOut";
 import { createPageSessionClient } from "../../lib/player-session-page-server";
@@ -98,7 +100,7 @@ export default async function PlayerAccountHomePage() {
       loadVerifiedCabinetTeams(state.playerId),
       loadVerifiedCabinetImages(state.playerId),
     ]);
-    return <PlayerCabinetHome nickname={state.nickname} profileHref={state.href} interseason={interseason} seasonal={seasonal} teams={teams} playerId={state.playerId} images={images} />;
+    return <PlayerCabinetHome nickname={state.nickname} profileHref={state.href} interseason={interseason} seasonal={seasonal} teams={teams} playerId={state.playerId} images={images} resultsEnabled={resultV2Enabled(process.env)} interseasonSubmissionEnabled={interseasonResultsEnabled(process.env)} />;
   }
   const newApplicationsAvailable = profileApplicationsEnabled();
   const existingApplicationsAvailable = existingPlayerApplicationsEnabled(

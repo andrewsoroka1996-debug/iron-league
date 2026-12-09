@@ -1,0 +1,15 @@
+import type {ResultTarget,ResultDraft,ResultState,ResultSnapshot} from './player-result-request-v2.mjs';
+import type {CabinetGame} from './player-cabinet-season.mjs';
+export function parseResultTargetKey(key:unknown):ResultTarget|null;
+export function validResultReason(reason:unknown):reason is string;
+export function parseResultDraft(raw:unknown):ResultDraft|null;
+export function resultUuid(value:unknown):value is string;
+export function resultPlayerId(value:unknown):value is string;
+export function resultCardKey(game:CabinetGame):string|null;
+export type OwnerResultCommand={mode:'snapshot';key:string}|{mode:'history'}|{mode:'inspect'|'cancel'|'evidence';id:string};
+export type AdminResultCommand={mode:'list';filter:'pending'|'reserved'|'history'}|{mode:'inspect'|'evidence'|'approve';id:string}|{mode:'reject'|'cancel';id:string;reason:string};
+export function parseOwnerResultCommand(raw:unknown):OwnerResultCommand|null;
+export function parseAdminResultCommand(raw:unknown):AdminResultCommand|null;
+export function validResultDecisionReason(value:unknown):value is string;
+export function resultSnapshotMatches(target:unknown,game:CabinetGame,playerId:string):target is ResultSnapshot;
+export const RESULT_STATE_LABELS:Readonly<Record<ResultState,string>>;

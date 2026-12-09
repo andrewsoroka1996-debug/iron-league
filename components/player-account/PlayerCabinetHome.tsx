@@ -6,6 +6,7 @@ import PlayerCabinetEvents from './PlayerCabinetEvents';
 import PlayerCabinetImages from './PlayerCabinetImages';
 import PlayerCabinetProgress from './PlayerCabinetProgress';
 import PlayerCabinetWorkspace from './PlayerCabinetWorkspace';
+import {PlayerResultHistoryV2} from './PlayerResultV2';
 import { calendarProgress, competitionProgress } from '../../lib/player-cabinet-progress.mjs';
 import type { CabinetImages } from '../../lib/player-cabinet-images.mjs';
 import { cabinetEventDigest } from '../../lib/player-cabinet-events.mjs';
@@ -26,8 +27,8 @@ const stateLabels: Record<CabinetEvent['state'], string> = {
 };
 
 /** Owner-verified workspace; reuse loaded data, real actions and existing feature gates. */
-export default function PlayerCabinetHome({ nickname, profileHref, interseason, seasonal, teams, playerId, images }: {
-  nickname: string; profileHref: string; interseason: CabinetInterseason; seasonal: CabinetSeason; teams: CabinetTeams; playerId:string; images:CabinetImages;
+export default function PlayerCabinetHome({ nickname, profileHref, interseason, seasonal, teams, playerId, images, resultsEnabled=false, interseasonSubmissionEnabled=false }: {
+  nickname: string; profileHref: string; interseason: CabinetInterseason; seasonal: CabinetSeason; teams: CabinetTeams; playerId:string; images:CabinetImages; resultsEnabled?:boolean; interseasonSubmissionEnabled?:boolean;
 }) {
   const games = combineCabinetGames(seasonal,interseason);
   const digest = cabinetEventDigest(games,Date.now());
@@ -60,7 +61,7 @@ export default function PlayerCabinetHome({ nickname, profileHref, interseason, 
         <a href="#cabinet-section-tournaments" className="inline-flex min-h-11 items-center text-sm font-semibold text-blue-300">Усі мої турніри та командні змагання →</a>
       </section>
     </>,
-    matches:hasGames?<PlayerCabinetMatches games={games} partial={seasonal.kind !== 'ready' || interseason.kind !== 'ready'} />:unavailable,
+    matches:hasGames?<PlayerCabinetMatches games={games} partial={seasonal.kind !== 'ready' || interseason.kind !== 'ready'} resultPlayerId={resultsEnabled?playerId:undefined} nickname={nickname} interseasonSubmissionEnabled={interseasonSubmissionEnabled} />:unavailable,
     tournaments:<>
         <section className="space-y-3 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5">
           <h2 className="text-xl font-bold">Мої сезонні змагання · Сезон {seasonal.season}</h2>
@@ -98,7 +99,7 @@ export default function PlayerCabinetHome({ nickname, profileHref, interseason, 
           ))}
         </section>
     </>,
-    results:hasGames?<PlayerCabinetMatches games={games.filter(game=>game.status==='finished')} partial={partial} resultsOnly/>:unavailable,
+    results:resultsEnabled?<><PlayerResultHistoryV2 playerId={playerId}/>{hasGames?<PlayerCabinetMatches games={games.filter(game=>game.status==='finished')} partial={partial} resultsOnly/>:unavailable}</>:hasGames?<PlayerCabinetMatches games={games.filter(game=>game.status==='finished')} partial={partial} resultsOnly/>:unavailable,
     profile:<>
       <section className="space-y-2 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5"><h3 className="text-lg font-bold">{nickname}</h3><p className="text-sm text-emerald-300">Профіль підтверджено</p><Link href={profileHref} className="inline-flex min-h-11 items-center text-sm font-semibold text-blue-300">Відкрити публічний профіль →</Link></section>
       {images.kind==='not-ready'?<section className="rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5"><p className="text-sm text-white/70">Редагування емблеми, ігрового профілю та основного складу ще не підключено.</p></section>:<PlayerCabinetImages key={playerId} playerId={playerId} images={images} />}

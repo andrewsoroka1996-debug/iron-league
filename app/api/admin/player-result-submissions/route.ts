@@ -1,112 +1,30 @@
-import { adminPasswordMatches } from "../../../../lib/admin-password-server";
-import { NextRequest, NextResponse } from "next/server";
-import { supabaseAdmin } from "../../../../lib/supabase-admin";
-import { ACCOUNT_JSON_MAX_BYTES, checkAccountPost, readAccountJson } from "../../../../lib/player-account-request-policy";
-import { withPlayerAccountAdminDiscordGuard } from "../../../../lib/player-account-admin-access-server";
-import { playerAccountsEnabled } from "../../../../lib/player-account-access-policy";
-import { parseResultReviewFilter, validateResultReviewAction } from "../../../../lib/player-result-review-policy";
-
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
-
-const BUCKET = "iron-player-result-evidence";
-
-type Body = { password?: unknown; action?: unknown; filter?: unknown; request_id?: unknown; expected_revision?: unknown; reason?: unknown };
-
-function response(body: Record<string, unknown>, status: number) {
-  const result = NextResponse.json(body, { status });
-  result.headers.set("Cache-Control", "private, no-store");
-  result.headers.set("Vary", "Cookie");
-  result.headers.set("X-Content-Type-Options", "nosniff");
-  return result;
-}
-
-function validPassword(provided: unknown): boolean {
-  return adminPasswordMatches(provided, 512);
-}
-
-/** POST-only: password never appears in URL, cookies, logs or browser storage. */
-export async function POST(request: NextRequest) {
-  if (!playerAccountsEnabled(process.env.PLAYER_ACCOUNTS_ENABLED)) {
-    return response({ error: "Недоступно" }, 404);
-  }
-  const gate = checkAccountPost(request, process.env, "application/json", ACCOUNT_JSON_MAX_BYTES, true);
-  if (!gate.ok) return response({ error: gate.error }, gate.status);
-  return withPlayerAccountAdminDiscordGuard(request, () => review(request));
-}
-
-async function review(request: NextRequest) {
-  const parsed = await readAccountJson(request);
-  if (!parsed.ok) return response({ error: parsed.error }, parsed.status);
-  const body = parsed.value as Body;
-  if (!body || typeof body !== "object" || Array.isArray(body)) {
-    return response({ error: "Некоректний запит" }, 400);
-  }
-  if (!validPassword(body.password)) return response({ error: "Невірний пароль адміністратора" }, 401);
-
-  if (body.action === "list") {
-    const filter = parseResultReviewFilter(body.filter);
-    if (!filter) return response({ error: "Невірний фільтр" }, 400);
-    let query = supabaseAdmin.from("player_result_submissions")
-      .select("id,auth_user_id,player_id,match_id,home_goals,away_goals,screenshot_path,no_screenshot_reason,status,revision,created_at,updated_at")
-      .order("updated_at", { ascending: false }).limit(60);
-    query = filter === "pending" ? query.eq("status", "pending") : query.in("status", ["approved", "rejected"]);
-    const { data, error } = await query;
-    if (error) {
-      console.error("ADMIN PLAYER RESULT REVIEW: list failed", error.code);
-      return response({ error: "Не вдалося завантажити заявки. Перевірте налаштування SQL-модуля." }, 503);
-    }
-    const rows = data ?? [];
-    const ids = [...new Set(rows.map((row) => row.match_id))];
-    let matches: Array<Record<string, unknown>> = [];
-    if (ids.length > 0) {
-      const result = await supabaseAdmin.from("matches")
-        .select("id,season,competition,division,stage,round,leg,home_id,away_id,status,home_goals,away_goals")
-        .in("id", ids);
-      if (result.error) return response({ error: "Не вдалося перевірити календар" }, 503);
-      matches = (result.data ?? []) as Array<Record<string, unknown>>;
-    }
-    const matchMap = new Map(matches.map((item) => [String(item.id), item]));
-    const requests = [];
-    for (const item of rows) {
-      let evidenceUrl: string | null = null;
-      if (item.screenshot_path) {
-        const { data: signed, error: signError } = await supabaseAdmin.storage
-          .from(BUCKET).createSignedUrl(item.screenshot_path, 300);
-        if (!signError) evidenceUrl = signed?.signedUrl ?? null;
-      }
-      requests.push({
-        id: item.id,
-        player_id: item.player_id,
-        match_id: item.match_id,
-        home_goals: item.home_goals,
-        away_goals: item.away_goals,
-        status: item.status,
-        revision: item.revision,
-        created_at: item.created_at,
-        updated_at: item.updated_at,
-        no_screenshot_reason: item.no_screenshot_reason,
-        has_screenshot: Boolean(item.screenshot_path),
-        evidence_url: evidenceUrl,
-        match: matchMap.get(item.match_id) ?? null,
-      });
-    }
-    return response({ requests }, 200);
-  }
-
-  const checked = validateResultReviewAction(body);
-  if (!checked.ok) return response({ error: checked.error }, 400);
-  const { data, error } = await supabaseAdmin.rpc("admin_decide_player_result_submission", {
-    p_request_id: checked.requestId,
-    p_action: checked.action,
-    p_expected_revision: checked.expectedRevision,
-    p_reason: checked.reason,
-  });
-  if (error) {
-    // Do not leak internal SQL; the RPC performs transactional validation and locking.
-    console.error("ADMIN PLAYER RESULT REVIEW: transaction rejected", error.code);
-    return response({ error: "Дію не виконано. Статус матчу чи заявки міг змінитися, або SQL-модуль не встановлено." }, 409);
-  }
-  return response({ success: true, result: data }, 200);
+import {NextRequest,NextResponse} from 'next/server';
+import {adminPasswordMatches} from '../../../../lib/admin-password-server';
+import {ACCOUNT_JSON_MAX_BYTES,checkAccountPost,readAccountJson} from '../../../../lib/player-account-request-policy';
+import {withPlayerAccountAdminDiscordGuard} from '../../../../lib/player-account-admin-access-server';
+import {resultV2Enabled} from '../../../../lib/player-result-v2-gate';
+import {parseAdminResultCommand} from '../../../../lib/player-result-v2-contract.mjs';
+import {decodeAdminImagePassword} from '../../../../lib/player-image-admin-policy.mjs';
+import {createImageAdmission} from '../../../../lib/player-image-admission.mjs';
+import {markPrivateSessionResponse} from '../../../../lib/player-session-policy';
+export const runtime='nodejs';
+export const dynamic='force-dynamic';
+export const revalidate=0;
+const acquire=createImageAdmission();
+function reply(body:Record<string,unknown>,status:number){const response=NextResponse.json(body,{status});markPrivateSessionResponse(response.headers);response.headers.set('X-Content-Type-Options','nosniff');return response;}
+export async function POST(request:NextRequest){
+ if(!resultV2Enabled(process.env))return reply({error:'Недоступно'},404);
+ const gate=checkAccountPost(request,process.env,'application/json',ACCOUNT_JSON_MAX_BYTES,true);if(!gate.ok)return reply({error:gate.error},gate.status);
+ if([...request.nextUrl.searchParams.keys()].length!==0)return reply({error:'Некоректний запит'},400);
+ return withPlayerAccountAdminDiscordGuard(request,async actor=>{
+  if(!adminPasswordMatches(decodeAdminImagePassword(request.headers.get('x-admin-password-encoded')),512))return reply({error:'Невірний пароль адміністратора'},401);
+  const release=acquire(actor.userId);if(!release)return reply({error:'Зачекайте завершення поточного запиту'},429);
+  try{
+   const parsed=await readAccountJson(request);if(!parsed.ok)return reply({error:parsed.error},parsed.status);
+   const command=parseAdminResultCommand(parsed.value);if(!command)return reply({status:'invalid'},400);
+   const {dispatchAdminResultV2}=await import('../../../../lib/player-result-v2-server');
+   const result=await dispatchAdminResultV2(actor,command);
+   return reply(result,result.status==='invalid'?400:result.status==='conflict'?409:result.status==='uncertain'||result.status==='unavailable'?503:200);
+  }catch{return reply({status:'uncertain',error:'Не вдалося підтвердити запит. Перевірте фактичний стан.'},503);}finally{release();}
+ });
 }

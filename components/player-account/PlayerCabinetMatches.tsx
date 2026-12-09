@@ -3,12 +3,13 @@ import { useState } from 'react';
 import type { CabinetGame } from '../../lib/player-cabinet-season.mjs';
 import { calendarProgress, competitionProgress, opponentMatchGroups } from '../../lib/player-cabinet-progress.mjs';
 import PlayerCabinetProgress from './PlayerCabinetProgress';
+import PlayerResultV2 from './PlayerResultV2';
 
 const labels: Record<CabinetGame['status'],string> = {
   scheduled:'Заплановано', finished:'Підтверджено', closed_unplayed:'Закрито без гри', other:'Інший статус',
 };
 const stageLabels = new Map([['round-of-16','1/8 фіналу'],['quarterfinal','Чвертьфінал'],['semifinal','Півфінал'],['final','Фінал'],['third-place','Матч за третє місце']]);
-export default function PlayerCabinetMatches({games,partial,resultsOnly=false}: {games:CabinetGame[];partial:boolean;resultsOnly?:boolean}) {
+export default function PlayerCabinetMatches({games,partial,resultsOnly=false,resultPlayerId,nickname,interseasonSubmissionEnabled=false}: {games:CabinetGame[];partial:boolean;resultsOnly?:boolean;resultPlayerId?:string;nickname?:string;interseasonSubmissionEnabled?:boolean}) {
   const [status,setStatus] = useState('scheduled');
   const [competition,setCompetition] = useState('all');
   const [opponent,setOpponent] = useState('');
@@ -53,11 +54,12 @@ export default function PlayerCabinetMatches({games,partial,resultsOnly=false}: 
               <span className={game.status==='finished'?'text-emerald-300':game.status==='scheduled'?'text-blue-200':'text-white/70'}>{labels[game.status]}</span>
               {game.status==='finished'&&<strong>{game.goalsFor} : {game.goalsAgainst}</strong>}
             </div>)}
+            {!resultsOnly&&resultPlayerId&&nickname&&<PlayerResultV2 games={group.games.filter(g=>g.source==='season'||interseasonSubmissionEnabled)} playerId={resultPlayerId} nickname={nickname}/>}
           </div>;
         })}</div>
       </article>)}
     </div>
     {groups.length>limit&&<button type="button" onClick={()=>setLimit(n=>n+30)} className="rounded-md border border-blue-400/40 px-4 py-2 text-sm text-blue-200">Показати ще ({groups.length-limit})</button>}
-    {resultsOnly?<p className="text-xs text-white/60">Лише офіційно підтверджені особисті матчі. Подання результатів буде підключено окремо.</p>:<p className="text-xs text-white/60">Матчі згруповано за змаганням і суперником. Фільтр зберігає повне двоматчеве протистояння, якщо хоча б одна його гра відповідає умовам. Прогрес не залежить від фільтрів. Подання результатів буде підключено окремо.</p>}
+    {resultsOnly?<p className="text-xs text-white/60">Лише офіційно підтверджені особисті матчі.</p>:<p className="text-xs text-white/60">Матчі згруповано за змаганням і суперником. Фільтр зберігає повне двоматчеве протистояння, якщо хоча б одна його гра відповідає умовам. Прогрес не залежить від фільтрів.</p>}
   </section>;
 }

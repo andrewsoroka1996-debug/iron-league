@@ -95,7 +95,8 @@ test('7A same-transaction invalidation covers delete/recreate and old/new keys; 
 test('7A prior pending survives upload; finalize locks current source, checks metadata and old revision, then swaps atomically',()=>{
  const reserve=forward.split('CREATE FUNCTION public.il_result_request_reserve_v2')[1].split('END $$;')[0];assert.doesNotMatch(reserve,/UPDATE public.il_result_request_revisions/);const finish=forward.split('CREATE FUNCTION public.il_result_request_finalize_v2')[1].split('END $$;')[0];assert.ok(finish.indexOf('il_result_target_v2')<finish.indexOf('FOR UPDATE'));assert.match(finish,/Previous request changed/);assert.match(finish,/Unconfirmed evidence metadata/);assert.ok(finish.indexOf("SET state='amended'")<finish.indexOf("SET state='pending'"));assert.match(forward,/IF p_cancel AND r.state='reserved'/);
 });
-test('7A source fence remains false, new module disconnected from live app and previous API',()=>{
- assert.equal(RESULT_V2_IMPLEMENTED,false);for(const p of ['app/api/player-account/result-submissions/route.ts','app/api/admin/player-result-submissions/route.ts','app/api/admin/interseason-results/route.ts','app/account/page.tsx','components/player-account/PlayerCabinetHome.tsx'])assert.doesNotMatch(read(p),/player-result-request-v2|il_result_request_/);
+test('7A source fence remains false after 7B integration; no legacy writer fallback',()=>{
+ assert.equal(RESULT_V2_IMPLEMENTED,false);
+ for(const p of ['app/api/player-account/result-submissions/route.ts','app/api/admin/player-result-submissions/route.ts']){const source=read(p);assert.match(source,/if\(!resultV2Enabled\(process.env\)\)return reply/);assert.doesNotMatch(source,/submit_player_result_requests|admin_decide_player_result_submission|player_result_submissions/);}
  assert.match(read('components/player-account/PlayerCabinetMatches.tsx'),/\['quarterfinal','Чвертьфінал'\]/);
 });

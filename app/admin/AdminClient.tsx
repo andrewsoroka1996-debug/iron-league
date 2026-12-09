@@ -118,7 +118,7 @@ function getTodayValue() {
   return `${year}-${month}-${day}`;
 }
 
-export default function AdminPage() {
+export default function AdminPage({resultsEnabled=false}:{resultsEnabled?:boolean}) {
   /*
     ========================================
     ОСНОВНІ НАЛАШТУВАННЯ
@@ -1855,6 +1855,7 @@ setMatchId(
                 Акаунти гравців
               </a>
             )}
+            {resultsEnabled&&<a href="/admin/player-result-submissions" className="rounded-xl border border-blue-400/20 bg-blue-500/10 px-4 py-2 text-sm font-black text-blue-300">Заявки результатів</a>}
             <a
   href="/admin/player-emblems"
   className="rounded-xl border border-blue-400/20 bg-blue-500/10 px-4 py-2 text-sm font-black text-blue-300 transition hover:border-blue-400/40 hover:bg-blue-500/20"
@@ -1914,6 +1915,7 @@ setMatchId(
                   Акаунти гравців
                 </a>
               )}
+              {resultsEnabled&&<a href="/admin/player-result-submissions" className="rounded-xl px-4 py-3 font-bold text-blue-300 transition hover:bg-blue-500/10">Заявки результатів</a>}
               <a
   href="/admin/player-emblems"
   className="rounded-xl px-4 py-3 font-bold text-blue-300 transition hover:bg-blue-500/10"

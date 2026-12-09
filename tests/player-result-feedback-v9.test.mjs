@@ -25,19 +25,15 @@ test('no-screenshot reason has bounded length, but screenshot-only submission re
   assert.equal(validateResultSubmissionItems([item(null)]).ok, true);
 });
 
-test('owned result GET is gated before reading private decision history', () => {
-  const code = readFileSync(join(process.cwd(),'app/api/player-account/result-submissions/route.ts'),'utf8');
-  const getMethod = code.split('export async function GET(')[1].split('export async function POST(')[0];
-  assert.ok(getMethod.indexOf('checkPlayerOwnershipForRequest(') < getMethod.indexOf('.from("player_result_submission_decisions")'));
-  assert.ok(getMethod.indexOf('.eq("auth_user_id", access.authUserId)') < getMethod.indexOf('.in("submission_id", ownRequestIds)'));
-  assert.match(getMethod,/\.eq\("action", "reject"\)/);
-  assert.match(getMethod,/last_rejection_reason:/);
-  assert.doesNotMatch(getMethod, /evidence_url/);
+test('owned result GET is retired; history/evidence require verified owner in POST and SQL',()=>{
+ const route=readFileSync(join(process.cwd(),'app/api/player-account/result-submissions/route.ts'),'utf8');
+ assert.match(route,/export async function GET\(\)\{return reply\(\{error:'Недоступно'\},404\);\}/);
+ assert.ok(route.indexOf('await checkPlayerOwnershipForRequest')<route.indexOf('await readAccountJson'));
+ const sql=readFileSync(join(process.cwd(),'sql/REVIEW-ONLY-player-results-phase7b-forward.sql'),'utf8');
+ assert.match(sql,/PERFORM public\.il_result_owner_v2\(p_player,p_user,p_discord\)/);
+ assert.match(sql,/\(r.auth_user_id,r.player_id,r.discord_id\)=\(p_user,p_player,p_discord\)/);
 });
-
-test('player UI displays reason and validates exceptions on the client', () => {
-  const code = readFileSync(join(process.cwd(),'components/player-account/PlayerResultSubmissionForm.tsx'),'utf8');
-  assert.match(code,/prev\?\.last_rejection_reason/);
-  assert.match(code,/Причина відхилення/);
-  assert.match(code,/validateScreenshotAbsenceReason\(d.reason\)/);
+test('player UI displays decision reason and validates no-evidence explanation on the client',()=>{
+ const code=readFileSync(join(process.cwd(),'components/player-account/PlayerResultV2.tsx'),'utf8');
+ assert.match(code,/item.decisionReason/);assert.match(code,/Причина рішення/);assert.match(code,/validResultReason\(e.reason.trim\(\)\)/);
 });

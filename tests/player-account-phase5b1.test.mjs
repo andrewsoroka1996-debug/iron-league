@@ -73,12 +73,12 @@ test('three admin account routes gate before verified Discord, never password al
   const s=read('app/api/admin/'+name+'/route.ts').split('export async function POST')[1];
   assert.ok(s.indexOf('checkAccountPost(request')>=0 && s.indexOf('checkAccountPost(request')<s.indexOf('return withPlayerAccountAdminDiscordGuard(request'));
  }
- const result=read('app/api/admin/player-result-submissions/route.ts');assert.match(result,/withPlayerAccountAdminDiscordGuard\(request, \(\) => review\(request\)\)/);assert.match(result,/validPassword\(body.password\)/);assert.match(result,/ACCOUNT_JSON_MAX_BYTES, true/);
+ const result=read('app/api/admin/player-result-submissions/route.ts');assert.match(result,/withPlayerAccountAdminDiscordGuard\(request,async actor/);assert.match(result,/adminPasswordMatches\(decodeAdminImagePassword/);assert.match(result,/ACCOUNT_JSON_MAX_BYTES,true/);
 });
 test('result POST is independently disabled before owner lookup and bounded multipart parsing',()=>{
  const s=read('app/api/player-account/result-submissions/route.ts').split('export async function POST')[1];
- assert.match(s,/MAX_MULTIPART_BYTES, true/);
+ assert.match(s,/RESULT_V2_MAX_BODY:ACCOUNT_JSON_MAX_BYTES,true/);
  assert.ok(s.indexOf('checkAccountPost')<s.indexOf('await checkPlayerOwnershipForRequest') && s.indexOf('await checkPlayerOwnershipForRequest')<s.indexOf('await readAccountForm'));
- assert.match(s,/if \(denied\) return denied/);
+ assert.match(s,/if\(access.decision!=='owner'\)return reply/);assert.ok(s.indexOf('if(!resultV2Enabled')<s.indexOf('checkAccountPost'));assert.ok(s.indexOf('const release=acquire')<s.indexOf('await readAccountForm'));
  assert.doesNotMatch(s,/request\.formData\(/);
 });
