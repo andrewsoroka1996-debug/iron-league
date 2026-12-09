@@ -1,0 +1,10 @@
+import type { ImageActor, ImageSlot } from './player-image-operation.mjs';
+import type { SupabaseClient } from '@supabase/supabase-js';
+export const IMAGE_AUDIT_LIMIT:50;
+export type ImageAuditState='pending'|'committed'|'aborted';
+export type ImageAuditFilters={playerId?:string;operationId?:string;slot?:ImageSlot;state?:ImageAuditState};
+export type ImageAuditEntry={id:string;playerId:string;slot:ImageSlot;action:'replace'|'delete';state:ImageAuditState;createdAt:string;resolvedAt:string|null;initiatedBy:ImageActor;resolvedBy:null};
+export type ImageAuditResult={kind:'invalid'|'unavailable'}|{kind:'ready';operations:ImageAuditEntry[];total:number;truncated:boolean};
+export function parseImageAuditFilters(value:unknown):ImageAuditFilters|null;
+export function loadImageOperationAudit(filters:unknown,readRows:(filters:ImageAuditFilters)=>Promise<unknown>):Promise<ImageAuditResult>;
+export function readImageOperationAudit(client:SupabaseClient,filters:unknown):Promise<ImageAuditResult>;
