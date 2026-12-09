@@ -50,11 +50,11 @@ test('6F2B Storage upload is immutable and all errors propagate without retries'
 });
 test('6F2B API gate and ownership precede bounded body and privileged import, identity stays server-derived',()=>{
   const r=read('app/api/player-account/images/route.ts');assert.match(r,/import \{ ADMIN_CUTOVER_IMPLEMENTED,/);assert.match(read('lib/player-image-adapters.mjs'),/export const ADMIN_CUTOVER_IMPLEMENTED=false/);
-  const keys=['if(!imageWriteSwitches','const gate=checkAccountPost','const access=await checkPlayerOwnershipForRequest','if(access.decision!==','if(!access.authUserId','const parsed=await readAccountForm','const input=await parsePlayerImageForm','await import(','await mutateVerifiedPlayerImage'];
-  assert.ok(keys.every((k,i)=>r.includes(k)&&(!i||r.indexOf(k)>r.indexOf(keys[i-1]))));assert.match(r,/actor:\{kind:'player',userId:access.authUserId,discordId:access.verifiedDiscordId\}/);assert.match(r,/markPrivateSessionResponse\(response.headers\)/);assert.doesNotMatch(r,/export async function (GET|PUT|DELETE)|request\.formData\(/);
+  const keys=['if(!imageWriteSwitches','const gate=imageIntentBoundary','const access=await checkPlayerOwnershipForRequest','if(access.decision!==','if(!access.authUserId','const parsed=await readImageIntentCommand','await import(','await dispatchVerifiedImageIntent'];
+  assert.ok(keys.every((k,i)=>r.includes(k)&&(!i||r.indexOf(k)>r.indexOf(keys[i-1]))));assert.match(r,/dispatchVerifiedImageIntent\(playerId,\{kind:'player',userId:access.authUserId,discordId:access.verifiedDiscordId\},parsed.value\)/);assert.match(r,/markPrivateSessionResponse\(response.headers\)/);assert.doesNotMatch(r,/export async function (GET|PUT|DELETE)|request\.formData\(/);
   const o=read('lib/player-account-ownership-server.ts');assert.match(o,/authUserId: authData.user.id,\s*verifiedDiscordId,/);assert.match(o,/getDiscordProviderId\(discordIdentity\)/);
 });
-test('6F2B shared live adapter server-only, cleanup after terminal result only, legacy writer unchanged',()=>{
-  const s=read('lib/player-image-server.ts');assert.match(s,/import 'server-only'/);assert.match(s,/createPlayerImageAdapters\(supabaseAdmin/);assert.match(s,/result.status==='committed' \|\| result.status==='aborted'/);assert.match(s,/await cleanRetiredPlayerImages\(adapters\)/);
+test('6F2B shared live adapter uses only v4; no automatic cleanup, legacy writer unchanged',()=>{
+  const s=read('lib/player-image-server.ts');assert.match(s,/import 'server-only'/);assert.match(s,/createPlayerImageIntentAdapters\(supabaseAdmin/);assert.match(s,/service.consume/);assert.doesNotMatch(s,/createPlayerImageAdapters|runPlayerImageOperation|cleanRetiredPlayerImages/);
   assert.doesNotMatch(read('app/api/admin/player-emblems/route.ts'),/player-image-server/);
 });

@@ -1,0 +1,16 @@
+import type {ImageSlot} from './player-image-operation.mjs';
+export type IntentReceipt={intentId:string;slot:ImageSlot;action:'replace'|'delete'};
+export type IntentCard={slot:ImageSlot;version:string|null;pending:boolean;url:string|null};
+export type IntentUploadCommand=IntentReceipt&{mode:'consume'}&({action:'replace';bytes:Uint8Array;mime:string}|{action:'delete';bytes?:never;mime?:never});
+export type IntentHistory={status:'history';playerId:string;receipts:(IntentReceipt&{issuedAt:string})[];total:number;truncated:boolean};
+export type IntentCommand={mode:'inventory'|'history'}|{mode:'issue';slot:ImageSlot;action:'replace'|'delete';version:string}|({mode:'inspect'|'cancel'}&IntentReceipt);
+export type IntentClientOutcome={status:'committed'|'aborted'|'pending'|'uncertain';intentId:string}|{status:'issued'|'cancelled'|'expired'|'stale';intentId:string;expiresAt:string};
+export function intentUuid(v:unknown):v is string;
+export function intentSlot(v:unknown):v is ImageSlot;
+export function intentAction(v:unknown):v is 'replace'|'delete';
+export function intentVersion(v:unknown):v is string;
+export function parseIntentCommand(v:unknown):IntentCommand|null;
+export function intentUploadForm(slot:ImageSlot,action:'replace'|'delete',id:string,file?:File):FormData|null;
+export function parseIntentOutcome(v:unknown,expectedId?:string):IntentClientOutcome|null;
+export function parseIntentInventory(id:string,v:unknown):IntentCard[]|null;
+export function parseIntentHistory(id:string,v:unknown):IntentHistory|null;

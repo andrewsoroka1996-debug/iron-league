@@ -46,9 +46,9 @@ test('6F4C2C resolve requires linked consumed ticket and existing audited author
 test('6F4C2C reverse empty-only under lock, exact drops, no Storage DML or legacy grants',()=>{
  assert.ok(r.indexOf('LOCK TABLE')<r.indexOf('DO $before_tables$'));assert.ok(r.indexOf('DO $before_tables$')<r.indexOf('DROP FUNCTION'));for(const name of ['il_player_profile_images','il_player_image_operations','il_player_image_cleanup','il_player_image_resolutions','il_player_image_cleanup_attempts','il_player_image_intents'])assert.ok(section(r,'before_tables').includes(`EXISTS (SELECT 1 FROM public.${name})`));assert.deepEqual([...r.matchAll(/^DROP FUNCTION (.*?) RESTRICT;/gm)].map(m=>m[1]),funcs.map(x=>x.sig).reverse());assert.deepEqual([...r.matchAll(/^DROP TABLE (.*?) RESTRICT;/gm)].map(m=>m[1]),['public.il_player_image_intents']);for(const s of [f,r]){assert.doesNotMatch(s,/(?:INSERT INTO|UPDATE|DELETE FROM|ALTER TABLE|DROP TABLE)\s+(?:storage\.|auth\.|public\.player_emblems\b|public\.il_player_image_operations\b)/i);assert.doesNotMatch(s,/GRANT\s+(?:ALL|INSERT|UPDATE|DELETE)[^;]*public\.player_emblems/i);}assert.doesNotMatch(r,/\bCASCADE\b|^\s*(?:DELETE FROM|TRUNCATE TABLE)\b/mi);
 });
-test('6F4C2C no runtime wiring, four fences remain closed and integration/ABA/lost replies explicit',()=>{
+test('6F4C2C only exact v4 server callers, four fences remain closed and integration/ABA/lost replies explicit',()=>{
  for(const dir of ['app','lib','components'])for(const p of readdirSync(new URL(`../${dir}/`,import.meta.url),{recursive:true}).filter(p=>/\.(ts|tsx|mjs)$/.test(p))){
-  if(dir==='lib'&&p==='player-image-intent-v4.mjs')continue; // Exact isolated C3A adapter, no live caller.
+  if(dir==='lib'&&['player-image-intent-v4.mjs','player-image-server.ts','player-image-maintenance.mjs'].includes(p))continue; // Exact v4 runtime modules, gates remain closed.
   assert.doesNotMatch(read(`${dir}/${p}`),/il_player_image_intent_(?:linked|snapshot|inspect|issue|consume|resolve)_v4|il_player_image_intents|player-image-intent-v4/);
  }
  for(const [p,n] of [['player-image-adapters.mjs','ADMIN_CUTOVER'],['player-image-admin-policy.mjs','ADMIN_IMAGE_API'],['player-image-recovery-server.ts','RECOVERY_CUTOVER'],['player-image-audit-server.ts','IMAGE_AUDIT']])assert.match(read('lib/'+p),new RegExp(n+'_IMPLEMENTED=false'));

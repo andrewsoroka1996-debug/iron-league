@@ -38,7 +38,7 @@ test('every admin method has a server-side guard, including all formerly open GE
     const handlers=s.split(/export async function (?:GET|POST|PUT|PATCH|DELETE)\b/).slice(1);
     for(const handler of handlers){if(/withLegacyAdminAccess\(request, async \(\) => \{/.test(handler)){assert.match(handler,/^\([^)]*\)\s*\{\s*return withLegacyAdminAccess\(request, async \(\) => \{/s,name);legacy++;}else{assert.match(handler,/withPlayerAccountAdminDiscordGuard\(request,/,name);strict++;}}
   }
-  assert.equal(routeCount,45);assert.equal(legacy,57);assert.equal(strict,11);
+  assert.equal(routeCount,46);assert.equal(legacy,57);assert.equal(strict,12);
   const boundary=source('lib/admin-access-server.ts');assert.match(boundary,/withPlayerAccountAdminDiscordGuard\(request, authorizedHandler\)/);assert.match(boundary,/markPrivateSessionResponse/);
   const guard=source('lib/player-account-admin-access-server.ts');assert.match(guard,/auth.getUser\(\)/);assert.match(guard,/adminDiscordIdentityAllowed\(discordId, allowedIds\)/);assert.match(guard,/applyAuthCookies\(result\)/);
 });

@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { checkAccountPost, readAccountForm } from '../../../../lib/player-account-request-policy';
+import { imageIntentBoundary,readImageIntentCommand,imageIntentHttpStatus } from '../../../../lib/player-image-intent-http';
 import { checkPlayerOwnershipForRequest } from '../../../../lib/player-account-ownership-server';
 import { playerCabinetEnabled } from '../../../../lib/player-cabinet-interseason.mjs';
-import { ADMIN_CUTOVER_IMPLEMENTED, IMAGE_MULTIPART_MAX_BYTES, imageWriteSwitches, parsePlayerImageForm, validImagePlayerId } from '../../../../lib/player-image-adapters.mjs';
+import { ADMIN_CUTOVER_IMPLEMENTED, imageWriteSwitches, validImagePlayerId } from '../../../../lib/player-image-adapters.mjs';
 import { acquirePlayerImageRequest } from '../../../../lib/player-image-admission.mjs';
 import { markPrivateSessionResponse } from '../../../../lib/player-session-policy';
 
@@ -20,7 +20,7 @@ export async function POST(request:NextRequest) {
     return response;
   };
   if(!imageWriteSwitches(process.env,ADMIN_CUTOVER_IMPLEMENTED) || !playerCabinetEnabled(process.env)) return reply({error:'Недоступно'},404);
-  const gate=checkAccountPost(request,process.env,'multipart/form-data',IMAGE_MULTIPART_MAX_BYTES);
+  const gate=imageIntentBoundary(request,process.env);
   if(!gate.ok) return reply({error:gate.error},gate.status);
   const query=request.nextUrl.searchParams;
   const playerId=query.get('playerId');
@@ -34,16 +34,11 @@ export async function POST(request:NextRequest) {
   const release=acquirePlayerImageRequest(access.authUserId);
   if(!release) return reply({error:'Зачекайте завершення поточного запиту'},429,access);
   try {
-    const parsed=await readAccountForm(request,IMAGE_MULTIPART_MAX_BYTES);
-    if(!parsed.ok) return reply({error:parsed.error},parsed.status,access);
-    const input=await parsePlayerImageForm(parsed.value);
-    if(!input) return reply({error:'Некоректне зображення або дія'},400,access);
-    const {mutateVerifiedPlayerImage}=await import('../../../../lib/player-image-server');
-    const result=await mutateVerifiedPlayerImage({...input,playerId,actor:{kind:'player',userId:access.authUserId,discordId:access.verifiedDiscordId}});
-    if(result.status==='committed') return reply({success:true,status:result.status},200,access);
-    if(result.status==='invalid') return reply({error:'Некоректне зображення або дія'},400,access);
-    if(result.status==='aborted') return reply({error:'Зміну не збережено',status:'aborted'},409,access);
-    return reply({error:'Стан операції потребує перевірки. Не повторюйте завантаження.',status:'uncertain',operationId:result.operationId},503,access);
+    const parsed=await readImageIntentCommand(request);
+    if(!parsed.ok)return reply({error:parsed.error},parsed.status,access);
+    const {dispatchVerifiedImageIntent}=await import('../../../../lib/player-image-server');
+    const result=await dispatchVerifiedImageIntent(playerId,{kind:'player',userId:access.authUserId,discordId:access.verifiedDiscordId},parsed.value);
+    return reply(result,imageIntentHttpStatus(result),access);
   } catch {
     return reply({error:'Не вдалося завершити запит. Перевірте стан зображення.',status:'uncertain'},503,access);
   } finally { release(); }

@@ -73,6 +73,7 @@ function readHarness({fences=false,environment=env,allowed=true,busy=false,targe
     'player-image-adapters.mjs':{...adapters,ADMIN_CUTOVER_IMPLEMENTED:fences},
     'player-image-admin-policy.mjs':{...adminPolicy,ADMIN_IMAGE_API_IMPLEMENTED:fences},
     'player-image-admin-read.mjs':readPolicy,
+    'player-image-recovery-server':{recoveryEnabled:()=>false},
     'player-image-admission.mjs':{acquirePlayerImageRequest:id=>{calls.push('admission');return busy?null:acquire(id);}},
     'player-session-policy':sessionPolicy,
     'player-image-admin-catalog-server':{loadVerifiedAdminImageCatalog:async()=>{calls.push('catalog');if(throws)throw Error('mock');return catalog;}},
@@ -136,6 +137,7 @@ test('6F4B2 page mounts the untouched legacy UI only in legacy mode; future UI r
       'react/jsx-runtime':{jsx:(type,props)=>({type,props}),jsxs:(type,props)=>({type,props})},
       'admin-access-page-server':{requireAdminPage:async v=>{calls.push(v);}},
       'player-account-request-policy':requestPolicy,'player-image-adapters.mjs':{...adapters,ADMIN_CUTOVER_IMPLEMENTED:fences},'player-image-admin-policy.mjs':{...adminPolicy,ADMIN_IMAGE_API_IMPLEMENTED:fences},
+      'player-image-recovery-server':{recoveryEnabled:()=>false},'player-image-audit-server':{IMAGE_AUDIT_IMPLEMENTED:false},
       AdminClient:{__esModule:true,default:'legacy'},AdminImagesClient:{__esModule:true,default:'shared'},
     },{process:{env:environment}});
     const result=await page.default();assert.equal(result.type,expected==='blocked'?'section':expected);assert.deepEqual(calls,guards);
@@ -151,41 +153,24 @@ test('6F4B2 server-only catalogue and shared inventory use bounded projections a
   for(const s of [cat,inv,owner,route])assert.doesNotMatch(s,/\.insert\(|\.upsert\(|\.update\(|\.delete\(|\.rpc\(|\.upload\(|player_discord_links/);
   assert.ok(route.indexOf('await resolveAdminImageTarget')<route.indexOf('await loadAuthorizedImageInventory'));assert.match(route,/finally\{release\(\);\}/);
 });
-test('6F4B2 client confirmation, target-bound inventory, no optimistic pointer, unknown outcome lock and no persistence',()=>{
-  const c=read('app/admin/player-emblems/AdminImagesClient.tsx');
-  assert.match(c,/^'use client'/);assert.match(c,/encodeAdminImagePassword\(password\)/);assert.match(c,/parseAdminImageInventory\(id,await readData/);
-  assert.match(c,/choice.playerId!==playerId/);assert.match(c,/mutationBlocked.current=true/);assert.match(c,/mutationBlocked.current\|\|disabled/);assert.doesNotMatch(c,/mutationBlocked.current=false|setUncertain\(false\)/);
-  assert.match(c,/setInventory\(null\);setChoice\(null\)/);assert.match(c,/if\(result.kind==='uncertain'\)\{markUncertain\(result.operationId\);return;\}/);assert.match(c,/await refreshInventory\(id,encoded\)/);
-  assert.equal((c.match(/await fetch\(/g)||[]).length,2);assert.match(c,/Підтвердити збереження/);assert.match(c,/Підтвердити видалення/);assert.match(c,/URL.createObjectURL/);assert.match(c,/URL.revokeObjectURL/);
-  assert.doesNotMatch(c,/supabaseAdmin|node:crypto|localStorage|sessionStorage|setInterval|setTimeout|window.location.reload|document.cookie/);
+test('6F4B2 admin editor uses the shared v4 component for the exact selected target; password never persists',()=>{
+ const c=read('app/admin/player-emblems/AdminImagesClient.tsx');assert.match(c,/^'use client'/);assert.match(c,/encodeAdminImagePassword\(password\)/);assert.match(c,/parseAdminImageCatalog/);assert.match(c,/PlayerImageIntentEditor key=\{selected.id\} playerId=\{selected.id\} adminPassword=\{encoded\} onBusy=\{setLocked\}/);assert.match(c,/!maintenance&&/);assert.match(c,/disabled=\{busy\}/);assert.doesNotMatch(c,/supabaseAdmin|node:crypto|localStorage|sessionStorage|setInterval|setTimeout|document.cookie/);
 });
-
-// Execute the component's actual event handlers using local hooks/JSX fakes.
-// This is not a browser or React rendering/integration test.
 function clientHarness(){
-  const states=[],refs=[],calls=[],replies=[];let si=0,ri=0;
-  const hooks={useState(initial){const i=si++;if(!(i in states))states[i]=initial;return [states[i],v=>{states[i]=typeof v==='function'?v(states[i]):v;}];},useRef(initial){const i=ri++;if(!(i in refs))refs[i]={current:initial};return refs[i];},useEffect(){}};
-  const jsx=(type,props)=>({type,props});
-  const client=moduleHarness('app/admin/player-emblems/AdminImagesClient.tsx',{'react':hooks,'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:'fragment'},'player-cabinet-images.mjs':cabinetPolicy,'player-image-admin-read.mjs':readPolicy},{URL,fetch:async(url,options)=>{calls.push({url,options});assert.ok(replies.length,'Unexpected fetch');const item=replies.shift();if(item instanceof Error)throw item;return Response.json(item.body,{status:item.status});}}).default;
-  function render(){si=0;ri=0;return client();}
-  function nodes(v){if(Array.isArray(v))return v.flatMap(nodes);if(!v||typeof v!=='object'||!v.props)return [];return [v,...nodes(v.props.children)];}
-  function find(type,pred){return nodes(render()).find(n=>n.type===type&&pred(n.props));}
-  function button(text){const b=find('button',p=>p.children===text);assert.ok(b,text);return b.props;}
-  function queue(body,status=200){replies.push({body,status});}
-  async function setup(){find('input',p=>p.type==='password').props.onChange({target:{value:'Пароль🔒'}});queue({kind:'ready',players:expectedPlayers});await button('Завантажити каталог').onClick();find('select',()=>true).props.onChange({target:{value:id}});queue(envelope);await button('Отримати стан зображень').onClick();}
-  return {render,find,button,queue,setup,calls,replies};
+ const states=[],refs=[],calls=[],replies=[];let si=0,ri=0;
+ const hooks={useState(initial){const i=si++;if(!(i in states))states[i]=initial;return [states[i],v=>{states[i]=typeof v==='function'?v(states[i]):v;}];},useRef(initial){const i=ri++;if(!(i in refs))refs[i]={current:initial};return refs[i];}};
+ const jsx=(type,props)=>({type,props});
+ const client=moduleHarness('app/admin/player-emblems/AdminImagesClient.tsx',{'react':hooks,'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:'fragment'},'player-image-admin-read.mjs':readPolicy,PlayerImageIntentEditor:{__esModule:true,default:'editor'},AdminImageRecovery:{__esModule:true,default:'recovery'}},{fetch:async(url,options)=>{calls.push({url,options});assert.ok(replies.length);const item=replies.shift();return Response.json(item.body,{status:item.status});}}).default;
+ function render(props={}){si=0;ri=0;return client(props);}
+ function nodes(v){if(Array.isArray(v))return v.flatMap(nodes);if(!v||typeof v!=='object'||!v.props)return [];return [v,...nodes(v.props.children)];}
+ function find(type,pred=()=>true,props={}){return nodes(render(props)).find(n=>n.type===type&&pred(n.props));}
+ function button(text){const b=find('button',p=>p.children===text);assert.ok(b,text);return b.props;}
+ async function setup(){find('input',p=>p.type==='password').props.onChange({target:{value:'Пароль🔒'}});replies.push({body:{kind:'ready',players:expectedPlayers},status:200});await button('Завантажити каталог').onClick();find('select').props.onChange({target:{value:id}});}
+ return {find,setup,calls,button};
 }
-test('6F4B2 actual client handlers with fakes: explicit confirmation, one mutation, authoritative read failure removes write controls',async()=>{
-  const h=clientHarness();await h.setup();assert.equal(h.calls.length,2);
-  h.button('Видалити').onClick();assert.equal(h.calls.length,2);assert.ok(h.button('Підтвердити видалення'));
-  h.queue({success:true,status:'committed'});h.queue({error:'unavailable'},503);await h.button('Підтвердити видалення').onClick();
-  assert.equal(h.calls.length,4);assert.equal(h.calls[2].url,'/api/admin/player-images?playerId=andrew-sm');assert.equal(h.calls[2].options.headers['x-admin-password-encoded'],encodeURIComponent('Пароль🔒'));assert.deepEqual([...h.calls[2].options.body.entries()],[['slot','emblem'],['action','delete']]);
-  assert.match(h.calls[3].url,/player-images-read/);assert.equal(h.find('input',p=>p.type==='file'),undefined);
-  const updated=projectCabinetImages(id,empty,empty,empty,true);h.queue({...envelope,images:updated});await h.button('Отримати стан зображень').onClick();assert.equal(h.find('input',p=>p.type==='file').props.disabled,false);assert.equal(h.find('button',p=>p.children==='Видалити'),undefined);
+test('6F4B2 actual admin client passes exact selected target and memory-only password; lock blocks changing target during requests',async()=>{
+ const h=clientHarness();await h.setup();assert.equal(h.calls.length,1);const editor=h.find('editor');assert.equal(editor.props.playerId,id);assert.equal(editor.props.adminPassword,encodeURIComponent('Пароль🔒'));editor.props.onBusy(true);h.find('select').props.onChange({target:{value:'other'}});assert.equal(h.find('editor').props.playerId,id);editor.props.onBusy(false);h.find('select').props.onChange({target:{value:'other'}});assert.equal(h.find('editor').props.playerId,'other');
 });
-test('6F4B2 actual client handlers with fakes: unknown result locks writes across manual read and changed target',async()=>{
-  const h=clientHarness();await h.setup();h.button('Видалити').onClick();h.queue({status:'uncertain',operationId:uuid},503);await h.button('Підтвердити видалення').onClick();
-  assert.equal(h.calls.length,3);assert.ok(h.find('p',p=>p.role==='alert'));h.queue(envelope);await h.button('Отримати стан зображень').onClick();assert.equal(h.find('input',p=>p.type==='file').props.disabled,true);
-  h.find('select',()=>true).props.onChange({target:{value:'other'}});h.queue({kind:'ready',playerId:'other',images:projectCabinetImages('other',empty,empty,empty,true)});await h.button('Отримати стан зображень').onClick();
-  assert.equal(h.find('input',p=>p.type==='file').props.disabled,true);assert.ok(h.find('p',p=>p.role==='alert'));assert.equal(h.calls.filter(c=>c.url.startsWith('/api/admin/player-images?')).length,1);assert.equal(h.replies.length,0);
+test('6F4B2 actual admin maintenance view never mounts a write editor',async()=>{
+ const h=clientHarness();await h.setup();assert.equal(h.find('editor',()=>true,{maintenance:true,audit:true}),undefined);const recovery=h.find('recovery',()=>true,{maintenance:true,audit:true});assert.equal(recovery.props.playerId,id);assert.equal(recovery.props.maintenance,true);
 });

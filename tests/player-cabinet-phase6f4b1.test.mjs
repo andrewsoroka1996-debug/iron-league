@@ -63,11 +63,11 @@ test('6F4B1 old GET is unchanged in shape; both legacy mutations stop before bod
 });
 test('6F4B1 admin API source orders fences, HTTP, verified Discord, password, admission, target, bounded form and shared mutation',()=>{
   const s=read('app/api/admin/player-images/route.ts');
-  const order=['if(!adminImageWriteEnabled','const gate=checkAccountPost','query.get(\'playerId\')','withPlayerAccountAdminDiscordGuard(request,','if(!adminPasswordMatches','const release=acquirePlayerImageRequest','await resolveAdminImageTarget','const parsed=await readAccountForm','await parsePlayerImageForm','await mutateVerifiedPlayerImage'];
+  const order=['if(!adminImageWriteEnabled','const gate=imageIntentBoundary','query.get(\'playerId\')','withPlayerAccountAdminDiscordGuard(request,','if(!adminPasswordMatches','const release=acquirePlayerImageRequest','await resolveAdminImageTarget','const parsed=await readImageIntentCommand','await dispatchVerifiedImageIntent'];
   assert.ok(order.every((key,i)=>s.includes(key)&&(!i||s.indexOf(key)>s.indexOf(order[i-1]))));
-  assert.match(s,/\[\.\.\.query.keys\(\)\].length!==1/);assert.match(s,/actor:\{kind:'admin',userId:actor.userId,discordId:actor.discordId\}/);
+  assert.match(s,/\[\.\.\.query.keys\(\)\].length!==1/);assert.match(s,/dispatchVerifiedImageIntent\(playerId,\{kind:'admin',userId:actor.userId,discordId:actor.discordId\},parsed.value\)/);
   assert.match(s,/finally\{release\(\);\}/);assert.match(s,/return privateResponse\(response\)/);assert.match(s,/markPrivateSessionResponse\(response.headers\)/);
-  assert.match(s,/result.status==='committed'/);assert.match(s,/status:'aborted'/);assert.match(s,/status:'uncertain'/);assert.doesNotMatch(s,/request\.formData\(|request\.json\(|supabaseAdmin|\.rpc\(|\.upload\(|export async function (GET|DELETE|PUT)/);
+  assert.match(s,/imageIntentHttpStatus\(result\)/);assert.match(s,/status:'uncertain'/);assert.doesNotMatch(s,/request\.formData\(|request\.json\(|supabaseAdmin|\.rpc\(|\.upload\(|export async function (GET|DELETE|PUT)/);
 });
 test('6F4B1 target reads are server-only, bounded, exact-count and independent of target auth links',()=>{
   const s=read('lib/player-image-admin-target-server.ts');assert.match(s,/import 'server-only'/);assert.equal((s.match(/\.eq\('id',playerId\)\.limit\(2\)/g)||[]).length,2);assert.equal((s.match(/count:'exact'/g)||[]).length,2);assert.match(s,/legacy.error\|\|dynamic.error/);assert.match(s,/dynamicProfilesEnabled\(\)/);assert.doesNotMatch(s,/player_discord_links|\.rpc\(|\.insert\(|\.update\(|\.upsert\(|\.delete\(/);
@@ -78,6 +78,7 @@ test('6F4B1 target reads are server-only, bounded, exact-count and independent o
 import ts from 'typescript';
 import {runInNewContext} from 'node:vm';
 import * as requestPolicy from '../lib/player-account-request-policy.ts';
+import * as commandPolicy from '../lib/player-image-intent-command.mjs';
 import * as sessionPolicy from '../lib/player-session-policy.ts';
 import {compareAdminPassword} from '../lib/admin-password-policy.ts';
 import * as imageAdapters from '../lib/player-image-adapters.mjs';
@@ -88,8 +89,11 @@ const testEnv={NODE_ENV:'production',VERCEL_ENV:'production',PLAYER_ACCOUNTS_ENA
 const compiled=ts.transpileModule(read('app/api/admin/player-images/route.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
 function routeHarness({fences=false,env=testEnv,allowed=true,target='legacy',busy=false,result={status:'committed'},throws=false}={}){
   const calls=[];const acquire=createImageAdmission();const inputs=[];
+  const httpModule={exports:{}};const httpSource=ts.transpileModule(read('lib/player-image-intent-http.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+  runInNewContext(httpSource,{module:httpModule,exports:httpModule.exports,require:name=>({'./player-account-request-policy':requestPolicy,'./player-image-adapters.mjs':imageAdapters,'./player-image-intent-command.mjs':commandPolicy}[name])});
   const modules={
-    'next/server':{NextResponse:{json:(body,opts)=>Response.json(body,opts)}},
+    'player-image-intent-http':{...httpModule.exports,readImageIntentCommand:(...args)=>{calls.push('body');return httpModule.exports.readImageIntentCommand(...args);}},
+    'next/server' :{NextResponse:{json:(body,opts)=>Response.json(body,opts)}},
     'player-account-request-policy':{...requestPolicy,readAccountForm:(...args)=>{calls.push('body');return requestPolicy.readAccountForm(...args);}},
     'player-account-admin-access-server':{withPlayerAccountAdminDiscordGuard:async(req,cb)=>{calls.push('discord');return allowed?cb(actor):Response.json({error:'Denied'},{status:403});}},
     'admin-password-server':{adminPasswordMatches:(value,max)=>{calls.push('password');return compareAdminPassword(value,'Пароль🔒',max);}},
@@ -98,13 +102,13 @@ function routeHarness({fences=false,env=testEnv,allowed=true,target='legacy',bus
     'player-image-admission.mjs':{acquirePlayerImageRequest:id=>{calls.push('admission');return busy?null:acquire(id);}},
     'player-session-policy':sessionPolicy,
     'player-image-admin-target-server':{resolveAdminImageTarget:async()=>{calls.push('target');return target;}},
-    'player-image-server':{mutateVerifiedPlayerImage:async input=>{calls.push('mutate');inputs.push(input);if(throws)throw Error('mock');return result;}},
+    'player-image-server':{dispatchVerifiedImageIntent:async(playerId,actor,command)=>{calls.push('mutate');inputs.push({playerId,actor,command});if(throws)throw Error('mock');return result;}},
   };
   const cjs={exports:{}};runInNewContext(compiled,{module:cjs,exports:cjs.exports,process:{env},require:name=>{const key=name==='next/server'?name:name.split('/').at(-1);if(!Object.hasOwn(modules,key))throw Error('Unexpected import: '+name);return modules[key];}});
   return {post:cjs.exports.POST,calls,inputs,acquire};
 }
 function adminRequest({query='playerId=andrew-sm',headers={},form,stream}={}){
-  const f=form??new FormData();if(!form){f.set('slot','main_squad');f.set('action','delete');}
+  const f=form??new FormData();if(!form){f.set('slot','main_squad');f.set('action','delete');f.set('intentId','00000000-0000-4000-8000-000000000001');}
   const url='https://ironleague.com.ua/api/admin/player-images?'+query;
   const req=new Request(url,{method:'POST',headers:{host:'ironleague.com.ua',origin:'https://ironleague.com.ua','x-admin-password-encoded':encodeURIComponent('Пароль🔒'),...headers},...(stream?{body:stream,duplex:'half'}:{body:f})});
   Object.defineProperty(req,'nextUrl',{value:new URL(url)});return req;
@@ -127,11 +131,11 @@ test('6F4B1 actual route with fakes: disabled, invalid origin/query, denied Disc
   }
 });
 test('6F4B1 actual route with fakes: committed only, explicit abort/uncertain, admission releases after all outcomes',async()=>{
-  for(const [result,throws,status,state] of [[{status:'committed'},false,200,'committed'],[{status:'aborted'},false,409,'aborted'],[{status:'uncertain',operationId:'op'},false,503,'uncertain'],[{status:'invalid'},false,400,undefined],[{},true,503,'uncertain']]){
+  for(const [result,throws,status,state] of [[{status:'committed'},false,200,'committed'],[{status:'aborted'},false,200,'aborted'],[{status:'uncertain',operationId:'op'},false,503,'uncertain'],[{status:'invalid'},false,400,'invalid'],[{},true,503,'uncertain']]){
     const h=routeHarness({fences:true,result,throws});const req=adminRequest();const reply=await h.post(req);const body=await reply.json();
-    assert.equal(reply.status,status);assert.equal(body.status,state);assert.equal(body.success===true,status===200);
+    assert.equal(reply.status,status);assert.equal(body.status,state);assert.equal(body.success,undefined);
     assert.deepEqual(h.calls,['discord','password','admission','target','body','mutate']);assert.equal(h.inputs.length,1);
-    assert.equal(h.inputs[0].playerId,'andrew-sm');assert.equal(h.inputs[0].actor.kind,'admin');assert.equal(h.inputs[0].actor.userId,actor.userId);assert.equal(h.inputs[0].actor.discordId,actor.discordId);
+    assert.equal(h.inputs[0].playerId,'andrew-sm');assert.equal(h.inputs[0].actor.kind,'admin');assert.equal(h.inputs[0].actor.userId,actor.userId);assert.equal(h.inputs[0].actor.discordId,actor.discordId);assert.equal(h.inputs[0].command.mode,'consume');assert.equal(h.inputs[0].command.intentId,'00000000-0000-4000-8000-000000000001');
     const release=h.acquire(actor.userId);assert.equal(typeof release,'function');release();
   }
 });

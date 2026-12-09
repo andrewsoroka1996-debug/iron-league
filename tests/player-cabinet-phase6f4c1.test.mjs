@@ -46,9 +46,23 @@ test('6F4C1 actual query adapter only selects exact bounded history with server-
   calls.length=0;assert.equal((await readImageOperationAudit(client,{path:'x'})).kind,'invalid');assert.deepEqual(calls,[]);
   q.limit=async()=>({data:[row],count:1,error:{message:'secret'}});assert.equal((await readImageOperationAudit(client,{})).kind,'unavailable');
 });
-test('6F4C1 source audit remains disconnected and false before any privileged import',()=>{
+test('6F4C1 source audit remains gated before any privileged import',()=>{
   const s=read('lib/player-image-audit-server.ts');assert.match(s,/import 'server-only'/);assert.match(s,/IMAGE_AUDIT_IMPLEMENTED=false/);assert.ok(s.indexOf('if(!IMAGE_AUDIT_IMPLEMENTED)')<s.indexOf("await import('./supabase-admin')"));
-  const app=new URL('../app/',import.meta.url);for(const f of readdirSync(app,{recursive:true}).filter(f=>/\.(ts|tsx|mjs)$/.test(f)))assert.doesNotMatch(read('app/'+f),/player-image-audit|loadVerifiedImageOperationAudit/);
+  const normalizePath=p=>p.replaceAll('\\','/');
+  const allowed=['api/admin/player-images-recovery/route.ts','admin/player-emblems/page.tsx'];
+  const isAllowed=p=>allowed.includes(normalizePath(p));
+  for(const p of allowed){assert.equal(isAllowed(p),true);assert.equal(isAllowed(p.replaceAll('/','\\')),true);assert.equal(isAllowed('other/'+p),false);}
+  const app=new URL('../app/',import.meta.url);
+  const sources=readdirSync(app,{recursive:true}).map(normalizePath).filter(f=>/\.(ts|tsx|mjs)$/.test(f));
+  for(const p of allowed)assert.ok(sources.includes(p),`Missing expected audit caller: ${p}`);
+  for(const f of sources.filter(f=>!isAllowed(f)))assert.doesNotMatch(read('app/'+f),/player-image-audit|loadVerifiedImageOperationAudit/);
+  const page=read('app/admin/player-emblems/page.tsx');
+  assert.match(page,/import \{IMAGE_AUDIT_IMPLEMENTED\} from ['"]\.\.\/\.\.\/\.\.\/lib\/player-image-audit-server['"]/);
+  assert.doesNotMatch(page,/loadVerifiedImageOperationAudit|supabase-admin/);
+  const route=read('app/api/admin/player-images-recovery/route.ts');
+  const loader=route.indexOf('const {loadVerifiedImageOperationAudit}=await import(');
+  assert.ok(loader>0);
+  for(const gate of ['if(!maintenance&&!audit)','await withPlayerAccountAdminDiscordGuard','if(!adminPasswordMatches','if(command.mode===\'audit\'?!audit:!maintenance)','const target=await resolveAdminImageTarget'])assert.ok(route.indexOf(gate)>=0&&route.indexOf(gate)<loader,`Missing audit gate: ${gate}`);
   assert.match(read('lib/player-image-recovery-server.ts'),/RECOVERY_CUTOVER_IMPLEMENTED=false/);
   assert.match(read('lib/player-image-adapters.mjs'),/ADMIN_CUTOVER_IMPLEMENTED=false/);
   assert.match(read('lib/player-image-admin-policy.mjs'),/ADMIN_IMAGE_API_IMPLEMENTED=false/);

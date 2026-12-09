@@ -1,0 +1,10 @@
+import type {ImageActor} from './player-image-operation.mjs';
+import type {ImageAuditResult,ImageAuditEntry} from './player-image-audit.mjs';
+import type {SupabaseClient} from '@supabase/supabase-js';
+export type MaintenanceCommand={mode:'audit';playerId:string}|{mode:'detail';playerId:string;operationId:string}|{mode:'abort'|'cleanup';playerId:string;operationId:string;previewHash:string;attestation:'writers-drained-and-storage-settled'}|{mode:'reconcile';playerId:string;operationId:string;previewHash:string;attestation:'writers-drained-and-storage-settled';attemptId:string;observation:'present'|'absent'};
+export type MaintenanceDeps={readOperation(id:string):Promise<unknown>;readBinding(id:string):Promise<unknown>;readResolution(id:string):Promise<unknown>;readResolutions(ids:string[]):Promise<unknown>;readQueue(id:string):Promise<unknown>;readAttempts(id:string):Promise<unknown>;abort(id:string,a:ImageActor):Promise<unknown>;claim(id:string,op:string,a:ImageActor):Promise<unknown>;finish(id:string,outcome:string,a:ImageActor):Promise<unknown>;remove(bucket:string,path:string):Promise<boolean>};
+export type ResolvedImageAudit={kind:'ready';operations:(Omit<ImageAuditEntry,'resolvedBy'>&{resolvedBy:(ImageActor&{source:string})|null})[];total:number;truncated:boolean}|{kind:'invalid'|'unavailable'};
+export function parseMaintenanceCommand(v:unknown):MaintenanceCommand|null;
+export function enrichImageAudit(audit:ImageAuditResult,readResolutions:MaintenanceDeps['readResolutions']):Promise<ResolvedImageAudit>;
+export function runImageMaintenance(input:unknown,actor:ImageActor,deps:MaintenanceDeps):Promise<{status:string;[key:string]:unknown}>;
+export function createImageMaintenanceAdapters(client:SupabaseClient):MaintenanceDeps;

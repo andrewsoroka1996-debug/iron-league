@@ -6,6 +6,7 @@ import { ADMIN_CUTOVER_IMPLEMENTED } from '../../../../lib/player-image-adapters
 import { ADMIN_IMAGE_API_IMPLEMENTED, adminImageWriteEnabled, decodeAdminImagePassword } from '../../../../lib/player-image-admin-policy.mjs';
 import { parseAdminImageReadQuery, emptyAdminImageReadBody } from '../../../../lib/player-image-admin-read.mjs';
 import { acquirePlayerImageRequest } from '../../../../lib/player-image-admission.mjs';
+import {recoveryEnabled} from '../../../../lib/player-image-recovery-server';
 import { markPrivateSessionResponse } from '../../../../lib/player-session-policy';
 
 export const runtime='nodejs';
@@ -20,7 +21,8 @@ const reply=(body:Record<string,unknown>,status:number)=>privateResponse(NextRes
 
 // POST transport for a read-only operation: reuse the canonical Origin/body boundary.
 export async function POST(request:NextRequest){
-  if(!adminImageWriteEnabled(process.env,ADMIN_CUTOVER_IMPLEMENTED,ADMIN_IMAGE_API_IMPLEMENTED))return reply({error:'Недоступно'},404);
+  const shared=adminImageWriteEnabled(process.env,ADMIN_CUTOVER_IMPLEMENTED,ADMIN_IMAGE_API_IMPLEMENTED);
+  if(!shared&&!recoveryEnabled(process.env))return reply({error:'Недоступно'},404);
   const gate=checkAccountPost(request,process.env,'application/json',ACCOUNT_JSON_MAX_BYTES);
   if(!gate.ok)return reply({error:gate.error},gate.status);
   const query=parseAdminImageReadQuery(request.nextUrl.searchParams);
@@ -43,7 +45,7 @@ export async function POST(request:NextRequest){
       if(target==='unknown')return reply({error:'Невідомий профіль'},404);
       if(target==='unavailable')return reply({error:'Не вдалося однозначно перевірити профіль'},503);
       const {loadAuthorizedImageInventory}=await import('../../../../lib/player-image-inventory-server');
-      const images=await loadAuthorizedImageInventory(query.playerId,true);
+      const images=await loadAuthorizedImageInventory(query.playerId,shared);
       return images.kind==='ready'?reply({kind:'ready',playerId:query.playerId,images},200):reply({error:'Не вдалося перевірити зображення'},503);
     }catch{return reply({error:'Не вдалося отримати дані'},503);}
     finally{release();}

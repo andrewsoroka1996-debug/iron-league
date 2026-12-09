@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { checkAccountPost, readAccountForm } from '../../../../lib/player-account-request-policy';
+import { imageIntentBoundary,readImageIntentCommand,imageIntentHttpStatus } from '../../../../lib/player-image-intent-http';
 import { withPlayerAccountAdminDiscordGuard } from '../../../../lib/player-account-admin-access-server';
 import { adminPasswordMatches } from '../../../../lib/admin-password-server';
-import { ADMIN_CUTOVER_IMPLEMENTED, IMAGE_MULTIPART_MAX_BYTES, parsePlayerImageForm, validImagePlayerId } from '../../../../lib/player-image-adapters.mjs';
+import { ADMIN_CUTOVER_IMPLEMENTED, validImagePlayerId } from '../../../../lib/player-image-adapters.mjs';
 import { ADMIN_IMAGE_API_IMPLEMENTED, adminImageWriteEnabled, decodeAdminImagePassword } from '../../../../lib/player-image-admin-policy.mjs';
 import { acquirePlayerImageRequest } from '../../../../lib/player-image-admission.mjs';
 import { markPrivateSessionResponse } from '../../../../lib/player-session-policy';
@@ -20,7 +20,7 @@ const reply=(body:Record<string,unknown>,status:number)=>privateResponse(NextRes
 
 export async function POST(request:NextRequest){
   if(!adminImageWriteEnabled(process.env,ADMIN_CUTOVER_IMPLEMENTED,ADMIN_IMAGE_API_IMPLEMENTED))return reply({error:'Недоступно'},404);
-  const gate=checkAccountPost(request,process.env,'multipart/form-data',IMAGE_MULTIPART_MAX_BYTES);
+  const gate=imageIntentBoundary(request,process.env);
   if(!gate.ok)return reply({error:gate.error},gate.status);
   const query=request.nextUrl.searchParams;
   const playerId=query.get('playerId');
@@ -34,16 +34,11 @@ export async function POST(request:NextRequest){
       const target=await resolveAdminImageTarget(playerId);
       if(target==='unknown')return reply({error:'Невідомий профіль'},404);
       if(target==='unavailable')return reply({error:'Не вдалося однозначно перевірити профіль'},503);
-      const parsed=await readAccountForm(request,IMAGE_MULTIPART_MAX_BYTES);
+      const parsed=await readImageIntentCommand(request);
       if(!parsed.ok)return reply({error:parsed.error},parsed.status);
-      const input=await parsePlayerImageForm(parsed.value);
-      if(!input)return reply({error:'Некоректне зображення або дія'},400);
-      const {mutateVerifiedPlayerImage}=await import('../../../../lib/player-image-server');
-      const result=await mutateVerifiedPlayerImage({...input,playerId,actor:{kind:'admin',userId:actor.userId,discordId:actor.discordId}});
-      if(result.status==='committed')return reply({success:true,status:result.status},200);
-      if(result.status==='invalid')return reply({error:'Некоректне зображення або дія'},400);
-      if(result.status==='aborted')return reply({error:'Зміну не збережено',status:'aborted'},409);
-      return reply({error:'Стан операції потребує перевірки. Не повторюйте завантаження.',status:'uncertain',operationId:result.operationId},503);
+      const {dispatchVerifiedImageIntent}=await import('../../../../lib/player-image-server');
+      const result=await dispatchVerifiedImageIntent(playerId,{kind:'admin',userId:actor.userId,discordId:actor.discordId},parsed.value);
+      return reply(result,imageIntentHttpStatus(result));
     }catch{return reply({error:'Не вдалося завершити запит. Перевірте стан зображення.',status:'uncertain'},503);}
     finally{release();}
   });

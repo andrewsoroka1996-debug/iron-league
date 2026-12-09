@@ -91,9 +91,9 @@ test('6F4C3A actual adapter uses exact v4 RPC contracts, exact binding read and 
   assert.deepEqual(Object.keys(a).sort(),['snapshot','issue','readBinding','inspect','consume','resolve','optimize','upload'].sort());
   client.rpc=async()=>({data:null,error:{}});await assert.rejects(()=>a.consume(bound));client.storage.from=()=>({upload:async()=>({data:{path:'wrong'},error:null})});await assert.rejects(()=>a.upload('player-emblems','andrew-sm/x.webp',webp));
 });
-test('6F4C3A isolated protocol has no live imports, old RPC calls, direct DML or automatic cleanup',()=>{
+test('6F4C3A protocol has only the exact gated server caller, old RPC calls, direct DML or automatic cleanup',()=>{
   const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');const src=read('lib/player-image-intent-v4.mjs');
   assert.doesNotMatch(src,/supabaseAdmin|process\.env|fetch\(|_v[123]['"]|cleanRetiredPlayerImages|\.remove\(|\.insert\(|\.update\(|\.delete\(|\.upsert\(/);
-  for(const dir of ['app','lib','components'])for(const p of readdirSync(new URL(`../${dir}/`,import.meta.url),{recursive:true}).filter(p=>/\.(ts|tsx|mjs)$/.test(p)&&p!=='player-image-intent-v4.mjs'&&p!=='player-image-intent-v4.d.mts'))assert.doesNotMatch(read(`${dir}/${p}`),/player-image-intent-v4/);
+  for(const dir of ['app','lib','components'])for(const p of readdirSync(new URL(`../${dir}/`,import.meta.url),{recursive:true}).filter(p=>/\.(ts|tsx|mjs)$/.test(p)&&p!=='player-image-intent-v4.mjs'&&p!=='player-image-intent-v4.d.mts'&&!(dir==='lib'&&p==='player-image-server.ts')))assert.doesNotMatch(read(`${dir}/${p}`),/player-image-intent-v4/);
   const sql=read('sql/REVIEW-ONLY-player-images-phase6f4c2c-forward.sql');for(const [name,params] of [['snapshot','p_player text,p_slot text,p_kind text,p_user uuid,p_discord text'],['issue','p_id uuid,p_player text,p_slot text,p_action text,p_kind text,p_user uuid,p_discord text,p_expected text'],['inspect','p_id uuid,p_kind text,p_user uuid,p_discord text,p_cancel boolean'],['consume','p_id uuid,p_kind text,p_user uuid,p_discord text'],['resolve','p_id uuid,p_resolution text,p_kind text,p_user uuid,p_discord text']])assert.ok(sql.includes(`CREATE FUNCTION public.il_player_image_intent_${name}_v4(${params})`));
 });
