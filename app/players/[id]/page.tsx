@@ -16,6 +16,9 @@ import { notFound } from "next/navigation";
 import { players } from "../../../data/players";
 import { resolvePublicPlayer } from "../../../lib/dynamic-player-profiles-server";
 import NewPlayerPublicProfile from "../../../components/player-account/NewPlayerPublicProfile";
+import PlayerInterseasonStats from "../../../components/PlayerInterseasonStats";
+import { loadResolvedInterseasonStats } from "../../../lib/player-interseason-stats-server";
+import { combineCareerStats, type InterseasonStats } from "../../../lib/player-interseason-stats.mjs";
 import PlayerPublicImages from "../../../components/PlayerPublicImages";
 import { loadResolvedPublicPlayerImages } from "../../../lib/player-public-images-server";
 
@@ -761,6 +764,7 @@ function formatMatchDate(
 type PlayerProfileDataProps = {
   playerId: string;
   season: SeasonNumber;
+  interseason: InterseasonStats;
 };
 
 type AssociationSquads =
@@ -785,6 +789,7 @@ type AssociationSquads =
 async function PlayerProfileData({
   playerId,
   season,
+  interseason,
 }: PlayerProfileDataProps) {
   const player =
     players.find(
@@ -965,7 +970,7 @@ async function PlayerProfileData({
   */
 
   const trophyCount =
-    honours.length;
+    honours.length + (interseason.kind === "ready" ? interseason.champions : 0);
 
   // V3: досягнення вибраного сезону, без впливу на кар'єрні нагороди.
   const seasonHonours = honours.filter(
@@ -1104,14 +1109,16 @@ async function PlayerProfileData({
     ========================================
   */
 
-  const careerStats =
+  const seasonalCareerStats =
     calculateCareerStats(
       careerMatches,
       playerId,
       coopTeamRefs
     );
 
-  // Той самий набір матчів, що й у загальній статистиці.
+  const careerStats = interseason.kind === "ready" ? combineCareerStats(seasonalCareerStats, interseason.stats) : seasonalCareerStats;
+  const careerScope = interseason.kind === "unavailable" ? "Сезонні показники (міжсезонні тимчасово недоступні)" : null;
+  // Загальна статистика включає міжсезонні лише за повного підтвердженого джерела.
   const careerWinRate = careerStats.matches > 0
     ? Math.round((careerStats.wins / careerStats.matches) * 100)
     : 0;
@@ -1876,9 +1883,9 @@ selectedHonours.length === 0 ? (
             seasonLabel={`Сезон ${season}`}
             allLabel="Уся кар’єра"
             seasonSummary={`Сезон ${season}: ${seasonTrophyCount} трофеїв · ${seasonPlacements.length} інших відзнак`}
-            allSummary={`Кар’єра: ${trophyCount} трофеїв · ${placements.length} інших відзнак`}
+            allSummary={`Кар’єра: ${trophyCount} трофеїв · ${placements.length + (interseason.kind === "ready" ? interseason.finalists : 0)} інших відзнак${careerScope ? " (лише сезонні)" : ""}`}
             seasonContent={renderAchievementView(seasonHonours, seasonPlacements)}
-            allContent={renderAchievementView([...honours].sort((a, b) => b.season - a.season), placements)}
+            allContent={<>{renderAchievementView([...honours].sort((a, b) => b.season - a.season), placements)}{interseason.kind === "ready" && interseason.awards.length > 0 && <a href="#player-interseason-stats" className="mt-3 block text-sm font-bold text-blue-300">Міжсезонні нагороди: {interseason.champions} кубків · {interseason.finalists} відзнак фіналіста ↓</a>}</>}
           />
         </div>
       </section>
@@ -1890,6 +1897,7 @@ selectedHonours.length === 0 ? (
               <div>
                 <div className="text-[10px] font-black uppercase tracking-[0.15em] text-blue-400">Кар'єра Iron League</div>
                 <h2 className="mt-1 text-lg font-black text-white sm:text-xl">Загальна статистика кар'єри</h2>
+                {careerScope && <p className="mt-1 text-xs text-amber-200">{careerScope}</p>}
               </div>
               <span className="text-xs font-semibold text-white/55 sm:text-sm">
                 {careerStats.matches} матчів · {careerStats.wins} перемог · {careerWinRate}% перемог · {trophyCount} трофеїв
@@ -1918,6 +1926,8 @@ selectedHonours.length === 0 ? (
         </div>
       </section>
 
+      <PlayerInterseasonStats data={interseason} />
+
       {/* LAST: recent matches after awards and career statistics */}
       {/* RECENT MATCHES */}
 
@@ -1934,7 +1944,7 @@ selectedHonours.length === 0 ? (
               </h2>
 
               <p className="mt-1 text-xs text-white/45 sm:mt-3 sm:text-sm">
-                Вибери результати сезону {season} або останні матчі всієї кар&apos;єри.
+                Вибери результати сезону {season} або останні сезонні матчі всієї кар&apos;єри.
               </p>
             </div>
 
@@ -1952,7 +1962,7 @@ selectedHonours.length === 0 ? (
             seasonLabel={`Сезон ${season}`}
             allLabel="Уся кар'єра"
             seasonSummary={`Останні ${previewRecentSeasonMatches.length} завершених матчів сезону ${season}`}
-            allSummary={`Останні ${recentMatches.length} завершених матчів за кар'єру`}
+            allSummary={`Останні ${recentMatches.length} завершених сезонних матчів за кар'єру`}
             seasonContent={renderRecentMatches(previewRecentSeasonMatches)}
             allContent={renderRecentMatches(recentMatches)}
           />
@@ -2077,7 +2087,7 @@ export default async function PlayerPage({
     );
 
   const emblemUrls = await getPlayerEmblemUrls();
-  const publicImages = await loadResolvedPublicPlayerImages(player);
+  const [publicImages, interseason] = await Promise.all([loadResolvedPublicPlayerImages(player), loadResolvedInterseasonStats(player)]);
 
   return (
     <main className="min-h-screen bg-[#030711] text-white">
@@ -2177,13 +2187,13 @@ export default async function PlayerPage({
       {/* HEAVY PROFILE DATA */}
 
       {player.source === "dynamic" ? (
-        <NewPlayerPublicProfile nickname={player.nickname} />
+        <><NewPlayerPublicProfile nickname={player.nickname} interseason={interseason} /><PlayerInterseasonStats data={interseason} /></>
       ) : (
         <Suspense
           key={`${playerId}-${season}`}
           fallback={<PlayerProfileDataFallback />}
         >
-          <PlayerProfileData playerId={playerId} season={season} />
+          <PlayerProfileData playerId={playerId} season={season} interseason={interseason} />
         </Suspense>
       )}
 
