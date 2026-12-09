@@ -7,6 +7,7 @@ import PlayerCabinetProgress from './PlayerCabinetProgress';
 const labels: Record<CabinetGame['status'],string> = {
   scheduled:'Заплановано', finished:'Підтверджено', closed_unplayed:'Закрито без гри', other:'Інший статус',
 };
+const stageLabels = new Map([['round-of-16','1/8 фіналу'],['quarterfinal','Чвертьфінал'],['semifinal','Півфінал'],['final','Фінал'],['third-place','Матч за третє місце']]);
 export default function PlayerCabinetMatches({games,partial,resultsOnly=false}: {games:CabinetGame[];partial:boolean;resultsOnly?:boolean}) {
   const [status,setStatus] = useState('scheduled');
   const [competition,setCompetition] = useState('all');
@@ -45,7 +46,7 @@ export default function PlayerCabinetMatches({games,partial,resultsOnly=false}: 
         <div className="mt-3 space-y-3">{bucket.groups.map(group=>{
           const first=group.games[0];
           return <div key={group.key} className="space-y-2 rounded-lg border border-white/10 p-2">
-            <p className="text-xs text-white/70">{[first.tieLabel,first.stage,first.groupName?`Група ${first.groupName}`:null,first.source==='season'&&first.round!==null?`Тур / номер пари ${first.round}`:null,first.isTiebreak?'Вирішальна гра':null].filter(Boolean).join(' · ')}</p>
+            <p className="text-xs text-white/70">{[first.tieLabel,first.stage===null?null:stageLabels.get(first.stage)??first.stage,first.groupName?`Група ${first.groupName}`:null,first.source==='season'&&first.round!==null?`Тур / номер пари ${first.round}`:null,first.isTiebreak?'Вирішальна гра':null].filter(Boolean).join(' · ')}</p>
             {group.aggregate && <p className="text-sm text-blue-200">Сумарний рахунок: {group.aggregate.goalsFor} : {group.aggregate.goalsAgainst}</p>}
             {group.games.map(game=><div key={game.key} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#14243a] p-3 text-sm">
               <span>{game.twoLeg&&game.leg!==null?`Матч ${game.leg} · `:''}{game.source==='season'?(game.home?'Вдома':'На виїзді'):(game.home?'Сторона A':'Сторона B')}</span>
