@@ -7,19 +7,19 @@ import PlayerCabinetProgress from './PlayerCabinetProgress';
 const labels: Record<CabinetGame['status'],string> = {
   scheduled:'Заплановано', finished:'Підтверджено', closed_unplayed:'Закрито без гри', other:'Інший статус',
 };
-export default function PlayerCabinetMatches({games,partial}: {games:CabinetGame[];partial:boolean}) {
+export default function PlayerCabinetMatches({games,partial,resultsOnly=false}: {games:CabinetGame[];partial:boolean;resultsOnly?:boolean}) {
   const [status,setStatus] = useState('scheduled');
   const [competition,setCompetition] = useState('all');
   const [opponent,setOpponent] = useState('');
   const [limit,setLimit] = useState(30);
   const competitions = [...new Map(games.map(g=>[g.competitionKey,`${g.season===null?'':`Сезон ${g.season} · `}${g.competitionLabel}`])).entries()].sort((a,b)=>a[1].localeCompare(b[1],'uk'));
-  const groups = opponentMatchGroups(games,{status,competition,opponent});
+  const groups = opponentMatchGroups(games,{status:resultsOnly?'finished':status,competition,opponent});
   const progress = calendarProgress(games);
   const byCompetition = competitionProgress(games);
-  return <section id="cabinet-matches" className="space-y-4 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5">
-    <h2 className="text-xl font-bold">Мої матчі</h2>
-    {partial&&<p role="status" className="text-sm text-amber-200">Частина джерел недоступна або ще не підключена. Прогрес лише за завантаженими матчами.</p>}
-    <PlayerCabinetProgress progress={progress} />
+  return <section id={resultsOnly?"cabinet-results":"cabinet-matches"} className="space-y-4 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5">
+    <h3 className="text-xl font-bold">{resultsOnly?'Підтверджені результати':'Календар матчів'}</h3>
+    {partial&&<p role="status" className="text-sm text-amber-200">Частина джерел недоступна або ще не підключена. Показано лише завантажені матчі.</p>}
+    {!resultsOnly&&<><PlayerCabinetProgress progress={progress} />
     <p className="text-xs text-white/70">Лише сформовані особисті матчі. Відсоток не означає завершення турніру. Командні матчі Co-op показано окремо.</p>
     {byCompetition.length>0&&<details className="rounded-lg border border-white/10 p-3" open>
       <summary className="cursor-pointer font-semibold">Прогрес за змаганнями</summary>
@@ -27,11 +27,11 @@ export default function PlayerCabinetMatches({games,partial}: {games:CabinetGame
         <h3 className="mb-2 text-sm font-semibold">{c.season!==null?`Сезон ${c.season} · `:''}{c.label}</h3>
         <PlayerCabinetProgress progress={c.progress} />
       </div>)}</div>
-    </details>}
-    <div className="grid gap-3 sm:grid-cols-3">
-      <label className="text-sm">Статус<select value={status} onChange={e=>{setStatus(e.target.value);setLimit(30);}} className="mt-1 block w-full rounded-md bg-[#14243a] p-2 text-white">
+    </details>}</>}
+    <div className={`grid gap-3 ${resultsOnly?'sm:grid-cols-2':'sm:grid-cols-3'}`}>
+      {!resultsOnly&&<label className="text-sm">Статус<select value={status} onChange={e=>{setStatus(e.target.value);setLimit(30);}} className="mt-1 block w-full rounded-md bg-[#14243a] p-2 text-white">
         <option value="scheduled">Заплановані</option><option value="finished">Підтверджені</option><option value="closed_unplayed">Закриті без гри</option><option value="other">Інший статус</option><option value="all">Усі матчі</option>
-      </select></label>
+      </select></label>}
       <label className="text-sm">Змагання<select value={competition} onChange={e=>{setCompetition(e.target.value);setLimit(30);}} className="mt-1 block w-full rounded-md bg-[#14243a] p-2 text-white">
         <option value="all">Усі змагання</option>{competitions.map(([key,label])=><option key={key} value={key}>{label}</option>)}
       </select></label>
@@ -57,6 +57,6 @@ export default function PlayerCabinetMatches({games,partial}: {games:CabinetGame
       </article>)}
     </div>
     {groups.length>limit&&<button type="button" onClick={()=>setLimit(n=>n+30)} className="rounded-md border border-blue-400/40 px-4 py-2 text-sm text-blue-200">Показати ще ({groups.length-limit})</button>}
-    <p className="text-xs text-white/60">Матчі згруповано за змаганням і суперником. Фільтр зберігає повне двоматчеве протистояння, якщо хоча б одна його гра відповідає умовам. Прогрес не залежить від фільтрів. Подання результатів буде підключено окремо.</p>
+    {resultsOnly?<p className="text-xs text-white/60">Лише офіційно підтверджені особисті матчі. Подання результатів буде підключено окремо.</p>:<p className="text-xs text-white/60">Матчі згруповано за змаганням і суперником. Фільтр зберігає повне двоматчеве протистояння, якщо хоча б одна його гра відповідає умовам. Прогрес не залежить від фільтрів. Подання результатів буде підключено окремо.</p>}
   </section>;
 }

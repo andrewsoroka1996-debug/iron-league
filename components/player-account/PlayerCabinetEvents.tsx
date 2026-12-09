@@ -21,6 +21,6 @@ export default function PlayerCabinetEvents({digest,partial}:{digest:CabinetEven
       {digest.recentTotal>digest.recent.length&&<p className="text-xs text-white/70">Інші змагання: {digest.recentTotal-digest.recent.length}</p>}
       <p className="text-xs text-white/60">За збереженим часом внесення офіційного результату.</p>
     </div>}
-    <a href="#cabinet-matches" className="inline-flex text-sm font-semibold text-blue-300">Мої матчі →</a>
+    <a href="#cabinet-section-matches" className="inline-flex text-sm font-semibold text-blue-300">Мої матчі →</a>
   </section>;
 }

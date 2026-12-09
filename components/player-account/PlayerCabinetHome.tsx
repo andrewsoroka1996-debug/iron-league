@@ -4,6 +4,9 @@ import PlayerCabinetMatches from './PlayerCabinetMatches';
 import PlayerCabinetTeams from './PlayerCabinetTeams';
 import PlayerCabinetEvents from './PlayerCabinetEvents';
 import PlayerCabinetImages from './PlayerCabinetImages';
+import PlayerCabinetProgress from './PlayerCabinetProgress';
+import PlayerCabinetWorkspace from './PlayerCabinetWorkspace';
+import { calendarProgress, competitionProgress } from '../../lib/player-cabinet-progress.mjs';
 import type { CabinetImages } from '../../lib/player-cabinet-images.mjs';
 import { cabinetEventDigest } from '../../lib/player-cabinet-events.mjs';
 import type { CabinetTeams } from '../../lib/player-cabinet-teams.mjs';
@@ -22,26 +25,43 @@ const stateLabels: Record<CabinetEvent['state'], string> = {
   playing: 'Є заплановані матчі', waiting: 'Очікується визначення пари',
 };
 
-/** Initial read-only workspace; no placeholder actions or simulated results. */
+/** Owner-verified workspace; reuse loaded data, real actions and existing feature gates. */
 export default function PlayerCabinetHome({ nickname, profileHref, interseason, seasonal, teams, playerId, images }: {
   nickname: string; profileHref: string; interseason: CabinetInterseason; seasonal: CabinetSeason; teams: CabinetTeams; playerId:string; images:CabinetImages;
 }) {
   const games = combineCabinetGames(seasonal,interseason);
   const digest = cabinetEventDigest(games,Date.now());
-  return (
-    <main className="min-h-screen bg-[#030711] px-4 py-8 text-white">
-      <div className="mx-auto max-w-5xl space-y-5">
-        <header className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-blue-300">Особистий кабінет · Огляд</p>
-            <h1 className="mt-2 text-2xl font-black sm:text-3xl">{nickname}</h1>
-            <p className="mt-1 text-sm text-emerald-300">Профіль підтверджено</p>
-            <Link href={profileHref} className="mt-3 inline-flex text-sm font-semibold text-blue-300 hover:text-blue-200">Мій публічний профіль →</Link>
-          </div>
-          <PublicDiscordSignOut />
-        </header>
-        <PlayerCabinetImages key={playerId} playerId={playerId} images={images} />
-        <PlayerCabinetEvents digest={digest} partial={seasonal.kind !== 'ready' || interseason.kind !== 'ready'} />
+  const progress=calendarProgress(games);
+  const competitions=competitionProgress(games);
+  const hasGames=seasonal.kind === 'ready' || interseason.kind === 'ready';
+  const partial=seasonal.kind !== 'ready' || interseason.kind !== 'ready';
+  const unavailable=<section className="rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5"><p role="status" className="text-sm text-amber-200">Дані особистих матчів ще не підключено або вони тимчасово недоступні.</p></section>;
+  return <PlayerCabinetWorkspace nickname={nickname} profileHref={profileHref} panels={{
+    overview:<>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+        {[
+          {label:'Заплановано',value:progress.scheduled,color:'text-blue-200'},
+          {label:'Зіграно',value:progress.played,color:'text-emerald-300'},
+          {label:'Закрито без гри',value:progress.closed,color:'text-slate-200'},
+          {label:'Прогрес',value:progress.percent===null?'—':`${progress.percent.toLocaleString('uk-UA')}%`,color:'text-blue-200'},
+        ].map(card=><article key={card.label} className="min-w-0 rounded-xl border border-blue-400/15 bg-[#0a1a2b] p-3 sm:p-4"><h3 className="text-xs font-semibold text-slate-300">{card.label}</h3><p className={`mt-2 break-words text-2xl font-black tabular-nums ${card.color}`}>{hasGames?card.value:'—'}</p></article>)}
+      </div>
+      {partial&&<p role="status" className="rounded-xl border border-amber-400/20 bg-amber-400/5 p-3 text-sm text-amber-200">{hasGames?'Частина джерел недоступна. Показники лише за завантаженими матчами.':'Дані особистих матчів недоступні або ще не підключені.'}</p>}
+      <section className="space-y-3 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-4 sm:p-5">
+        <h3 className="text-lg font-bold">Прогрес календаря</h3>
+        {hasGames?<PlayerCabinetProgress progress={progress}/>:<p className="text-sm text-white/70">Немає доступних даних для розрахунку.</p>}
+        <p className="text-xs text-white/60">Лише сформовані особисті матчі. Закриття без гри не зараховується як зіграний матч. Відсоток не означає завершення турніру.</p>
+        <a href="#cabinet-section-matches" className="inline-flex min-h-11 items-center text-sm font-semibold text-blue-300">Переглянути мої матчі →</a>
+      </section>
+      <PlayerCabinetEvents digest={digest} partial={seasonal.kind !== 'ready' || interseason.kind !== 'ready'} />
+      <section className="space-y-3 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-4 sm:p-5">
+        <h3 className="text-lg font-bold">Мої змагання</h3>
+        {competitions.length>0?<div className="grid gap-2 sm:grid-cols-2">{competitions.map(c=><article key={c.key} className="min-w-0 rounded-xl border border-white/10 bg-white/5 p-3"><p className="text-xs font-semibold text-amber-200">{c.season===null?'Міжсезоння':`Сезон ${c.season}`}</p><h4 className="mt-1 break-words font-bold">{c.label}</h4><p className="mt-1 text-xs text-white/70">Підтверджено: {c.progress.played} · Заплановано: {c.progress.scheduled}</p></article>)}</div>:<p className="text-sm text-white/70">{hasGames?'У завантажених джерелах немає особистих змагань із сформованими матчами.':'Дані особистих змагань недоступні.'}</p>}
+        <a href="#cabinet-section-tournaments" className="inline-flex min-h-11 items-center text-sm font-semibold text-blue-300">Усі мої турніри та командні змагання →</a>
+      </section>
+    </>,
+    matches:hasGames?<PlayerCabinetMatches games={games} partial={seasonal.kind !== 'ready' || interseason.kind !== 'ready'} />:unavailable,
+    tournaments:<>
         <section className="space-y-3 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5">
           <h2 className="text-xl font-bold">Мої сезонні змагання · Сезон {seasonal.season}</h2>
           {seasonal.kind === 'not-ready' && <p className="text-sm text-white/70">Сезонні дані ще не підключено.</p>}
@@ -54,7 +74,6 @@ export default function PlayerCabinetHome({ nickname, profileHref, interseason, 
           <p className="text-xs text-white/60">Показано лише змагання, де вже є особисті матчі. Командна участь показана окремо. Майбутні особисті змагання без підтверджених пар тут не відображаються.</p>
         </section>
         <PlayerCabinetTeams teams={teams} season={seasonal.season} />
-        {(seasonal.kind === 'ready' || interseason.kind === 'ready') && <PlayerCabinetMatches games={games} partial={seasonal.kind !== 'ready' || interseason.kind !== 'ready'} />}
         <section className="space-y-4 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5">
           <h2 className="text-xl font-bold">Мої міжсезонні турніри</h2>
           {interseason.kind === 'not-ready' && <p className="text-sm text-white/70">Міжсезонні дані ще не підключено до кабінету.</p>}
@@ -78,7 +97,12 @@ export default function PlayerCabinetHome({ nickname, profileHref, interseason, 
             </div>
           ))}
         </section>
-      </div>
-    </main>
-  );
+    </>,
+    results:hasGames?<PlayerCabinetMatches games={games.filter(game=>game.status==='finished')} partial={partial} resultsOnly/>:unavailable,
+    profile:<>
+      <section className="space-y-2 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5"><h3 className="text-lg font-bold">{nickname}</h3><p className="text-sm text-emerald-300">Профіль підтверджено</p><Link href={profileHref} className="inline-flex min-h-11 items-center text-sm font-semibold text-blue-300">Відкрити публічний профіль →</Link></section>
+      {images.kind==='not-ready'?<section className="rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5"><p className="text-sm text-white/70">Редагування емблеми, ігрового профілю та основного складу ще не підключено.</p></section>:<PlayerCabinetImages key={playerId} playerId={playerId} images={images} />}
+    </>,
+    settings:<section className="space-y-3 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5"><h3 className="text-lg font-bold">Стан акаунта</h3><p className="text-sm text-emerald-300">Discord і прив’язку профілю підтверджено.</p><p className="text-sm text-white/70">Підтверджений профіль: {nickname}</p><PublicDiscordSignOut /></section>,
+  }}/>;
 }

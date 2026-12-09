@@ -1,0 +1,75 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+import ts from 'typescript';
+import * as season from '../lib/player-cabinet-season.mjs';
+import * as progress from '../lib/player-cabinet-progress.mjs';
+import * as events from '../lib/player-cabinet-events.mjs';
+
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const path=name=>`components/player-account/${name}.tsx`;
+const jsx=(type,props,key)=>({type,props,key});
+const runtime={jsx,jsxs:jsx,Fragment:'fragment'};
+function component(name,modules,globals={}){
+ const out=ts.transpileModule(read(path(name)),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true},reportDiagnostics:true});
+ assert.equal(out.diagnostics?.filter(d=>d.category===ts.DiagnosticCategory.Error).length,0,name);
+ const cjs={exports:{}};
+ runInNewContext(out.outputText,{module:cjs,exports:cjs.exports,require:n=>{const key=Object.hasOwn(modules,n)?n:n.split('/').at(-1);if(!Object.hasOwn(modules,key))throw Error('Unexpected import: '+n);return modules[key];},...globals});
+ return cjs.exports.default;
+}
+function nodes(v){if(Array.isArray(v))return Array.from(v).flatMap(nodes);if(!v||typeof v!=='object'||!v.props)return [];return [v,...nodes(v.props.children)];}
+function text(v){if(Array.isArray(v))return v.map(text).join(' ');if(v&&typeof v==='object'&&v.props)return text(v.props.children);return ['string','number'].includes(typeof v)?String(v):'';}
+const ids=['overview','matches','tournaments','results','profile','settings'];
+const hash=id=>`#cabinet-section-${id}`;
+function workspace(initialHash=''){
+ const states=[],refs=[],deps=[],cleanups=[],pending=[],listeners=new Map();let si=0,ri=0,ei=0,changed=false;
+ const browser={location:{hash:initialHash},addEventListener:(k,v)=>listeners.set(k,v),removeEventListener:(k,v)=>{if(listeners.get(k)===v)listeners.delete(k);}};
+ const hooks={useState(initial){const i=si++;if(!(i in states))states[i]=initial;return [states[i],v=>{const next=typeof v==='function'?v(states[i]):v;if(!Object.is(next,states[i])){states[i]=next;changed=true;}}];},useRef(initial){const i=ri++;return refs[i]??(refs[i]={current:initial});},useEffect(fn,d){const i=ei++;if(!deps[i]||d.some((v,j)=>v!==deps[i][j])){deps[i]=d;pending.push(()=>{cleanups[i]?.();cleanups[i]=fn();});}}};
+ const renderComponent=component('PlayerCabinetWorkspace',{'react':hooks,'react/jsx-runtime':runtime,'next/link':'Link'},{window:browser});
+ const panels=Object.fromEntries(ids.map(id=>[id,jsx(`panel-${id}`,{})]));
+ const focus=[];
+ function render(){let tree;let rounds=0;do{assert.ok(++rounds<8);si=ri=ei=0;changed=false;tree=renderComponent({nickname:'Andrew_SM',profileHref:'/players/andrew-sm',panels});for(const n of nodes(tree)){if(n.props.ref){n.props.ref.current={focus:()=>focus.push(n.type),scrollIntoView:()=>focus.push('scroll'),querySelector:()=>({focus:()=>focus.push('more-link')})};}}while(pending.length)pending.shift()();}while(changed);return tree;}
+ function navigate(h){browser.location.hash=h;listeners.get('hashchange')?.();return render();}
+ function visible(tree){return nodes(tree).filter(n=>n.props.id?.startsWith('cabinet-section-')&&!n.props.hidden).map(n=>n.props.id);}
+ function find(tree,type,pred=()=>true){return nodes(tree).find(n=>n.type===type&&pred(n.props));}
+ return {render,navigate,visible,find,panels,focus,dispose(){cleanups.forEach(fn=>fn?.());assert.equal(listeners.size,0);}};
+}
+test('6G actual workspace starts with overview; all six panels stay mounted and each navigation opens exactly one',()=>{
+ const h=workspace();let tree=h.render();assert.deepEqual(h.visible(tree),['cabinet-section-overview']);
+ for(const id of ids){tree=h.navigate(hash(id));assert.deepEqual(h.visible(tree),[`cabinet-section-${id}`]);const p=nodes(tree).filter(n=>n.props.id?.startsWith('cabinet-section-'));assert.equal(p.length,6);for(const item of p){assert.equal(item.key,item.props.id.replace('cabinet-section-',''));assert.equal(item.props.children,h.panels[item.key]);}const nav=h.find(tree,'nav',p=>p['aria-label']==='Розділи кабінету');assert.equal(nodes(nav).filter(n=>n.props['aria-current']==='location').length,1);assert.equal(nodes(nav).find(n=>n.props['aria-current']==='location').props.href,hash(id));}
+ assert.ok(h.focus.includes('h2'));assert.ok(h.focus.includes('scroll'));h.dispose();
+});
+test('6G actual workspace supports reload deep links, back/forward hashes, old anchors and safe unknown fallback',()=>{
+ const h=workspace(hash('profile'));assert.deepEqual(h.visible(h.render()),['cabinet-section-profile']);
+ for(const [link,id] of [[hash('matches'),'matches'],[hash('results'),'results'],['#my-profile','profile'],['#cabinet-matches','matches'],['#arbitrary','overview'],['','overview']])assert.deepEqual(h.visible(h.navigate(link)),[`cabinet-section-${id}`]);h.dispose();
+});
+test('6G actual mobile disclosure exposes results and settings, selects section, and Escape returns focus',()=>{
+ const h=workspace();let tree=h.render();const findMore=t=>h.find(t,'button',p=>p['aria-controls']==='cabinet-more').props;const menu=t=>h.find(t,'div',p=>p.id==='cabinet-more').props;
+ assert.equal(findMore(tree)['aria-expanded'],false);assert.equal(menu(tree).hidden,true);
+ findMore(tree).onClick();tree=h.render();assert.equal(findMore(tree)['aria-expanded'],true);assert.equal(menu(tree).hidden,false);assert.ok(h.focus.includes('more-link'));assert.deepEqual(nodes(menu(tree).children).filter(n=>n.type==='a').map(n=>n.props.href),[hash('results'),hash('settings')]);
+ tree=h.navigate(hash('results'));assert.equal(menu(tree).hidden,true);assert.deepEqual(h.visible(tree),['cabinet-section-results']);findMore(tree).onClick();tree=h.render();h.find(tree,'nav',p=>p['aria-label']==='Мобільні розділи кабінету').props.onKeyDown({key:'Escape'});tree=h.render();assert.equal(menu(tree).hidden,true);assert.equal(h.focus.at(-1),'button');h.dispose();
+});
+const row=(o={})=>({id:'a',season:4,competition:'division',division:1,stage:null,group_name:null,round:1,leg:null,participant_type:'player',home_id:'p1',away_id:'p2',home_goals:null,away_goals:null,status:'scheduled',series_id:null,series_home_id:null,series_away_id:null,is_tiebreak:false,...o});
+const games=season.projectSeasonGames([row({status:'finished',home_goals:3,away_goals:1}),row({id:'b'}),row({id:'c',status:'closed_unplayed'})],'p1',4);
+const common={nickname:'Andrew_SM',profileHref:'/players/p1',playerId:'p1',interseason:{kind:'ready',events:[]},seasonal:{kind:'ready',season:4,games},teams:{coop:{kind:'ready',membership:null,games:[]},association:{kind:'ready',membership:null}},images:{kind:'not-ready'}};
+const stubs=['PlayerCabinetWorkspace','PlayerCabinetMatches','PlayerCabinetTeams','PlayerCabinetEvents','PlayerCabinetImages','PlayerCabinetProgress','PublicDiscordSignOut'];
+const home=component('PlayerCabinetHome',{'react/jsx-runtime':runtime,'next/link':'Link',...Object.fromEntries(stubs.map(n=>[n,n])),'player-cabinet-progress.mjs':progress,'player-cabinet-season.mjs':season,'player-cabinet-events.mjs':events});
+test('6G overview derives real counts and results panel contains only official finished personal games',()=>{
+ const t=home(common);assert.equal(t.type,'PlayerCabinetWorkspace');const p=t.props.panels;assert.deepEqual(Object.keys(p),ids);assert.deepEqual(nodes(p.overview).filter(n=>n.type==='article').slice(0,4).map(n=>text(n)),['Заплановано 1','Зіграно 1','Закрито без гри 1','Прогрес 66,7%']);assert.equal(p.matches.props.games.length,3);assert.equal(p.results.props.resultsOnly,true);assert.deepEqual(p.results.props.games.map(g=>g.status),['finished']);assert.equal(nodes(p.tournaments).filter(n=>n.type==='PlayerCabinetTeams').length,1);assert.equal(nodes(p.settings).filter(n=>n.type==='PublicDiscordSignOut').length,1);assert.equal(nodes(p.profile).filter(n=>n.type==='PlayerCabinetImages').length,0);
+});
+test('6G unavailable versus empty and partial sources remain distinct; existing image gate retained',()=>{
+ const none=home({...common,seasonal:{kind:'unavailable',season:4},interseason:{kind:'not-ready'}}).props.panels;assert.deepEqual(nodes(none.overview).filter(n=>n.type==='article').map(n=>text(n)),['Заплановано —','Зіграно —','Закрито без гри —','Прогрес —']);assert.equal(none.matches.type,'section');assert.equal(none.results.type,'section');
+ const empty=home({...common,seasonal:{kind:'ready',season:4,games:[]}}).props.panels;assert.deepEqual(nodes(empty.overview).filter(n=>n.type==='article').map(n=>text(n)),['Заплановано 0','Зіграно 0','Закрито без гри 0','Прогрес —']);
+ const partial=home({...common,interseason:{kind:'unavailable'},images:{kind:'ready',canWrite:false,slots:[]}}).props.panels;assert.equal(partial.matches.props.partial,true);assert.equal(partial.results.props.partial,true);assert.match(text(partial.overview),/Частина джерел недоступна/);const image=nodes(partial.profile).find(n=>n.type==='PlayerCabinetImages');assert.equal(image.props.playerId,'p1');assert.equal(image.props.images.canWrite,false);
+});
+test('6G actual results view hides calendar progress and status selector; regular matches preserve them',()=>{
+ const hooks={useState:v=>[v,()=>{}]};const matches=component('PlayerCabinetMatches',{'react':hooks,'react/jsx-runtime':runtime,'player-cabinet-progress.mjs':progress,'PlayerCabinetProgress':'PlayerCabinetProgress'});
+ const result=matches({games:games.filter(g=>g.status==='finished'),partial:false,resultsOnly:true});const normal=matches({games,partial:false});assert.equal(result.props.id,'cabinet-results');assert.equal(normal.props.id,'cabinet-matches');assert.equal(nodes(result).filter(n=>n.type==='select').length,1);assert.equal(nodes(normal).filter(n=>n.type==='select').length,2);assert.equal(nodes(result).filter(n=>n.type==='PlayerCabinetProgress').length,0);assert.ok(nodes(normal).some(n=>n.type==='PlayerCabinetProgress'));assert.match(text(result),/3\s+:\s+1/);assert.doesNotMatch(text(result),/Закрито без гри|Заплановано/);
+});
+test('6G layout scoped to verified linked branch, no new reads or writes, valid jump targets and responsive navigation',()=>{
+ const page=read('app/account/page.tsx'),workspace=read(path('PlayerCabinetWorkspace')),homeSource=read(path('PlayerCabinetHome')),eventsSource=read(path('PlayerCabinetEvents'));
+ assert.ok(page.indexOf('state.kind === "linked" && playerCabinetEnabled')<page.indexOf('<PlayerCabinetHome'));assert.equal((page.match(/loadVerifiedCabinet\w+\(state.playerId\)/g)||[]).length,4);
+ for(const source of [workspace,homeSource,eventsSource,read(path('PlayerCabinetMatches'))])assert.doesNotMatch(source,/supabase|fetch\(|localStorage|sessionStorage|\.rpc\(|\.insert\(|\.update\(|\.delete\(/);
+ assert.match(eventsSource,/href="#cabinet-section-matches"/);assert.match(homeSource,/href="#cabinet-section-tournaments"/);assert.match(workspace,/lg:sticky/);assert.match(workspace,/lg:hidden/);assert.match(workspace,/safe-area-inset-bottom/);assert.match(workspace,/hidden=\{active!==s.id\}/);
+});
