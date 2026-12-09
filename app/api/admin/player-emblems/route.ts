@@ -4,6 +4,8 @@ import { adminPasswordMatches } from "../../../../lib/admin-password-server";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import sharp from "sharp";
+import { ADMIN_CUTOVER_IMPLEMENTED } from "../../../../lib/player-image-adapters.mjs";
+import { imageWriterMode } from "../../../../lib/player-image-admin-policy.mjs";
 
 import { players } from "../../../../data/players";
 import { supabaseAdmin } from "../../../../lib/supabase-admin";
@@ -114,6 +116,10 @@ export async function GET(request: NextRequest) {
 // Адміністратор завантажує нову емблему або замінює попередню.
 export async function POST(request: NextRequest) {
   return withLegacyAdminAccess(request, async () => {
+  // Stop before reading the body or touching Storage in every non-legacy mode.
+  if (imageWriterMode(process.env, ADMIN_CUTOVER_IMPLEMENTED) !== "legacy") {
+    return NextResponse.json({ error: "Зміна емблем тимчасово недоступна" }, { status: 503, headers: { "Cache-Control": "private, no-store" } });
+  }
   try {
     const formData = await request.formData();
 
@@ -290,6 +296,10 @@ export async function POST(request: NextRequest) {
 // Видалення емблеми повертає на сайті стандартні ініціали гравця.
 export async function DELETE(request: NextRequest) {
   return withLegacyAdminAccess(request, async () => {
+  // Stop before reading the body or touching Storage in every non-legacy mode.
+  if (imageWriterMode(process.env, ADMIN_CUTOVER_IMPLEMENTED) !== "legacy") {
+    return NextResponse.json({ error: "Зміна емблем тимчасово недоступна" }, { status: 503, headers: { "Cache-Control": "private, no-store" } });
+  }
   try {
     const body = (await request.json()) as Record<string, unknown>;
 

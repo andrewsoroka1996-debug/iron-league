@@ -1,0 +1,17 @@
+# Phase 6F4B1 — адміністративний API зображень (неактивований)
+
+Base: `2c527f6e081c9d971bdb03187ab03c2ec33810a2`. Підготовка коду, не cutover. Ніяких SQL, змін прапорців, реєстрації або історичних даних.
+
+## Interlock
+
+В одному deployment: `legacy` лише коли спільний hard fence false і всі три image schema/write/maintenance flags unset або literal false. `shared` лише коли спільний fence true, schema/write true, maintenance unset/false. Решта blocked, включно з некоректними значеннями і maintenance. Старі POST/DELETE зберігають контракт і guard, але у non-legacy mode повертають 503 перед читанням body або доступом до Storage. Старий GET та UI не змінено. Owner API використовує той самий interlock через imageWriteSwitches. Новий admin API додатково вимагає власного `ADMIN_IMAGE_API_IMPLEMENTED`; обидва source fences залишаються false. Нових env variables немає. Під час майбутнього cutover не можна повертатися до legacy простим очищенням flags: спершу погоджений rollback, drain і перевірка DB/Storage. Interlock локальний для deployment; не гарантує зупинку старих Vercel deployments, in-flight requests чи remote Storage. До активації необхідно окремо перевірити actual flags і доступ до legacy deployments.
+
+## POST /api/admin/player-images?playerId=...
+
+Disabled -> private no-store 404 до auth/DB/body. Canonical production HTTP check (існуючий checkAccountPost), exact query, verified admin Discord allowlist незалежно від глобального legacy admin mode, пароль з `x-admin-password-encoded` (encodeURIComponent, decoded limit 1024 UTF-16 units; не URL, не body, не log). Header contract новий, old password contract незмінний. Перевірити сумісність реального пароля та браузера до активації; не передавати пароль в чат. Admission shared per actor/process before target/body. Exact counts max 1 у кожному каталозі, запити limit 2, відсутність/колізія/помилка не перетворюються на fallback. Legacy source + DB legacy row, dynamic only approved public table + existing dynamic flag + public ID/nickname constraints. Target Discord link не потрібен. DB actor helper повторно перевіряє exclusive catalogue в транзакції. Ці два reads не атомарний snapshot; RPC залишається фінальним authority щодо існування target. Не заявляти самостійну DB admin allowlist перевірку: потрібен Phase 6F4C/9 review.
+
+Strict multipart `slot,action[,file]`, той самий parser, engine, Sharp, Storage та RPC. Actor лише від verified guard. Delete також multipart. Success тільки terminal committed, 409 aborted, 503 uncertain; не auto retry. Shared cleanup лише після confirmed terminal. Немає нового SQL або dependencies, квот, cron чи recovery mount.
+
+## Межі і перевірки
+
+6F4B2 — адміністративне read-only inventory/catalog + UI, новий password header, server refresh та uncertain UX; legacy UI не замінено на цьому етапі. 6F4C — recovery audit, reverse, global admission review, drain and cutover plan. Phase 9 — actual DB/Storage, permissions, browser/runtime, rollback and controlled activation. Offline tests перевіряють pure mode/inputs, source contracts та фактичний transpiled handler із локальними fakes (NextResponse, verified Discord guard, DB target і shared mutation замінені; request policy, parser та admission реальні). Це не реальний Next HTTP, Supabase Auth/SQL чи Vercel deployment. Full Windows dry-run, exact Sharp runtime, TypeScript/Next build, staging, commit, push, Ready, HTTP smoke — окремі контрольні кроки. До 6F4C/9 не змінювати обидва source fences чи environment flags.
