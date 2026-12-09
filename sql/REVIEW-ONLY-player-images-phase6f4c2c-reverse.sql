@@ -113,7 +113,7 @@ BEGIN
       ('public.il_player_image_cleanup_claim_v3(uuid,uuid,uuid,text,text)','8a991be66f7bcad6508ad75332ae9e1b',true,'jsonb','plpgsql',false,ARRAY['p_attempt','p_operation','p_user','p_discord','p_attestation']::text[]),
       ('public.il_player_image_cleanup_finish_v3(uuid,text,uuid,text,text)','2f54d670e8b21690369d37b0d43d5a1a',true,'jsonb','plpgsql',false,ARRAY['p_attempt','p_outcome','p_user','p_discord','p_attestation']::text[]),
       ('public.il_player_image_intent_linked_v4(uuid)','9f3019383ae55bc86c234ed34bca389b',false,'public.il_player_image_operations','plpgsql',false,ARRAY['p_id']::text[]),
-      ('public.il_player_image_intent_snapshot_v4(text,text,text,uuid,text)','6f0ac679aaef54a86d6e3f05e411a722',true,'jsonb','plpgsql',false,ARRAY['p_player','p_slot','p_kind','p_user','p_discord']::text[]),
+      ('public.il_player_image_intent_snapshot_v4(text,text,text,uuid,text)','ab3a4269ff69f5964e74316cac83ccfa',true,'jsonb','plpgsql',false,ARRAY['p_player','p_slot','p_kind','p_user','p_discord']::text[]),
       ('public.il_player_image_intent_inspect_v4(uuid,text,uuid,text,boolean)','72eb70e305901a17272d2976aa21501e',true,'jsonb','plpgsql',false,ARRAY['p_id','p_kind','p_user','p_discord','p_cancel']::text[]),
       ('public.il_player_image_intent_issue_v4(uuid,text,text,text,text,uuid,text,text)','40ca377499617f0c46e5433b3ad0f014',true,'jsonb','plpgsql',false,ARRAY['p_id','p_player','p_slot','p_action','p_kind','p_user','p_discord','p_expected']::text[]),
       ('public.il_player_image_intent_consume_v4(uuid,text,uuid,text)','46f1abb7dc0565817b6e845f2d3c1fab',true,'jsonb','plpgsql',false,ARRAY['p_id','p_kind','p_user','p_discord']::text[]),
