@@ -25,10 +25,11 @@ const cloneModule=(path,modules,globals={})=>{
  const cjs={exports:{}};runInNewContext(compiled.outputText,{module:cjs,exports:cjs.exports,require:n=>{const key=Object.hasOwn(modules,n)?n:n.split('/').at(-1);if(!Object.hasOwn(modules,key))throw Error('Unexpected import: '+n);return modules[key];},URL,FormData,File,...globals});return cjs.exports;
 };
 const gate=cloneModule('lib/player-result-v2-gate.ts',{'player-account-request-policy':http,'player-cabinet-interseason.mjs':cabinet,'player-result-request-v2.mjs':service,'interseason-result-contract.mjs':resultGate,'player-result-v2-contract.mjs':contract,'public-result-evidence.mjs':publicEvidence});
-test('7B source fence false and exact independent rollout gates',()=>{
- assert.equal(gate.resultV2Enabled(env),false);assert.equal(gate.resultV2Enabled(env,true,true),true);
- for(const key of ['PLAYER_ACCOUNTS_ENABLED','IRON_LEAGUE_PUBLIC_DISCORD_AUTH_ENABLED','IRON_LEAGUE_PLAYER_CABINET_ENABLED','IRON_LEAGUE_ADMIN_DISCORD_REQUIRED','IRON_LEAGUE_PLAYER_RESULT_WRITES_ENABLED','IRON_LEAGUE_PLAYER_RESULT_V2_SCHEMA_READY','IRON_LEAGUE_RESULT_EVIDENCE_SCHEMA_READY'])for(const value of [undefined,'false','TRUE'])assert.equal(gate.resultV2Enabled({...env,[key]:value},true,true),false,key);
- for(const change of [{NODE_ENV:'development'},{VERCEL_ENV:'preview'},{IRON_LEAGUE_E2E_TEST_ONLY:'true'},{IRON_LEAGUE_PROD_DISCORD_PILOT_ENABLED:'true'},{NEXT_PUBLIC_SUPABASE_URL:'https://bad.example'}])assert.equal(gate.resultV2Enabled({...env,...change},true,true),false);
+test('7B source fence enabled and exact independent rollout gates',()=>{
+ assert.equal(gate.resultV2Enabled(env),true);assert.equal(gate.resultV2Enabled(env,true,true),true);
+ assert.equal(gate.resultV2Enabled(env,false,true),false);assert.equal(gate.resultV2Enabled(env,true,false),false);assert.equal(gate.resultV2Enabled({}),false);
+ for(const key of ['PLAYER_ACCOUNTS_ENABLED','IRON_LEAGUE_PUBLIC_DISCORD_AUTH_ENABLED','IRON_LEAGUE_PLAYER_CABINET_ENABLED','IRON_LEAGUE_ADMIN_DISCORD_REQUIRED','IRON_LEAGUE_PLAYER_RESULT_WRITES_ENABLED','IRON_LEAGUE_PLAYER_RESULT_V2_SCHEMA_READY','IRON_LEAGUE_RESULT_EVIDENCE_SCHEMA_READY'])for(const value of [undefined,'false','TRUE'])assert.equal(gate.resultV2Enabled({...env,[key]:value}),false,key);
+ for(const change of [{NODE_ENV:'development'},{VERCEL_ENV:'preview'},{IRON_LEAGUE_E2E_TEST_ONLY:'true'},{IRON_LEAGUE_PROD_DISCORD_PILOT_ENABLED:'true'},{NEXT_PUBLIC_SUPABASE_URL:'https://bad.example'}])assert.equal(gate.resultV2Enabled({...env,...change}),false);
  assert.equal(gate.resultTargetEnabled({...env,IRON_LEAGUE_INTERSEASON_RESULTS_ENABLED:'false'},'season:m1'),true);assert.equal(gate.resultTargetEnabled({...env,IRON_LEAGUE_INTERSEASON_RESULTS_ENABLED:'false'},`interseason:${tid}:U1-1:1`),false);
 });
 test('7B exact owner/admin command shape, no client actor, paths, score or plan on decision',()=>{

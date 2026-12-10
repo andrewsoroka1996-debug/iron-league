@@ -8,9 +8,9 @@ const proof=(generation='8',source='submission',pid=id)=>({card:{...card},genera
 const url=path=>`${base}/storage/v1/object/sign/iron-result-evidence-v2/${path}?token=test-token`;
 test('8C independent production read fence, no viewer account required',()=>{
  const env={NODE_ENV:'production',VERCEL_ENV:'production',NEXT_PUBLIC_SUPABASE_URL:base,IRON_LEAGUE_RESULT_EVIDENCE_SCHEMA_READY:'true',IRON_LEAGUE_PUBLIC_RESULT_EVIDENCE_ENABLED:'true'};
- assert.equal(PUBLIC_RESULT_EVIDENCE_IMPLEMENTED,false); assert.equal(publicResultEvidenceEnabled(env),false); assert.equal(publicResultEvidenceEnabled(env,true),true);
- for(const [k,v] of Object.entries(env))assert.equal(publicResultEvidenceEnabled({...env,[k]:v==='true'?'false':'bad'},true),false,k);
- for(const k of ['IRON_LEAGUE_E2E_TEST_ONLY','IRON_LEAGUE_PROD_DISCORD_PILOT_ENABLED'])assert.equal(publicResultEvidenceEnabled({...env,[k]:'true'},true),false);
+ assert.equal(PUBLIC_RESULT_EVIDENCE_IMPLEMENTED,true); assert.equal(publicResultEvidenceEnabled(env),true); assert.equal(publicResultEvidenceEnabled(env,false),false); assert.equal(publicResultEvidenceEnabled({}),false);
+ for(const [k,v] of Object.entries(env))assert.equal(publicResultEvidenceEnabled({...env,[k]:v==='true'?'false':'bad'}),false,k);
+ for(const k of ['IRON_LEAGUE_E2E_TEST_ONLY','IRON_LEAGUE_PROD_DISCORD_PILOT_ENABLED'])assert.equal(publicResultEvidenceEnabled({...env,[k]:'true'}),false);
 });
 test('8C exact card rejects forged path, aggregate, malformed key, orientation and non-integer scores',()=>{
  assert.deepEqual(parsePublicResultCard(card),card);

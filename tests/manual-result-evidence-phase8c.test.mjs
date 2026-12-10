@@ -33,8 +33,8 @@ function routeHarness({on=true,allowed=true,password=true,busy=false}={}){
 }
 test('8C manual gate requires independent exact switch and result/wrapper readiness, not public read opt-in',()=>{
  const g=compile('lib/manual-result-evidence-gate.ts',{'player-result-v2-gate':{resultV2Enabled:e=>e.IRON_LEAGUE_PLAYER_RESULT_WRITES_ENABLED==='true'},'public-result-evidence.mjs':evidence});
- assert.equal(g.manualResultEvidenceEnabled(env),false);assert.equal(g.manualResultEvidenceEnabled(env,true),true);
- for(const k of ['IRON_LEAGUE_RESULT_EVIDENCE_SCHEMA_READY','IRON_LEAGUE_MANUAL_RESULT_EVIDENCE_ENABLED','IRON_LEAGUE_PLAYER_RESULT_WRITES_ENABLED'])assert.equal(g.manualResultEvidenceEnabled({...env,[k]:'false'},true),false);
+ assert.equal(g.manualResultEvidenceEnabled(env),true);assert.equal(g.manualResultEvidenceEnabled(env,false),false);assert.equal(g.manualResultEvidenceEnabled({}),false);
+ for(const k of ['IRON_LEAGUE_RESULT_EVIDENCE_SCHEMA_READY','IRON_LEAGUE_MANUAL_RESULT_EVIDENCE_ENABLED','IRON_LEAGUE_PLAYER_RESULT_WRITES_ENABLED'])assert.equal(g.manualResultEvidenceEnabled({...env,[k]:'false'}),false);
 });
 test('8C actual manual admin route checks gate, origin, Discord, password and capacity before body or privileged import',async()=>{
  for(const [opts,headers,url,status,calls] of [[{on:false},{},endpoint,404,[]],[{},{origin:'https://evil.example'},endpoint,403,[]],[{},{},endpoint+'?password=x',400,[]],[{allowed:false},{},endpoint,403,['discord']],[{password:false},{},endpoint,401,['discord','password']],[{busy:true},{},endpoint,429,['discord','password','admission']]]){const f=routeHarness(opts),r=req({mode:'snapshot',key:card.key},headers,url);assert.equal((await f.route.POST(r)).status,status);assert.equal(r.bodyUsed,false);assert.deepEqual(f.calls,calls);}
