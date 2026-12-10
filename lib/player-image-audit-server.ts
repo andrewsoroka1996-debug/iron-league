@@ -2,7 +2,7 @@ import 'server-only';
 import {parseImageAuditFilters,readImageOperationAudit} from './player-image-audit.mjs';
 import {createImageMaintenanceAdapters,enrichImageAudit,type ResolvedImageAudit} from './player-image-maintenance.mjs';
 // Independent source fence: only Phase 9 may open it.
-export const IMAGE_AUDIT_IMPLEMENTED=false;
+export const IMAGE_AUDIT_IMPLEMENTED=true;
 export async function loadVerifiedImageOperationAudit(filters:unknown):Promise<ResolvedImageAudit>{
   if(!IMAGE_AUDIT_IMPLEMENTED)return {kind:'unavailable'};
   const query=parseImageAuditFilters(filters);
