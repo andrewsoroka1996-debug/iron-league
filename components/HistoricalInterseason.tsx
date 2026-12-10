@@ -2,8 +2,9 @@ import Link from 'next/link';
 import SiteHeader from './public/SiteHeader';
 import SiteFooter from './public/SiteFooter';
 import PlayerTableEmblem from './PlayerTableEmblem';
+import HistoricalPlayoffBracket from './HistoricalPlayoffBracket';
 import { getPlayerEmblemUrls } from '../lib/player-emblem-urls';
-import type { HistoricalEvent, HistoricalGame, HistoricalPair } from '../lib/interseason-history.mjs';
+import type { HistoricalEvent, HistoricalGame } from '../lib/interseason-history.mjs';
 import { historicalStatsEvents } from '../lib/interseason-history.mjs';
 import { summarizeInterseason } from '../lib/player-interseason-stats.mjs';
 
@@ -59,10 +60,6 @@ function ArchiveTable({rows,names,emblems,group}: {rows: TableRow[]; names: Name
 }
 function PlayerLink({id,names}:{id:string;names:Names}){return <Link className="min-w-0 break-words text-sky-200 hover:underline" href={`/players/${id}`}>{names[id]??id}</Link>}
 function Game({game,names}:{game:HistoricalGame;names:Names}){return <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 rounded-lg bg-white/[0.035] p-2 text-sm"><PlayerLink id={game.homeId} names={names}/><strong className="whitespace-nowrap tabular-nums">{game.homeGoals} : {game.awayGoals}</strong><div className="text-right"><PlayerLink id={game.awayId} names={names}/></div></div>}
-function Pair({pair,names,series}:{pair:HistoricalPair;names:Names;series:boolean}){
-  const single=pair.games[0],a=single.homeId===pair.playerA?single.homeGoals:single.awayGoals,b=single.homeId===pair.playerA?single.awayGoals:single.homeGoals;
-  return <details className="rounded-xl border border-sky-900/70 bg-[#0a182b] p-3 text-sm"><summary className="cursor-pointer list-none"><div className="mb-2 text-xs text-slate-400">Пара {pair.position} · {series?`${pair.games.length} ігри`:'1 матч'}</div>{[pair.playerA,pair.playerB].map((id,i)=><div key={id} className={`flex justify-between gap-2 py-1 ${pair.winnerId===id?'font-black text-emerald-300':''}`}><span className="break-all">{names[id]??id}</span><span>{series?(i===0?pair.seriesWinsA:pair.seriesWinsB):(i===0?a:b)}</span></div>)}<p className="mt-2 text-xs text-sky-300">{series?'Перемоги в серії · ':''}Деталі ↓</p></summary><div className="mt-3 space-y-2">{pair.games.map(g=><div key={g.id}><p className="mb-1 text-xs text-slate-400">Гра {g.leg}</p><Game game={g} names={names}/></div>)}</div></details>
-}
 export default async function HistoricalInterseason({event,names}:{event:HistoricalEvent;names:Names}){
   // Reuse the same public emblem reader as seasonal tables; missing emblems stay optional.
   const emblems = await getPlayerEmblemUrls().catch(() => ({} as Names));
@@ -90,7 +87,7 @@ export default async function HistoricalInterseason({event,names}:{event:Histori
       <p className="hidden text-xs text-white/55 lg:block">І — ігри · В — перемоги · Н — нічиї · П — поразки · ЗМ — забиті · ПМ — пропущені · РМ — різниця · О — очки</p>
     </section>
     <section id="calendar" className="min-w-0 scroll-mt-28 space-y-2 rounded-xl border border-white/10 bg-[#07101d] p-3 sm:p-4"><h2 className="text-xl font-black">Календар груп</h2>{Array.from({length:7},(_,i)=><details key={i} className="rounded-lg border border-white/10 p-3"><summary className="cursor-pointer font-semibold">Тур {i+1} · 16 матчів</summary><div className="mt-3 grid gap-3 md:grid-cols-2">{event.groups.map(group=><div key={group.number} className="space-y-1"><h3 className="text-xs text-slate-400">Група {group.number}</h3>{event.groupGames.filter(g=>g.group===group.number&&g.round===i+1).map(g=><Game key={g.id} game={g} names={names}/>)}</div>)}</div></details>)}</section>
-    <section id="playoff" className="min-w-0 scroll-mt-28 space-y-3 rounded-xl border border-white/10 bg-[#07101d] p-3 sm:p-4"><h2 className="text-xl font-black">Сітка плейоф</h2><p className="text-sm text-slate-400">{series?'На картках — перемоги в серії, не сумарні голи.':'На картках — рахунок єдиної гри.'} Натисніть на пару для деталей.</p><div className="overflow-x-auto pb-3"><div className="flex min-w-max gap-3">{['1/8 фіналу','Чвертьфінал','Півфінал','Фінал'].map((label,i)=><div key={label} className="flex w-60 shrink-0 flex-col"><h3 className="mb-3 rounded-lg bg-sky-900/20 p-2 text-sm font-bold text-sky-200">{label}</h3><div className="flex flex-1 flex-col justify-around gap-3">{event.playoffPairs.filter(p=>p.round===i+1).sort((a,b)=>a.position-b.position).map(pair=><Pair key={pair.id} pair={pair} names={names} series={series}/>)}</div></div>)}</div></div><p className="text-sm text-slate-400">Матч за третє місце: <PlayerLink id={event.thirdPlace.playerA} names={names}/> — <PlayerLink id={event.thirdPlace.playerB} names={names}/> · результат відсутній, не враховано.</p></section>
+    <section id="playoff" className="min-w-0 scroll-mt-28 space-y-3 rounded-xl border border-white/10 bg-[#07101d] p-3 sm:p-4"><h2 className="text-xl font-black">Сітка плейоф</h2><p className="text-sm text-slate-400">{series?'На картках — перемоги в серії, не сумарні голи.':'На картках — рахунок єдиної гри.'} Натисніть на пару для деталей.</p><HistoricalPlayoffBracket pairs={event.playoffPairs} names={names} emblems={emblems} series={series}/><p className="text-sm text-slate-400">Матч за третє місце: <PlayerLink id={event.thirdPlace.playerA} names={names}/> — <PlayerLink id={event.thirdPlace.playerB} names={names}/> · результат відсутній, не враховано.</p></section>
     <section id="statistics" className="min-w-0 scroll-mt-28 overflow-hidden rounded-xl border border-white/10 bg-[#07101d]">
       <div className="border-b border-white/10 px-3 py-3 sm:p-4"><h2 className="text-lg font-black sm:text-xl">Статистика учасників</h2><p className="mt-1 text-xs text-slate-400">Сортування за перемогами, потім різницею голів; це не підсумкові місця.</p></div>
       <ArchiveTable group={false} names={names} emblems={emblems} rows={ranking.map(({id,stats:s})=>({id,played:s.matches,wins:s.wins,draws:s.draws,losses:s.losses,goalsFor:s.goalsFor,goalsAgainst:s.goalsAgainst,difference:s.goalDifference}))}/>

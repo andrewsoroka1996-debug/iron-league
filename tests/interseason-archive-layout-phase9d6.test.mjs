@@ -33,7 +33,7 @@ const byType=(node,type)=>find(node,n=>n.type===type);
 const section=(node,id)=>find(node,n=>n.props?.id===id)[0];
 test('9D6B actual archive tables project every stored rank, point and statistic on both layouts, no invented ranking',async()=>{
   let reads=0;
-  const render=load('components/HistoricalInterseason.tsx',{...common,'./public/SiteHeader':'Header','./public/SiteFooter':'Footer','./PlayerTableEmblem':'Emblem','../lib/player-emblem-urls':{getPlayerEmblemUrls:async()=>{reads++;return {[archive.events[0].groups[0].standings[0].playerId]:'test-emblem'}}},'../lib/interseason-history.mjs':history,'../lib/player-interseason-stats.mjs':stats});
+  const render=load('components/HistoricalInterseason.tsx',{...common,'./public/SiteHeader':'Header','./public/SiteFooter':'Footer','./PlayerTableEmblem':'Emblem','./HistoricalPlayoffBracket':'HistoricalBracket','../lib/player-emblem-urls':{getPlayerEmblemUrls:async()=>{reads++;return {[archive.events[0].groups[0].standings[0].playerId]:'test-emblem'}}},'../lib/interseason-history.mjs':history,'../lib/player-interseason-stats.mjs':stats});
   for(const event of archive.events){
     const tree=expand(await render({event,names}));
     const groups=section(tree,'groups'),tables=byType(groups,'table'),mobile=byType(groups,'details');
@@ -55,14 +55,15 @@ test('9D6B actual archive tables project every stored rank, point and statistic 
     assert.equal(byType(ranking,'details').length,32);
     assert.deepEqual(byType(ranking,'th').map(text),['Гравець','І','В','Н','П','ЗМ','ПМ','РМ']);
     assert.equal(byType(section(tree,'calendar'),'details').length,7);
-    assert.equal(byType(section(tree,'playoff'),'details').length,15);
+    const bracket=byType(section(tree,'playoff'),'HistoricalBracket');
+    assert.equal(bracket.length,1);assert.deepEqual(bracket[0].props.pairs,event.playoffPairs);assert.equal(bracket[0].props.series,event.format==='groups-and-win-series');
     assert.deepEqual(byType(tree,'a').filter(n=>n.props.href.startsWith('#')).map(n=>n.props.href),['#groups','#calendar','#playoff','#statistics']);
     assert.equal(byType(groups,'Emblem').length,64);
   }
   assert.equal(reads,2);
 });
 test('9D6B absent or failing emblem reader cannot suppress historical scores or links',async()=>{
-  const render=load('components/HistoricalInterseason.tsx',{...common,'./public/SiteHeader':'Header','./public/SiteFooter':'Footer','./PlayerTableEmblem':'Emblem','../lib/player-emblem-urls':{getPlayerEmblemUrls:async()=>{throw Error('offline')}},'../lib/interseason-history.mjs':history,'../lib/player-interseason-stats.mjs':stats});
+  const render=load('components/HistoricalInterseason.tsx',{...common,'./public/SiteHeader':'Header','./public/SiteFooter':'Footer','./PlayerTableEmblem':'Emblem','./HistoricalPlayoffBracket':'HistoricalBracket','../lib/player-emblem-urls':{getPlayerEmblemUrls:async()=>{throw Error('offline')}},'../lib/interseason-history.mjs':history,'../lib/player-interseason-stats.mjs':stats});
   const tree=expand(await render({event:archive.events[0],names}));
   assert.equal(byType(section(tree,'groups'),'details').length,32);
   assert.ok(byType(tree,'Emblem').every(n=>n.props.src===undefined));
