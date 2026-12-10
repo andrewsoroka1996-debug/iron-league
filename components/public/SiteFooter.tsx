@@ -7,6 +7,7 @@ const footerNavigation = [
   { label: "Матчі", href: "/matches" },
   { label: "Дивізіони", href: "/divisions" },
   { label: "Турніри", href: "/#tournaments" },
+  { label: "Міжсезонні турніри", href: "/interseason" },
   { label: "Гравці", href: "/players" },
   { label: "Коефіцієнти", href: "/coefficients" },
   { label: "Історія", href: "/history" },
@@ -64,7 +65,9 @@ export default function SiteFooter() {
               key={item.href}
               href={item.href}
               className={`text-xs font-medium leading-5 text-white/65 transition-colors hover:text-blue-300 sm:text-sm ${
-                index >= 4 ? "hidden sm:block" : ""
+                item.href === "/interseason"
+                  ? "col-span-2 sm:col-span-1"
+                  : index >= 4 ? "hidden sm:block" : ""
               }`}
             >
               {item.label}

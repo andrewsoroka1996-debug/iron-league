@@ -11,6 +11,7 @@ import { season3 } from "../data/seasons/season-3";
 import { buildStandings } from "../lib/standings";
 import { supabase } from "../lib/supabase";
 import { supabaseAdmin } from "../lib/supabase-admin";
+import HomeInterseason from "../components/public/HomeInterseason";
 import {
   applyPlayerReplacements,
   getSeasonPlayerReplacements,
@@ -1393,6 +1394,9 @@ export default async function Home() {
 </section>
 
 
+
+{/* INTERSEASON — independent of seasonal tournament cards */}
+<HomeInterseason />
 
 {/* NEWS */}
 <section

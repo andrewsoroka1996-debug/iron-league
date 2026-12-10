@@ -11,6 +11,7 @@ const navigation = [
   { label: "Матчі", href: "/matches" },
   { label: "Дивізіони", href: "/divisions" },
   { label: "Турніри", href: "/#tournaments" },
+  { label: "Міжсезонні", mobileLabel: "Міжсезонні турніри", href: "/interseason" },
   { label: "Гравці", href: "/players" },
   { label: "Коефіцієнти", href: "/coefficients" },
   { label: "Історія", href: "/history" },
@@ -179,7 +180,7 @@ export default function SiteHeader() {
                     : "border-white/5 bg-white/[0.025] text-il-secondary hover:border-blue-400/20 hover:bg-white/5 hover:text-white"
                 }`}
               >
-                {item.label}
+                {item.mobileLabel ?? item.label}
               </Link>
             );
           })}
