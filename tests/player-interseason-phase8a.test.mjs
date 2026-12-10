@@ -26,9 +26,10 @@ function approve(s,g,a,b){
 
 const readers=s=>({memberships:async()=>[s.tournament.id],events:async()=>[s.tournament],snapshot:async()=>s});
 const env={NODE_ENV:'production',VERCEL_ENV:'production',IRON_LEAGUE_INTERSEASON_SCHEMA_VERIFIED:'true',IRON_LEAGUE_PUBLIC_INTERSEASON_STATS_ENABLED:'true',NEXT_PUBLIC_SUPABASE_URL:'https://mrihbcbmpzenhepaglcm.supabase.co'};
-test('8A read-only public gate independent of account and writer, source fence false',()=>{
-  assert.equal(INTERSEASON_STATS_IMPLEMENTED,false);assert.equal(interseasonStatsEnabled(env),false);assert.equal(interseasonStatsEnabled(env,true),true);
-  for(const [k,v] of [['NODE_ENV','development'],['VERCEL_ENV','preview'],['IRON_LEAGUE_INTERSEASON_SCHEMA_VERIFIED',undefined],['IRON_LEAGUE_PUBLIC_INTERSEASON_STATS_ENABLED','TRUE'],['IRON_LEAGUE_E2E_TEST_ONLY','true'],['IRON_LEAGUE_PROD_DISCORD_PILOT_ENABLED','true'],['NEXT_PUBLIC_SUPABASE_URL','https://wrong.supabase.co']]) assert.equal(interseasonStatsEnabled({...env,[k]:v},true),false);
+test('8A read-only public gate independent of account and writer, source fence enabled',()=>{
+  assert.equal(INTERSEASON_STATS_IMPLEMENTED,true);assert.equal(interseasonStatsEnabled(env),true);assert.equal(interseasonStatsEnabled(env,false),false);assert.equal(interseasonStatsEnabled({}),false);
+  assert.equal(interseasonStatsEnabled({...env,IRON_LEAGUE_PUBLIC_INTERSEASON_STATS_ENABLED:undefined}),false);
+  for(const [k,v] of [['NODE_ENV','development'],['VERCEL_ENV','preview'],['IRON_LEAGUE_INTERSEASON_SCHEMA_VERIFIED',undefined],['IRON_LEAGUE_PUBLIC_INTERSEASON_STATS_ENABLED','TRUE'],['IRON_LEAGUE_E2E_TEST_ONLY','true'],['IRON_LEAGUE_PROD_DISCORD_PILOT_ENABLED','true'],['NEXT_PUBLIC_SUPABASE_URL','https://wrong.supabase.co']]) assert.equal(interseasonStatsEnabled({...env,[k]:v}),false);
 });
 test('8A 48-player BYE has participation, zero games and no trophy',async()=>{
   const s=fixture(48),r=await loadInterseasonStats('p-1',true,readers(s));assert.equal(r.kind,'ready');assert.equal(r.tournaments,1);assert.equal(r.stats.matches,0);assert.equal(r.champions,0);

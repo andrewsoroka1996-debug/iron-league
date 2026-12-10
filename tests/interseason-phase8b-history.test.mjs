@@ -46,8 +46,8 @@ test('8B aggregate adds immutable archive to live source, refuses unavailable da
 test('8B archived slugs cannot be reused for live publication',()=>{
   for(const slug of archive.events.map(e=>e.slug))assert.throws(()=>prepareInterseasonPublication({schemaVersion:1,slug,title:'Test'},[]),/reserved for historical archive/);
 });
-test('8B production gate stays off, public archive routes isolated, no account or SQL writes',()=>{
-  assert.equal(interseasonStatsEnabled({}),false);assert.match(src('lib/player-interseason-stats.mjs'),/INTERSEASON_STATS_IMPLEMENTED = false/);
+test('8B production opt-in remains required, public archive routes isolated, no account or SQL writes',()=>{
+  assert.equal(interseasonStatsEnabled({}),false);assert.match(src('lib/player-interseason-stats.mjs'),/INTERSEASON_STATS_IMPLEMENTED = true/);
   const h=src('lib/interseason-history-server.ts');assert.match(h,/import 'server-only'/);assert.doesNotMatch(h,/supabase|\.insert\(|\.update\(|\.delete\(/);assert.match(h,/interseasonStatsEnabled\(process.env\)\?archive\(\)/);
   const event=src('app/interseason/[slug]/page.tsx');assert.ok(event.indexOf('if (historical) return <HistoricalInterseason')<event.lastIndexOf('await getPublishedInterseason(slug)'));
   const profile=src('app/players/[id]/page.tsx');assert.match(profile,/if \(historical && player\) notFound/);assert.match(profile,/getHistoricalProfileStats\(playerId\)/);
