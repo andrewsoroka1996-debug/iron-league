@@ -43,6 +43,6 @@ test('6F4C2B empty-only restricted reverse, no Storage DML or legacy grants',()=
 });
 test('6F4C2B only new maintenance adapter wiring; external drain, physical evidence, versioning and old cleanup remain blockers',()=>{
  for(const dir of ['app','lib'])for(const p of readdirSync(new URL(`../${dir}/`,import.meta.url),{recursive:true}).filter(p=>/\.(ts|tsx|mjs)$/.test(p)&&!(dir==='lib'&&p==='player-image-maintenance.mjs')))assert.doesNotMatch(read(`${dir}/${p}`),/il_player_image_cleanup_(?:target_v3|claim_v3|finish_v3|attempts)/);
- for(const [p,n] of [['player-image-adapters.mjs','ADMIN_CUTOVER'],['player-image-admin-policy.mjs','ADMIN_IMAGE_API'],['player-image-recovery-server.ts','RECOVERY_CUTOVER'],['player-image-audit-server.ts','IMAGE_AUDIT']])assert.match(read('lib/'+p),new RegExp(n+'_IMPLEMENTED=false'));
+ for(const [p,n] of [['player-image-adapters.mjs','ADMIN_CUTOVER'],['player-image-admin-policy.mjs','ADMIN_IMAGE_API'],['player-image-recovery-server.ts','RECOVERY_CUTOVER'],['player-image-audit-server.ts','IMAGE_AUDIT']])assert.match(read('lib/'+p),new RegExp(n+'_IMPLEMENTED='+(['ADMIN_CUTOVER','ADMIN_IMAGE_API'].includes(n)?'true':'false')));
  assert.match(doc,/Відсутність metadata сама по собі не є доказом/);assert.match(doc,/Bucket versioning/);assert.match(doc,/відключити старий автоматичний cleanup/);assert.match(doc,/не DB integration/);assert.match(doc,/пряме внесення матчевих результатів/);
 });

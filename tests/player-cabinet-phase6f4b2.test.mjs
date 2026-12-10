@@ -142,7 +142,7 @@ test('6F4B2 page mounts the untouched legacy UI only in legacy mode; future UI r
     },{process:{env:environment}});
     const result=await page.default();assert.equal(result.type,expected==='blocked'?'section':expected);assert.deepEqual(calls,guards);
   }
-  assert.equal(adapters.ADMIN_CUTOVER_IMPLEMENTED,false);assert.equal(adminPolicy.ADMIN_IMAGE_API_IMPLEMENTED,false);
+  assert.equal(adapters.ADMIN_CUTOVER_IMPLEMENTED,true);assert.equal(adminPolicy.ADMIN_IMAGE_API_IMPLEMENTED,true);
 });
 test('6F4B2 server-only catalogue and shared inventory use bounded projections and no writes; owner gates retained',()=>{
   const cat=read('lib/player-image-admin-catalog-server.ts'),inv=read('lib/player-image-inventory-server.ts'),owner=read('lib/player-cabinet-images-server.ts'),route=read('app/api/admin/player-images-read/route.ts');

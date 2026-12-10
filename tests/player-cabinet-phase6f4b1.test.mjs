@@ -16,7 +16,7 @@ test('6F4B1 exhaustive writer interlock: no simultaneous legacy/shared, invalid 
     assert.equal(adminImageWriteEnabled(env,fence,true),expected==='shared');
     assert.equal(adminImageWriteEnabled(env,fence,false),false);
   }
-  assert.equal(ADMIN_CUTOVER_IMPLEMENTED,false);assert.equal(ADMIN_IMAGE_API_IMPLEMENTED,false);
+  assert.equal(ADMIN_CUTOVER_IMPLEMENTED,true);assert.equal(ADMIN_IMAGE_API_IMPLEMENTED,true);assert.equal(imageWriterMode({},ADMIN_CUTOVER_IMPLEMENTED),'blocked');assert.equal(adminImageWriteEnabled({IRON_LEAGUE_PLAYER_IMAGES_SCHEMA_READY:'true'},ADMIN_CUTOVER_IMPLEMENTED,ADMIN_IMAGE_API_IMPLEMENTED),false);
 });
 test('6F4B1 new password header preserves Unicode and rejects ambiguous or oversized encodings',()=>{
   for(const value of ['abc','Пароль🔒','  secret  ','a,b','%20','a/b','x'.repeat(1024)])assert.equal(decodeAdminImagePassword(encodeURIComponent(value)),value);

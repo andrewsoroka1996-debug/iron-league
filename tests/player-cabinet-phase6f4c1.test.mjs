@@ -64,6 +64,6 @@ test('6F4C1 source audit remains gated before any privileged import',()=>{
   assert.ok(loader>0);
   for(const gate of ['if(!maintenance&&!audit)','await withPlayerAccountAdminDiscordGuard','if(!adminPasswordMatches','if(command.mode===\'audit\'?!audit:!maintenance)','const target=await resolveAdminImageTarget'])assert.ok(route.indexOf(gate)>=0&&route.indexOf(gate)<loader,`Missing audit gate: ${gate}`);
   assert.match(read('lib/player-image-recovery-server.ts'),/RECOVERY_CUTOVER_IMPLEMENTED=false/);
-  assert.match(read('lib/player-image-adapters.mjs'),/ADMIN_CUTOVER_IMPLEMENTED=false/);
-  assert.match(read('lib/player-image-admin-policy.mjs'),/ADMIN_IMAGE_API_IMPLEMENTED=false/);
+  assert.match(read('lib/player-image-adapters.mjs'),/ADMIN_CUTOVER_IMPLEMENTED=true/);
+  assert.match(read('lib/player-image-admin-policy.mjs'),/ADMIN_IMAGE_API_IMPLEMENTED=true/);
 });

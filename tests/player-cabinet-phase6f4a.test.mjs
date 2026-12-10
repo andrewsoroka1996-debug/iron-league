@@ -10,7 +10,7 @@ const row=(slot='game_profile',player=id)=>({player_id:player,slot,image_path:`$
 const rows=(...rows)=>({rows,count:rows.length});
 const env={NODE_ENV:'production',VERCEL_ENV:'production',NEXT_PUBLIC_SUPABASE_URL:'https://mrihbcbmpzenhepaglcm.supabase.co',IRON_LEAGUE_PLAYER_IMAGES_SCHEMA_READY:'true',IRON_LEAGUE_PUBLIC_PLAYER_IMAGES_ENABLED:'true'};
 test('6F4A public read gate requires canonical production, independent opt-in, schema and source fence',()=>{
-  assert.equal(ADMIN_CUTOVER_IMPLEMENTED,false);assert.equal(publicPlayerImagesEnabled(env,ADMIN_CUTOVER_IMPLEMENTED),false);assert.equal(publicPlayerImagesEnabled(env,true),true);
+  assert.equal(ADMIN_CUTOVER_IMPLEMENTED,true);assert.equal(publicPlayerImagesEnabled(env,false),false);assert.equal(publicPlayerImagesEnabled(env,ADMIN_CUTOVER_IMPLEMENTED),true);assert.equal(publicPlayerImagesEnabled({...env,IRON_LEAGUE_PUBLIC_PLAYER_IMAGES_ENABLED:undefined},ADMIN_CUTOVER_IMPLEMENTED),false);
   for(const patch of [{NODE_ENV:'development'},{VERCEL_ENV:'preview'},{VERCEL_ENV:undefined},{IRON_LEAGUE_PLAYER_IMAGES_SCHEMA_READY:undefined},{IRON_LEAGUE_PUBLIC_PLAYER_IMAGES_ENABLED:'TRUE'},{IRON_LEAGUE_E2E_TEST_ONLY:'true'},{IRON_LEAGUE_PROD_DISCORD_PILOT_ENABLED:'true'},{NEXT_PUBLIC_SUPABASE_URL:'https://example.org'},{NEXT_PUBLIC_SUPABASE_URL:env.NEXT_PUBLIC_SUPABASE_URL+'/x'},{NEXT_PUBLIC_SUPABASE_URL:env.NEXT_PUBLIC_SUPABASE_URL+'?x=1'}])assert.equal(publicPlayerImagesEnabled({...env,...patch},true),false);
 });
 test('6F4A public reading does not require viewer account, writes or maintenance off',()=>{
