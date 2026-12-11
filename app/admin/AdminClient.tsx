@@ -118,7 +118,15 @@ function getTodayValue() {
   return `${year}-${month}-${day}`;
 }
 
-export default function AdminPage({resultsEnabled=false}:{resultsEnabled?:boolean}) {
+export default function AdminPage({
+  resultsEnabled = false,
+  interseasonDrawEnabled = false,
+  interseasonMatchResultsEnabled = false,
+}: {
+  resultsEnabled?: boolean;
+  interseasonDrawEnabled?: boolean;
+  interseasonMatchResultsEnabled?: boolean;
+}) {
   /*
     ========================================
     ОСНОВНІ НАЛАШТУВАННЯ
@@ -1819,7 +1827,7 @@ setMatchId(
           </div>
 
           {/* DESKTOP MENU */}
-          <nav className="hidden items-center gap-4 lg:flex">
+          <nav className="hidden min-w-0 flex-1 flex-wrap items-center justify-end gap-2 lg:flex">
             <a
               href="/admin/tournaments"
               className="rounded-xl border border-blue-400/20 bg-blue-500/10 px-4 py-2 text-sm font-black text-blue-300 transition hover:border-blue-400/40 hover:bg-blue-500/20"
@@ -1847,6 +1855,22 @@ setMatchId(
             >
               Новини
             </a>
+            {interseasonDrawEnabled && (
+              <a
+                href="/admin/interseason-draw-preview"
+                className="rounded-xl border border-blue-400/20 bg-blue-500/10 px-4 py-2 text-sm font-black text-blue-300 transition hover:border-blue-400/40 hover:bg-blue-500/20"
+              >
+                Міжсезонне жеребкування
+              </a>
+            )}
+            {interseasonMatchResultsEnabled && (
+              <a
+                href="/admin/interseason-results"
+                className="rounded-xl border border-blue-400/20 bg-blue-500/10 px-4 py-2 text-sm font-black text-blue-300 transition hover:border-blue-400/40 hover:bg-blue-500/20"
+              >
+                Міжсезонні результати
+              </a>
+            )}
             {process.env.NEXT_PUBLIC_PLAYER_ACCOUNT_LINKS_ADMIN_MENU === "true" && (
               <a
                 href="/admin/player-accounts"
@@ -1878,7 +1902,7 @@ setMatchId(
               <span>Меню</span>
             </summary>
 
-            <nav className="absolute right-0 top-full z-50 mt-2 flex w-60 max-w-[calc(100vw-2rem)] flex-col gap-1 rounded-2xl border border-white/10 bg-[#07101d] p-2 shadow-2xl">
+            <nav className="absolute right-0 top-full z-50 mt-2 flex max-h-[65dvh] w-72 max-w-[calc(100vw-2rem)] flex-col gap-1 overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-[#07101d] p-2 shadow-2xl">
 
               <a
                 href="/admin/tournaments"
@@ -1907,6 +1931,22 @@ setMatchId(
               >
                 Новини
               </a>
+              {interseasonDrawEnabled && (
+                <a
+                  href="/admin/interseason-draw-preview"
+                  className="rounded-xl px-4 py-3 font-bold text-blue-300 transition hover:bg-blue-500/10"
+                >
+                  Міжсезонне жеребкування
+                </a>
+              )}
+              {interseasonMatchResultsEnabled && (
+                <a
+                  href="/admin/interseason-results"
+                  className="rounded-xl px-4 py-3 font-bold text-blue-300 transition hover:bg-blue-500/10"
+                >
+                  Міжсезонні результати
+                </a>
+              )}
               {process.env.NEXT_PUBLIC_PLAYER_ACCOUNT_LINKS_ADMIN_MENU === "true" && (
                 <a
                   href="/admin/player-accounts"
