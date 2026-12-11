@@ -137,9 +137,9 @@ function editorHarness({storage=new Map(),adminPassword,failStorage=false}={}){
  function find(type,pred=()=>true){return nodes(render()).find(n=>n.type===type&&pred(n.props));}
  function button(text){const b=find('button',p=>p.children===text);assert.ok(b,text);return b.props;}
  function queue(body,code=200){replies.push({body,code});}
- async function refresh(){queue(inventory);queue(history);await button('Отримати актуальні зображення та історію').onClick();}
+ async function refresh(inv=inventory,recent=history){queue(inv);queue(recent);await button('Отримати актуальні зображення та історію').onClick();}
  function selectDelete(){button('Видалити').onClick();}
- return {render,find,button,queue,refresh,selectDelete,calls,replies,storage};
+ return {render,find,nodes,button,queue,refresh,selectDelete,calls,replies,storage};
 }
 test('6F4C3 final actual shared editor confirms captured revision, issues receipt before single consume and never persists password or image',async()=>{
  for(const adminPassword of [undefined,'encoded-password']){
@@ -155,6 +155,19 @@ test('6F4C3 final actual shared editor lost issue or unavailable receipt persist
  const h=editorHarness();await h.refresh();h.selectDelete();h.replies.push(Error('lost issue'));await h.button('Підтвердити видалення').onClick();assert.equal(h.calls.length,3);assert.equal(h.storage.size,0);
  const uncertainIssue=editorHarness();await uncertainIssue.refresh();uncertainIssue.selectDelete();uncertainIssue.queue({status:'uncertain',intentId:id},503);await uncertainIssue.button('Підтвердити видалення').onClick();assert.equal(uncertainIssue.calls.length,3);assert.equal(uncertainIssue.storage.size,0);assert.equal(uncertainIssue.find('button',p=>p.children==='Перевірити стан'),undefined);
  const b=editorHarness({failStorage:true});await b.refresh();b.selectDelete();b.queue({status:'issued',intentId:id,expiresAt});await b.button('Підтвердити видалення').onClick();assert.equal(b.calls.length,3);b.queue({status:'cancelled',intentId:id,expiresAt});await b.button('Скасувати невикористаний намір').onClick();assert.deepEqual(JSON.parse(b.calls.at(-1).options.body),{mode:'cancel',...binding});assert.equal(b.calls.some(c=>c.options.body instanceof FormData),false);
+});
+test('10I shared image cards use accessible native upload controls and container-responsive layout',async()=>{
+ for(const adminPassword of [undefined,'encoded-password']){
+  const h=editorHarness({adminPassword});await h.refresh(inventory,{...history,total:1,receipts:[{...binding,issuedAt:now}]});
+  const all=h.nodes(h.render());const inputs=all.filter(n=>n.type==='input'&&n.props.type==='file');assert.equal(inputs.length,3);
+  assert.equal(all.filter(n=>n.type==='label').length,3);
+  for(const input of inputs){assert.match(input.props.className,/opacity-0/);assert.equal(input.props.accept,'image/png,image/jpeg,image/webp');assert.equal(input.props.disabled,false);assert.match(input.props['aria-label'],/(Замінити|Вибрати) зображення:/);}
+  assert.ok(all.some(n=>n.type==='div'&&n.props.className?.includes('grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))]')));
+  assert.ok(all.some(n=>n.type==='summary'&&n.props.className.includes('min-h-11')&&n.props.children.includes('Історія операцій (')));
+  for(const n of all.filter(n=>n.type==='button'||n.type==='label'))assert.match(n.props.className,/min-h-(11|12)/);
+  const file=new File(['png'],'my-long-emblem.png',{type:'image/png'});const target={files:[file],value:'selected'};inputs[0].props.onChange({currentTarget:target});assert.equal(target.value,'');assert.equal(h.calls.length,2);assert.ok(h.find('img',p=>p.alt==='Попередній перегляд'));assert.ok(h.find('p',p=>p.children==='my-long-emblem.png'));
+  h.button('Скасувати').onClick();assert.equal(h.find('img',p=>p.alt==='Попередній перегляд'),undefined);assert.equal(h.calls.length,2);
+ }
 });
 test('6F4C3 final Phase 9D source fences enabled; no old engine or v1 cleanup reachable from routes or new server modules',()=>{
  for(const [file,fence] of [['lib/player-image-adapters.mjs','ADMIN_CUTOVER'],['lib/player-image-admin-policy.mjs','ADMIN_IMAGE_API'],['lib/player-image-recovery-server.ts','RECOVERY_CUTOVER'],['lib/player-image-audit-server.ts','IMAGE_AUDIT']])assert.match(read(file),new RegExp(fence+'_IMPLEMENTED=true'));
