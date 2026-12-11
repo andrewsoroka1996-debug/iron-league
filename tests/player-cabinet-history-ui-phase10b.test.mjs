@@ -38,3 +38,13 @@ test('10B actual overview shows combined personal scores and distinct incomplete
  const h=harness();const current=[{key:'current',status:'finished',goalsFor:3,goalsAgainst:0}];const t=h.render('HistoricalOverview',{history,current,partial:false,profileHref:'/players/p1'});const content=text(t);assert.match(content,/Матчі\s+32/);assert.match(content,/Перемоги\s+31/);assert.match(content,/Голи\s+63:32/);assert.ok(nodes(t).some(n=>n.type==='Link'&&n.props.href==='/players/p1#player-honours'));
  const incomplete=h.render('HistoricalOverview',{history:{...history,personal:{kind:'unavailable'}},current:[],partial:true,profileHref:'/players/p1'});assert.match(text(incomplete),/Не всі джерела доступні/);
 });
+
+ test('10B.12 real tournament cards link to their own season and historical match links agree; unknown routes remain plain text',()=>{
+  const seasonal=[game(40,{href:'/divisions/1?season=3'}),game(41,{season:1,competitionKey:'season:1:division:1',href:'/divisions/1?season=1'}),game(42,{competitionKey:'season:3:unknown:',competitionLabel:'Unknown'})];
+  const coop=[game(43,{source:'coop',competitionKey:'season:3:iron-coop-cup',competitionLabel:'Iron Co-op Cup',href:'/tournaments/coop-cup?season=3'})];
+  const data={...history,personal:ready(seasonal),coop:ready(coop)};
+  const h=harness();const t=h.render('HistoricalTournaments',{history:data});
+  const links=nodes(t).filter(n=>n.type==='Link');assert.deepEqual(Array.from(links,n=>n.props.href).sort(),['/divisions/1?season=1','/divisions/1?season=3','/interseason/iron-national-cup','/tournaments/coop-cup?season=3'].sort());
+  assert.ok(nodes(t).some(n=>n.type==='article'&&text(n).includes('Unknown')));
+  const m=h.render('HistoricalMatchList',{history:data});for(const href of ['/divisions/1?season=1','/divisions/1?season=3','/tournaments/coop-cup?season=3'])assert.ok(nodes(m).some(n=>n.type==='Link'&&n.props.href===href));
+ });

@@ -58,3 +58,24 @@ test('10B history entry point follows verified linked ownership; preview is deve
 test('10B.7 preview emblem uses exactly the fixed public player server-side, after all dev/source gates, no private inventory',()=>{
  const source=readFileSync(new URL('../lib/player-cabinet-history-server.ts',import.meta.url),'utf8');const [owner,preview]=source.split('export async function loadLocalCabinetHistoryPreview');assert.doesNotMatch(owner,/supabase-admin/);assert.ok(preview.indexOf("process.env.NODE_ENV!=='development'")<preview.indexOf("import('./supabase-admin')"));assert.ok(preview.indexOf("url.origin!=='https://mrihbcbmpzenhepaglcm.supabase.co'")<preview.indexOf("import('./supabase-admin')"));assert.match(preview,/const playerId='andrew-sm'/);assert.match(preview,/supabaseAdmin\.from\('player_emblems'\)\.select\('player_id,image_path',\{count:'exact'\}\)\.eq\('player_id',playerId\)\.limit\(2\)/);assert.equal((preview.match(/supabaseAdmin\.from\(/g)||[]).length,1);assert.match(preview,/projectCabinetImages\(playerId,\{rows:data,count\},\{rows:\[\],count:0\},\{rows:\[\],count:0\},false\)/);assert.doesNotMatch(source,/\.rpc\(|\.insert\(|\.update\(|\.delete\(|\.upsert\(/);assert.doesNotMatch(preview,/auth\.|loadAuthorizedImageInventory|il_player_image_operations|il_player_profile_images/);
 });
+
+ test('10B.12 exact archive URLs cover all audited seasonal competition types and never invent unknown destinations',()=>{
+  const check=(season,competition,division,expected)=>{
+    const [g]=projectHistoricalSeason([row({season,competition,division})],'p1',season);
+    assert.equal(g.href,expected);
+    if(expected){const route=expected.split('?')[0];assert.ok(readFileSync(new URL('../app'+route+'/page.tsx',import.meta.url),'utf8').includes('searchParams'));}
+  };
+  for(const season of [1,2,3]){
+    for(let division=1;division<=(season===1?3:4);division++)check(season,'division',division,`/divisions/${division}?season=${season}`);
+    for(let division=1;division<=(season===3?4:3);division++)check(season,`division-${division}-cup`,null,`/tournaments/division-cups?season=${season}`);
+    for(const c of ['champions-league','europa-league','european-super-cup'])check(season,c,null,`/tournaments/${c}?season=${season}`);
+    for(const c of ['qualification','season-qualification'])check(season,c,null,`/tournaments/qualification?season=${season}`);
+    check(season,'unknown-competition',null,null);check(season,'constructor',null,null);
+  }
+  check(3,'conference-league',null,'/tournaments/conference-league?season=3');
+  check(2,'associations-cup',null,'/tournaments/associations?season=2#cup');check(3,'associations-cup',null,'/tournaments/associations?season=3#cup');
+  check(3,'associations-league',null,'/tournaments/associations?season=3#league');
+  check(1,'associations-cup',null,null);check(1,'division',4,null);check(2,'conference-league',null,null);check(2,'division-4-cup',null,null);
+  assert.equal(projectHistoricalCoop(roster,[teamRow()],'p1',3)[0].href,'/tournaments/coop-cup?season=3');
+  assert.ok(projectHistoricalArchive(archive.events,archive.events[0].participants[0].playerId).tournaments.every(t=>t.href===`/interseason/${t.key.slice(8)}`));
+ });
