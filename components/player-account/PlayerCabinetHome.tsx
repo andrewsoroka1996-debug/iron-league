@@ -6,6 +6,8 @@ import PlayerCabinetEvents from './PlayerCabinetEvents';
 import PlayerCabinetImages from './PlayerCabinetImages';
 import PlayerCabinetProgress from './PlayerCabinetProgress';
 import PlayerCabinetWorkspace from './PlayerCabinetWorkspace';
+import {HistoricalOverview,HistoryTabs,HistoricalTournaments} from './PlayerCabinetHistory';
+import type {CabinetHistory} from '../../lib/player-cabinet-history.mjs';
 import {PlayerResultHistoryV2} from './PlayerResultV2';
 import { calendarProgress, competitionProgress } from '../../lib/player-cabinet-progress.mjs';
 import type { CabinetImages } from '../../lib/player-cabinet-images.mjs';
@@ -26,10 +28,30 @@ const stateLabels: Record<CabinetEvent['state'], string> = {
   playing: 'Є заплановані матчі', waiting: 'Очікується визначення пари',
 };
 
+
+function InterseasonCards({items}:{items:CabinetEvent[]}) {
+  return <div className="grid gap-3 md:grid-cols-2">
+              {items.map(event => (
+                <article key={event.id} className="rounded-xl border border-white/10 bg-white/5 p-4">
+                  <p className="text-xs text-blue-200">{event.eventStatus === 'active' ? 'Триває' : 'Завершено'}</p>
+                  <h3 className="mt-1 font-bold">{event.title}</h3>
+                  <p className="mt-2 text-sm text-white/80">{stateLabels[event.state]}</p>
+                  {(event.state === 'playing' || event.state === 'waiting') && event.currentTies.map(tie => (
+                    <p key={tie.tieKey} className="mt-1 text-sm text-blue-200">{tieLabel(tie)}{tie.status === 'waiting' ? ' · Очікується пара' : ''}</p>
+                  ))}
+                  <p className="mt-2 text-sm text-white/70">Матчів заплановано: {event.scheduled} · Підтверджено: {event.approved}</p>
+                  <Link href={`/interseason/${encodeURIComponent(event.slug)}`} className="mt-3 inline-flex text-sm font-semibold text-blue-300 hover:text-blue-200">Переглянути турнір →</Link>
+                </article>
+              ))}
+  </div>;
+}
+
 /** Owner-verified workspace; reuse loaded data, real actions and existing feature gates. */
-export default function PlayerCabinetHome({ nickname, profileHref, interseason, seasonal, teams, playerId, images, resultsEnabled=false, interseasonSubmissionEnabled=false }: {
-  nickname: string; profileHref: string; interseason: CabinetInterseason; seasonal: CabinetSeason; teams: CabinetTeams; playerId:string; images:CabinetImages; resultsEnabled?:boolean; interseasonSubmissionEnabled?:boolean;
+export default function PlayerCabinetHome({ nickname, profileHref, interseason, seasonal, teams, playerId, images, history, preview=false, resultsEnabled=false, interseasonSubmissionEnabled=false }: {
+  nickname: string; profileHref: string; interseason: CabinetInterseason; seasonal: CabinetSeason; teams: CabinetTeams; playerId:string; images:CabinetImages; history?:CabinetHistory; preview?:boolean; resultsEnabled?:boolean; interseasonSubmissionEnabled?:boolean;
 }) {
+  // A visual preview cannot mount any private actions even if a caller passes a true flag.
+  if(preview){resultsEnabled=false;interseasonSubmissionEnabled=false;}
   const games = combineCabinetGames(seasonal,interseason);
   const digest = cabinetEventDigest(games,Date.now());
   const progress=calendarProgress(games);
@@ -37,8 +59,23 @@ export default function PlayerCabinetHome({ nickname, profileHref, interseason, 
   const hasGames=seasonal.kind === 'ready' || interseason.kind === 'ready';
   const partial=seasonal.kind !== 'ready' || interseason.kind !== 'ready';
   const unavailable=<section className="rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5"><p role="status" className="text-sm text-amber-200">Дані особистих матчів ще не підключено або вони тимчасово недоступні.</p></section>;
-  return <PlayerCabinetWorkspace nickname={nickname} profileHref={profileHref} panels={{
+  const currentMatches=hasGames?<PlayerCabinetMatches games={games} partial={seasonal.kind !== 'ready' || interseason.kind !== 'ready'} resultPlayerId={resultsEnabled?playerId:undefined} nickname={nickname} interseasonSubmissionEnabled={interseasonSubmissionEnabled} />:unavailable;
+  const currentResults=<>
+    <section className="space-y-2 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-4 sm:p-5">
+      <h3 className="text-xl font-black">Подання результатів</h3>
+      <p className="text-sm text-slate-300">Тут зберігаються ваші заявки, їхні статуси, рішення адміністрації та історія повторних подань.</p>
+      <p className="text-sm text-slate-300">Усі офіційні рахунки, включно з внесеними адміністрацією, доступні в розділі «Мої матчі».</p>
+      <a href="#cabinet-section-matches" className="inline-flex min-h-11 items-center text-sm font-semibold text-blue-300">Перейти до моїх матчів →</a>
+    </section>
+    {resultsEnabled?<><PlayerResultHistoryV2 playerId={playerId}/></>:<section className="rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-4 sm:p-5"><h3 className="text-lg font-bold">Мої заявки та історія версій</h3><p className="mt-2 text-sm text-slate-300">{preview?'У локальному перегляді приватні заявки не завантажуються.':'Подання результатів наразі недоступне.'}</p></section>}
+  </>;
+  const emblemUrl=images.kind==='ready'?images.slots.find(s=>s.slot==='emblem')?.url:null;
+  const activeEvents=interseason.kind==='ready'?interseason.events.filter(event=>event.eventStatus==='active'):[];
+  const completedEvents=interseason.kind==='ready'?interseason.events.filter(event=>event.eventStatus==='completed'):[];
+  return <PlayerCabinetWorkspace nickname={nickname} profileHref={profileHref} emblemUrl={emblemUrl} preview={preview} panels={{
     overview:<>
+      {history&&<HistoricalOverview history={history} current={games} partial={partial} profileHref={profileHref}/>}
+      {history&&<h3 className="px-1 text-sm font-bold text-slate-300">Поточний календар</h3>}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
         {[
           {label:'Заплановано',value:progress.scheduled,color:'text-blue-200'},
@@ -61,8 +98,14 @@ export default function PlayerCabinetHome({ nickname, profileHref, interseason, 
         <a href="#cabinet-section-tournaments" className="inline-flex min-h-11 items-center text-sm font-semibold text-blue-300">Усі мої турніри та командні змагання →</a>
       </section>
     </>,
-    matches:hasGames?<PlayerCabinetMatches games={games} partial={seasonal.kind !== 'ready' || interseason.kind !== 'ready'} resultPlayerId={resultsEnabled?playerId:undefined} nickname={nickname} interseasonSubmissionEnabled={interseasonSubmissionEnabled} />:unavailable,
+    matches:history?<HistoryTabs history={history} preferHistory={preview||(hasGames&&games.length===0)}>{currentMatches}</HistoryTabs>:currentMatches,
     tournaments:<>
+        <section className="space-y-4 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5">
+          <h2 className="text-xl font-bold">Поточні міжсезонні турніри</h2>
+          {interseason.kind === 'not-ready' && <p className="text-sm text-white/70">Міжсезонні дані ще не підключено до кабінету.</p>}
+          {interseason.kind === 'unavailable' && <p role="status" className="text-sm text-amber-200">Не вдалося завантажити актуальні турніри. Оновіть сторінку пізніше.</p>}
+          {interseason.kind === 'ready' && (activeEvents.length===0?<p className="text-sm text-white/70">Немає підтвердженої участі в поточних міжсезонних турнірах.</p>:InterseasonCards({items:activeEvents}))}
+        </section>
         <section className="space-y-3 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5">
           <h2 className="text-xl font-bold">Мої сезонні змагання · Сезон {seasonal.season}</h2>
           {seasonal.kind === 'not-ready' && <p className="text-sm text-white/70">Сезонні дані ще не підключено.</p>}
@@ -75,35 +118,14 @@ export default function PlayerCabinetHome({ nickname, profileHref, interseason, 
           <p className="text-xs text-white/60">Показано лише змагання, де вже є особисті матчі. Командна участь показана окремо. Майбутні особисті змагання без підтверджених пар тут не відображаються.</p>
         </section>
         <PlayerCabinetTeams teams={teams} season={seasonal.season} />
-        <section className="space-y-4 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5">
-          <h2 className="text-xl font-bold">Мої міжсезонні турніри</h2>
-          {interseason.kind === 'not-ready' && <p className="text-sm text-white/70">Міжсезонні дані ще не підключено до кабінету.</p>}
-          {interseason.kind === 'unavailable' && <p role="status" className="text-sm text-amber-200">Не вдалося завантажити актуальні турніри. Оновіть сторінку пізніше.</p>}
-          {interseason.kind === 'ready' && (interseason.events.length === 0 ? (
-            <p className="text-sm text-white/70">Немає підтвердженої участі в опублікованих турнірах Double Elimination.</p>
-          ) : (
-            <div className="grid gap-3 md:grid-cols-2">
-              {interseason.events.map(event => (
-                <article key={event.id} className="rounded-xl border border-white/10 bg-white/5 p-4">
-                  <p className="text-xs text-blue-200">{event.eventStatus === 'active' ? 'Триває' : 'Завершено'}</p>
-                  <h3 className="mt-1 font-bold">{event.title}</h3>
-                  <p className="mt-2 text-sm text-white/80">{stateLabels[event.state]}</p>
-                  {(event.state === 'playing' || event.state === 'waiting') && event.currentTies.map(tie => (
-                    <p key={tie.tieKey} className="mt-1 text-sm text-blue-200">{tieLabel(tie)}{tie.status === 'waiting' ? ' · Очікується пара' : ''}</p>
-                  ))}
-                  <p className="mt-2 text-sm text-white/70">Матчів заплановано: {event.scheduled} · Підтверджено: {event.approved}</p>
-                  <Link href={`/interseason/${encodeURIComponent(event.slug)}`} className="mt-3 inline-flex text-sm font-semibold text-blue-300 hover:text-blue-200">Переглянути турнір →</Link>
-                </article>
-              ))}
-            </div>
-          ))}
-        </section>
+        {completedEvents.length>0&&<section className="space-y-4 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5"><h2 className="text-xl font-bold">Завершені міжсезонні турніри</h2>{InterseasonCards({items:completedEvents})}</section>}
+        {history&&<HistoricalTournaments history={history}/>}
     </>,
-    results:resultsEnabled?<><PlayerResultHistoryV2 playerId={playerId}/>{hasGames?<PlayerCabinetMatches games={games.filter(game=>game.status==='finished')} partial={partial} resultsOnly/>:unavailable}</>:hasGames?<PlayerCabinetMatches games={games.filter(game=>game.status==='finished')} partial={partial} resultsOnly/>:unavailable,
+    results:currentResults,
     profile:<>
-      <section className="space-y-2 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5"><h3 className="text-lg font-bold">{nickname}</h3><p className="text-sm text-emerald-300">Профіль підтверджено</p><Link href={profileHref} className="inline-flex min-h-11 items-center text-sm font-semibold text-blue-300">Відкрити публічний профіль →</Link></section>
-      {images.kind==='not-ready'?<section className="rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5"><p className="text-sm text-white/70">Редагування емблеми, ігрового профілю та основного складу ще не підключено.</p></section>:<PlayerCabinetImages key={playerId} playerId={playerId} images={images} />}
+      <section className="space-y-2 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5"><h3 className="text-lg font-bold">{nickname}</h3><p className="text-sm text-emerald-300">{preview?'Локальний перегляд':'Профіль підтверджено'}</p><Link href={profileHref} className="inline-flex min-h-11 items-center text-sm font-semibold text-blue-300">Відкрити публічний профіль →</Link></section>
+      {preview?<section className="rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5 text-sm text-white/70">У локальному перегляді редагування зображень недоступне.</section>:images.kind==='not-ready'?<section className="rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5"><p className="text-sm text-white/70">Редагування емблеми, ігрового профілю та основного складу ще не підключено.</p></section>:<PlayerCabinetImages key={playerId} playerId={playerId} images={images} />}
     </>,
-    settings:<section className="space-y-3 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5"><h3 className="text-lg font-bold">Стан акаунта</h3><p className="text-sm text-emerald-300">Discord і прив’язку профілю підтверджено.</p><p className="text-sm text-white/70">Підтверджений профіль: {nickname}</p><PublicDiscordSignOut /></section>,
+    settings:<section className="space-y-3 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5"><h3 className="text-lg font-bold">Стан акаунта</h3><p className="text-sm text-emerald-300">{preview?'Локальний перегляд без авторизації.':'Discord і прив’язку профілю підтверджено.'}</p><p className="text-sm text-white/70">{preview?'Профіль для перегляду:':'Підтверджений профіль:'} {nickname}</p>{!preview&&<PublicDiscordSignOut />}</section>,
   }}/>;
 }

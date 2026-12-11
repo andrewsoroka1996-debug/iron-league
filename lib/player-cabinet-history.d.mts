@@ -1,0 +1,17 @@
+import type {SeasonCabinetRow} from './player-cabinet-season.mjs';
+import type {CoopRosterRow} from './player-cabinet-teams.mjs';
+import type {HistoricalEvent} from './interseason-history.mjs';
+import type {CareerStats} from './player-interseason-stats.mjs';
+export const HISTORICAL_SEASONS:readonly number[];
+export type HistoricalCabinetGame={key:string;source:'season'|'coop'|'archive';season:number|null;competitionKey:string;competitionLabel:string;opponentId:string;opponentName:string;home:boolean;stage:string|null;groupName:string|null;round:number|null;leg:number|null;playedAt:string|null;status:'finished'|'unplayed'|'closed_unplayed';goalsFor:number|null;goalsAgainst:number|null;isTiebreak:boolean;href:string|null;teamName:string|null;partnerName:string|null};
+export type HistoricalCabinetTournament={key:string;title:string;href:string;season:null;matches:number;award:'champion'|'finalist'|null};
+type Missing={kind:'unavailable'|'not-ready'};
+type Ready={kind:'ready';games:HistoricalCabinetGame[];stats:CareerStats};
+export type CabinetHistory={personal:Ready|Missing;coop:Ready|Missing;archive:(Ready&{tournaments:HistoricalCabinetTournament[]})|Missing};
+type ReadResult<T>={rows:T[];count:number|null};
+export type HistoryReaders={personal:(season:number,id:string)=>Promise<ReadResult<SeasonCabinetRow>>;coopRoster:(season:number)=>Promise<ReadResult<CoopRosterRow>>;coopGames:(season:number)=>Promise<ReadResult<SeasonCabinetRow>>;archive:()=>Promise<HistoricalEvent[]|null>};
+export function summarizeHistoricalGames(games:readonly Pick<HistoricalCabinetGame,'key'|'status'|'goalsFor'|'goalsAgainst'>[]):CareerStats;
+export function projectHistoricalSeason(rows:readonly SeasonCabinetRow[],playerId:string,season:number,names?:ReadonlyMap<string,string>):HistoricalCabinetGame[];
+export function projectHistoricalCoop(roster:readonly CoopRosterRow[],rows:readonly SeasonCabinetRow[],playerId:string,season:number,names?:ReadonlyMap<string,string>):HistoricalCabinetGame[];
+export function projectHistoricalArchive(events:readonly HistoricalEvent[],playerId:string,names?:ReadonlyMap<string,string>):{games:HistoricalCabinetGame[];tournaments:HistoricalCabinetTournament[]};
+export function loadCabinetHistory(playerId:string,readers:HistoryReaders,names?:ReadonlyMap<string,string>):Promise<CabinetHistory>;

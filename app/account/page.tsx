@@ -94,13 +94,15 @@ export default async function PlayerAccountHomePage() {
     const { loadVerifiedCabinetSeason } = await import("../../lib/player-cabinet-season-server");
     const { loadVerifiedCabinetTeams } = await import("../../lib/player-cabinet-teams-server");
     const { loadVerifiedCabinetImages } = await import("../../lib/player-cabinet-images-server");
-    const [interseason, seasonal, teams, images] = await Promise.all([
+    const { loadVerifiedCabinetHistory } = await import("../../lib/player-cabinet-history-server");
+    const [interseason, seasonal, teams, images, history] = await Promise.all([
       loadVerifiedCabinetInterseason(state.playerId),
       loadVerifiedCabinetSeason(state.playerId),
       loadVerifiedCabinetTeams(state.playerId),
       loadVerifiedCabinetImages(state.playerId),
+      loadVerifiedCabinetHistory(state.playerId),
     ]);
-    return <PlayerCabinetHome nickname={state.nickname} profileHref={state.href} interseason={interseason} seasonal={seasonal} teams={teams} playerId={state.playerId} images={images} resultsEnabled={resultV2Enabled(process.env)} interseasonSubmissionEnabled={interseasonResultsEnabled(process.env)} />;
+    return <PlayerCabinetHome nickname={state.nickname} profileHref={state.href} interseason={interseason} seasonal={seasonal} teams={teams} playerId={state.playerId} images={images} history={history} resultsEnabled={resultV2Enabled(process.env)} interseasonSubmissionEnabled={interseasonResultsEnabled(process.env)} />;
   }
   const newApplicationsAvailable = profileApplicationsEnabled();
   const existingApplicationsAvailable = existingPlayerApplicationsEnabled(

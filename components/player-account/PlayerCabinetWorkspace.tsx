@@ -2,6 +2,7 @@
 
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import Link from 'next/link';
+import PlayerEmblem from '../PlayerEmblem';
 
 const sections = [
   {id:'overview',label:'Огляд',short:'Огляд',path:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'},
@@ -27,7 +28,7 @@ function Glyph({path}:{path:string}){
 }
 
 /** Presentation only. Server-rendered panels stay mounted so in-flight image work and filters survive section switches. */
-export default function PlayerCabinetWorkspace({nickname,profileHref,panels}:{nickname:string;profileHref:string;panels:Panels}){
+export default function PlayerCabinetWorkspace({nickname,profileHref,panels,emblemUrl,preview=false}:{nickname:string;profileHref:string;panels:Panels;emblemUrl?:string|null;preview?:boolean}){
   const [active,setActive]=useState<SectionId>('overview');
   const [moreOpen,setMoreOpen]=useState(false);
   const moreButton=useRef<HTMLButtonElement>(null);
@@ -67,11 +68,11 @@ export default function PlayerCabinetWorkspace({nickname,profileHref,panels}:{ni
     <div className="mx-auto grid max-w-7xl min-w-0 gap-5 lg:grid-cols-[240px_minmax(0,1fr)] lg:items-start">
       <aside className="min-w-0 rounded-2xl border border-blue-400/20 bg-[#0a1322] p-4 lg:sticky lg:top-4">
         <div className="flex min-w-0 items-center gap-3 lg:flex-col lg:items-start">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-blue-400/25 bg-[#18304b] text-blue-200 lg:size-16"><Glyph path={sections[4].path}/></div>
+          <PlayerEmblem nickname={nickname} initials={Array.from(nickname).slice(0,2).join('').toUpperCase()} src={emblemUrl} variant="profile"/>
           <div className="min-w-0">
             <p className="text-[10px] font-bold uppercase tracking-widest text-blue-300">Особистий кабінет</p>
             <h1 className="mt-1 break-words text-xl font-black sm:text-2xl">{nickname}</h1>
-            <p className="mt-1 text-xs font-semibold text-emerald-300">Профіль підтверджено</p>
+            <p className="mt-1 text-xs font-semibold text-emerald-300">{preview?'Локальний перегляд':'Профіль підтверджено'}</p>
           </div>
         </div>
         <nav aria-label="Розділи кабінету" className="mt-5 hidden space-y-1 lg:block">{sections.map(s=>navLink(s))}</nav>
