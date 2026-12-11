@@ -26,8 +26,8 @@ test('legacy test-only SQL stays unchanged; v2 functions remain revoked until ap
  const v2=read('sql/REVIEW-ONLY-player-results-phase7a-forward.sql');assert.match(v2,/FROM PUBLIC,anon,authenticated,service_role,supabase_auth_admin/);assert.doesNotMatch(v2,/GRANT EXECUTE/i);
 });
 test('only verified cabinet mounts new form; old profile links to cabinet without old writer',()=>{
- const panel=read('components/player-account/PlayerAccountPanel.tsx'),owner=read('lib/player-account-ownership-server.ts');
- assert.doesNotMatch(panel,/<PlayerResultSubmissionForm|setIsOwner/);assert.match(panel,/href="\/account#cabinet-section-matches"/);
+ const panel=read('components/player-account/PlayerCabinetOwnerLink.tsx'),owner=read('lib/player-account-ownership-server.ts');
+ assert.doesNotMatch(panel,/<PlayerResultSubmissionForm|setIsOwner/);assert.match(panel,/href="\/account"/);
  assert.match(owner,/authUserId: authData\.user\.id/);
  assert.match(read('components/player-account/PlayerCabinetMatches.tsx'),/!resultsOnly&&resultPlayerId&&nickname&&<PlayerResultV2/);
  assert.match(read('app/account/page.tsx'),/resultsEnabled=\{resultV2Enabled\(process.env\)\}/);

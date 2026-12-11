@@ -25,10 +25,10 @@ test("only validated dynamic public profile IDs extend the owner policy", () => 
   assert.match(source, /knownPlayerIds: validatedPlayerIds/);
 });
 
-test("player page mounts private panel only behind existing accounts gate", () => {
+test("player page mounts owner shortcut only behind existing accounts gate", () => {
   const source = file("app/players/[id]/page.tsx");
   assert.match(source, /playerAccountsEnabled\(process\.env\.PLAYER_ACCOUNTS_ENABLED\) && \(/);
-  assert.match(source, /<PlayerAccountPanel key=\{playerId\} playerId=\{playerId\} \/>/);
+  assert.match(source, /<PlayerCabinetOwnerLink key=\{playerId\} playerId=\{playerId\} \/>/);
   assert.doesNotMatch(source, /player\.source === "legacy" && playerAccountsEnabled/);
 });
 

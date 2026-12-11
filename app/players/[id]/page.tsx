@@ -3,7 +3,7 @@ import PlayerEmblem from "../../../components/PlayerEmblem";
 import { getPlayerEmblemUrls } from "../../../lib/player-emblem-urls";
 import SiteHeader from "../../../components/public/SiteHeader";
 import SiteFooter from "../../../components/public/SiteFooter";
-import PlayerAccountPanel from "../../../components/player-account/PlayerAccountPanel";
+import PlayerCabinetOwnerLink from "../../../components/player-account/PlayerCabinetOwnerLink";
 import { playerAccountsEnabled } from "../../../lib/player-account-access-policy";
 import ProfileViewSwitch from "./ProfileViewSwitch";
 import HonourTrophyIcon from "./HonourTrophyIcon";
@@ -2184,7 +2184,7 @@ export default async function PlayerPage({
 
       {/* PLAYER ACCOUNT / guarded until explicitly enabled */}
       {playerAccountsEnabled(process.env.PLAYER_ACCOUNTS_ENABLED) && (
-        <PlayerAccountPanel key={playerId} playerId={playerId} />
+        <PlayerCabinetOwnerLink key={playerId} playerId={playerId} />
       )}
 
       <PlayerPublicImages key={player.id} images={publicImages} />

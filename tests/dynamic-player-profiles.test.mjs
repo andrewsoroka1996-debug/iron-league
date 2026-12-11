@@ -42,7 +42,7 @@ test("historical profile data flow untouched, dynamic profiles show separate emp
   assert.match(page, /player\.source === "dynamic" \? \(/);
   assert.match(page, /<NewPlayerPublicProfile nickname=\{player\.nickname\}/);
   assert.match(page, /<PlayerProfileData playerId=\{playerId\} season=\{season\}/);
-  assert.match(page, /playerAccountsEnabled\(process\.env\.PLAYER_ACCOUNTS_ENABLED\) && \(\s*<PlayerAccountPanel key=\{playerId\} playerId=\{playerId\}/);
+  assert.match(page, /playerAccountsEnabled\(process\.env\.PLAYER_ACCOUNTS_ENABLED\) && \(\s*<PlayerCabinetOwnerLink key=\{playerId\} playerId=\{playerId\}/);
   assert.doesNotMatch(page, /player\.source === "legacy" && playerAccountsEnabled/);
   assert.match(newcomer, /Матчів/);
   assert.match(newcomer, /Трофеїв/);
