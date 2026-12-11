@@ -81,7 +81,7 @@ export async function listDynamicPlayers(): Promise<PublicPlayer[]> {
 }
 
 /** Static players always win. New profiles can only resolve when enabled. */
-export async function resolvePublicPlayer(playerId: string): Promise<PublicPlayer | null> {
+export async function resolvePublicPlayer(playerId: string, options?: { strict?: boolean }): Promise<PublicPlayer | null> {
   const legacy = players.find((p) => p.id === playerId);
   if (legacy) {
     return { id: legacy.id, nickname: legacy.nickname, account: legacy.account ?? null, source: "legacy" };
@@ -96,6 +96,8 @@ export async function resolvePublicPlayer(playerId: string): Promise<PublicPlaye
     if (error) throw new Error(`Player profile lookup failed: ${error.code || "query error"}`);
     return data ? fromDatabase(data as NewPlayerRow) : null;
   } catch (error) {
+    // Claims need to distinguish lookup failure from a missing profile.
+    if (options?.strict) throw error;
     // A missing new table must not interfere with existing static profiles.
     console.error("DYNAMIC PLAYER PROFILE ERROR:", error);
     return null;

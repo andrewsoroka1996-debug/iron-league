@@ -57,7 +57,7 @@ export default function ExistingPlayerLinkForm({ players }: { players: PlayerOpt
     const result = await response.json().catch(() => ({})) as ApiResult;
     if (!response.ok) {
       if (response.status === 401 || response.status === 403) {
-        throw new Error("Спочатку потрібно увійти через Discord. Публічний Discord-вхід ще не відкрито.");
+        throw new Error("Спочатку потрібно увійти через Discord.");
       }
       throw new Error(result.error || `Помилка запиту: HTTP ${response.status}`);
     }
@@ -124,7 +124,7 @@ export default function ExistingPlayerLinkForm({ players }: { players: PlayerOpt
         <p className="text-xs font-bold uppercase tracking-widest text-blue-300">IRON LEAGUE · АКАУНТ ГРАВЦЯ</p>
         <h1 className="mt-3 text-2xl font-black sm:text-3xl">Це мій профіль</h1>
         <p className="mt-2 text-sm text-white/70">
-          Якщо ви вже брали участь в Iron League, знайдіть свій історичний профіль та подайте
+          Якщо у вас уже є профіль Iron League, знайдіть його та подайте
           заявку на прив'язку Discord. Сам Discord-нік не підтверджує право власності:
           рішення ухвалює адміністратор.
         </p>
@@ -172,7 +172,7 @@ export default function ExistingPlayerLinkForm({ players }: { players: PlayerOpt
             placeholder="Введіть свій нік в Iron League" />
         </label>
         <label className="block text-sm font-semibold">
-          Оберіть свій історичний профіль
+          Оберіть свій наявний профіль
           <select required value={playerId} onChange={(event) => setPlayerId(event.target.value)}
             className="mt-2 w-full rounded-xl border border-white/20 bg-[#030711] px-4 py-3 text-white outline-none focus:border-blue-400">
             <option value="">{options.length ? "Оберіть гравця" : "Нічого не знайдено"}</option>

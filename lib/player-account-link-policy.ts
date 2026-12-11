@@ -11,6 +11,12 @@ export type LinkRequestDecision =
   | "pending_exists"
   | "allowed";
 
+/** Archive-only identities are not eligible for account ownership. */
+export function isLinkablePlayerId(value: unknown): value is string {
+  return typeof value === "string" && value.length > 0 && value.length <= 128 &&
+    value !== "jackson-ua89";
+}
+
 export function decideLinkRequest(input: {
   enabled: boolean;
   verifiedUserId: string | null;
@@ -23,7 +29,7 @@ export function decideLinkRequest(input: {
   if (!input.enabled) return "disabled";
   if (!input.verifiedUserId) return "unauthenticated";
   if (!input.hasVerifiedDiscordIdentity) return "discord_required";
-  if (!input.knownPlayerIds.has(input.requestedPlayerId)) return "invalid_profile";
+  if (!isLinkablePlayerId(input.requestedPlayerId) || !input.knownPlayerIds.has(input.requestedPlayerId)) return "invalid_profile";
   if (input.existingApprovedLink) return "already_linked";
   if (input.hasPendingRequest) return "pending_exists";
   return "allowed";

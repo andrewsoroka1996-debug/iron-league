@@ -4,7 +4,7 @@ import { adminPasswordMatches } from "./admin-password-server";
 import { createRequestSession } from "./player-session-server";
 import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
-import { players } from "../data/players";
+import { resolvePublicPlayer } from "./dynamic-player-profiles-server";
 import { ACCOUNT_JSON_MAX_BYTES, checkAccountPost, readAccountJson } from "./player-account-request-policy";
 import { applicationWriteFailure, confirmedApplicationDiscord } from "./player-application-decision-policy";
 import { getDiscordProviderId } from "./discord-identity-provider-id";
@@ -14,6 +14,7 @@ import {
 } from "./player-account-access-policy";
 import {
   decideLinkRequest,
+  isLinkablePlayerId,
   parseAdminLinkAction,
 } from "./player-account-link-policy";
 
@@ -27,7 +28,6 @@ export const dynamicLinkApplicationsEnabled = () =>
     process.env.IRON_LEAGUE_EXISTING_PLAYER_APPLICATIONS_ENABLED,
   );
 
-const knownPlayerIds = new Set(players.map((player) => player.id));
 const errorText = "Не вдалося виконати операцію. Перевірте налаштування або зверніться до організатора.";
 
 function respond(body: Record<string, unknown>, status: number) {
@@ -90,9 +90,15 @@ export async function handlePlayerLinkRequest(request: NextRequest, method: "GET
     const body = parsed.value;
     if (!body || typeof body !== "object") return reply({ error: "Невірні дані заявки" }, 400);
     const playerId = (body as Record<string, unknown>).playerId;
-    if (typeof playerId !== "string" || playerId.length > 128 || !knownPlayerIds.has(playerId)) {
+    if (!isLinkablePlayerId(playerId)) {
       return reply({ error: "Профіль гравця не знайдено" }, 404);
     }
+
+    const target = await resolvePublicPlayer(playerId, { strict: true });
+    if (!target || target.id !== playerId) {
+      return reply({ error: "Профіль гравця не знайдено" }, 404);
+    }
+    const knownPlayerIds = new Set([target.id]);
 
     // Both application types are mutually exclusive while pending. The
     // newcomer endpoint already checks for pending legacy link requests.
@@ -218,12 +224,14 @@ export async function handleAdminLinkRequest(request: NextRequest) {
     if (!pendingRequest || pendingRequest.status !== "pending") {
       return respond({ error: "Заявка не знайдена або вже розглянута" }, 409);
     }
-    if (action.action === "approve" && (!knownPlayerIds.has(pendingRequest.player_id) ||
-        action.expectedPlayerId !== pendingRequest.player_id)) {
-      return respond({ error: "Профіль відсутній у довіднику гравців" }, 409);
-    }
-
     if (action.action === "approve") {
+      if (!isLinkablePlayerId(pendingRequest.player_id) || action.expectedPlayerId !== pendingRequest.player_id) {
+        return respond({ error: "Профіль відсутній у довіднику гравців" }, 409);
+      }
+      const target = await resolvePublicPlayer(pendingRequest.player_id, { strict: true });
+      if (!target || target.id !== pendingRequest.player_id) {
+        return respond({ error: "Профіль відсутній у довіднику гравців" }, 409);
+      }
       const { data: authRecord, error: userError } = await admin.auth.admin.getUserById(pendingRequest.auth_user_id);
       const current = userError ? null : getDiscordProviderId(authRecord.user?.identities?.find((identity) => identity.provider === "discord"));
       if (!confirmedApplicationDiscord(pendingRequest.discord_user_id, current, action.expectedDiscordId)) {

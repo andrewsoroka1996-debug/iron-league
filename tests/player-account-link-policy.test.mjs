@@ -47,3 +47,7 @@ test("rejection requires meaningful reason", () => {
   assert.equal(parseAdminLinkAction({ action: "reject", requestId: "b0136af4-f070-4bd5-b015-70d8c30ee4e3", reason: "no" }), null);
   assert.equal(parseAdminLinkAction({ action: "reject", requestId: "b0136af4-f070-4bd5-b015-70d8c30ee4e3", reason: "Недостатньо підтверджень" })?.action, "reject");
 });
+
+ test("10C archive-only ID stays unclaimable even if incorrectly included in catalog", () => {
+  assert.equal(decideLinkRequest({ ...base, requestedPlayerId: "jackson-ua89", knownPlayerIds: new Set(["jackson-ua89"]) }), "invalid_profile");
+});

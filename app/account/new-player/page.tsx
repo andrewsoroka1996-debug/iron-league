@@ -17,7 +17,7 @@ export default function NewPlayerApplicationPage() {
           process.env.IRON_LEAGUE_EXISTING_PLAYER_APPLICATIONS_ENABLED,
         ) && (
           <p className="mt-6 text-sm text-white/65">
-            Уже маєте історичний профіль Iron League?{" "}
+            Уже маєте профіль Iron League?{" "}
             <a href="/account/link-player" className="font-semibold text-blue-300 underline hover:text-blue-200">
               Подайте заявку на його прив'язку до Discord
             </a>.
