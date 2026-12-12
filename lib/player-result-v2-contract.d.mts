@@ -1,6 +1,8 @@
 import type {ResultTarget,ResultDraft,ResultState,ResultSnapshot} from './player-result-request-v2.mjs';
 import type {CabinetGame} from './player-cabinet-season.mjs';
 export function parseResultTargetKey(key:unknown):ResultTarget|null;
+export const RESULT_COMMENT_MAX_LENGTH:1000;
+export function validResultComment(value:unknown):value is string;
 export function validResultReason(reason:unknown):reason is string;
 export function parseResultDraft(raw:unknown):ResultDraft|null;
 export function resultUuid(value:unknown):value is string;

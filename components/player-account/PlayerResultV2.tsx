@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState} from 'react';
 import type {CabinetGame} from '../../lib/player-cabinet-season.mjs';
 import type {ResultDraft,ResultReceipt,ResultSnapshot} from '../../lib/player-result-request-v2.mjs';
-import {parseResultDraft,resultCardKey,resultSnapshotMatches,validResultReason,resultUuid,RESULT_STATE_LABELS,type OwnerResultCommand} from '../../lib/player-result-v2-contract.mjs';
+import {parseResultDraft,resultCardKey,resultSnapshotMatches,validResultReason,RESULT_COMMENT_MAX_LENGTH,resultUuid,RESULT_STATE_LABELS,type OwnerResultCommand} from '../../lib/player-result-v2-contract.mjs';
 
 import {prepareResultEvidenceFile as prepareFile} from '../../lib/result-evidence-browser';
 const button='min-h-11 rounded-md border border-blue-400/40 px-3 py-2 text-sm font-semibold text-blue-200 disabled:opacity-50';
@@ -17,13 +17,13 @@ function PreparedEvidence({file}:{file:File}){
  useEffect(()=>{const next=URL.createObjectURL(file);setUrl(next);return ()=>URL.revokeObjectURL(next);},[file]);
  return url?<a href={url} target="_blank" rel="noopener noreferrer" className="block text-sm text-blue-200 underline">Перевірити підготовлений скриншот</a>:null;
 }
-type Editor={target:ResultSnapshot|null;receipt:ResultReceipt|null;ga:string;gb:string;reason:string;file:File|null;without:boolean;note:string};
-const blank=():Editor=>({target:null,receipt:null,ga:'',gb:'',reason:'',file:null,without:false,note:''});
+type Editor={target:ResultSnapshot|null;receipt:ResultReceipt|null;ga:string;gb:string;reason:string;comment:string;file:File|null;without:boolean;note:string};
+const blank=():Editor=>({target:null,receipt:null,ga:'',gb:'',reason:'',comment:'',file:null,without:false,note:''});
 const score=(n:string)=>/^\d{1,2}$/.test(n)?Number(n):NaN;
 function draftFor(e:Editor):ResultDraft|null{
  if(!e.target||e.target.busy||(e.target.pending&&!e.target.previousId))return null;
  if(e.without?!validResultReason(e.reason.trim()):!e.file)return null;
- return parseResultDraft({key:e.target.key,generation:e.target.generation,playerA:e.target.playerA,playerB:e.target.playerB,goalsA:score(e.ga),goalsB:score(e.gb),previousId:e.target.previousId,reason:e.without?e.reason.trim():null});
+ return parseResultDraft({key:e.target.key,generation:e.target.generation,playerA:e.target.playerA,playerB:e.target.playerB,goalsA:score(e.ga),goalsB:score(e.gb),previousId:e.target.previousId,reason:e.without?e.reason.trim():null,comment:e.comment.trim()||null});
 }
 export default function PlayerResultV2({games,playerId,nickname}:{games:CabinetGame[];playerId:string;nickname:string}){
  const eligible=games.filter(g=>resultCardKey(g)!==null);
@@ -40,7 +40,7 @@ export default function PlayerResultV2({games,playerId,nickname}:{games:CabinetG
    const target:ResultSnapshot=result.target;
    const ownId=target.ownReservedId??target.previousId;let receipt:ResultReceipt|null=null;
    if(ownId){const check=await ownerCall(playerId,{mode:'inspect',id:ownId});if(!check.ok||check.result?.status!=='ready'||check.result.receipt?.id!==ownId||check.result.receipt?.key!==key||check.result.receipt?.generation!==target.generation||check.result.receipt?.state!==(target.ownReservedId?'reserved':target.pending?'pending':'rejected')){update(key,{target:null,note:'Не вдалося підтвердити власну версію. Перевірте стан повторно.'});return;}receipt=check.result.receipt;}
-   update(key,{...blank(),target,receipt,ga:receipt?String(receipt.goalsA):'',gb:receipt?String(receipt.goalsB):'',note:''});
+   update(key,{...blank(),target,receipt,ga:receipt?String(receipt.goalsA):'',gb:receipt?String(receipt.goalsB):'',comment:receipt?.comment??'',note:''});
   }catch{update(key,{target:null,note:'Не вдалося перевірити стан. Спробуйте оновити.'});}
  }
  async function send(game:CabinetGame,e:Editor){
@@ -64,6 +64,7 @@ export default function PlayerResultV2({games,playerId,nickname}:{games:CabinetG
      <p className="font-semibold">{game.twoLeg&&game.leg?`Матч ${game.leg} · `:''}{game.home?`${nickname} — ${game.opponentName}`:`${game.opponentName} — ${nickname}`}</p>
      {t&&<p role="status" className="text-sm text-amber-200">{t.busy?(t.ownReservedId?'Є власне незавершене подання.':'Інший учасник завершує подання.'):t.pending?(t.previousId?'Ваша заявка очікує перевірки.':'Заявка суперника очікує перевірки.'):own?.state==='rejected'?'Попередню заявку відхилено.':'Можна подати результат.'}</p>}
      {own&&<p className="text-sm text-white/75">{RESULT_STATE_LABELS[own.state]} · {own.goalsA} : {own.goalsB}{own.decisionReason?` · Причина: ${own.decisionReason}`:''}</p>}
+     {own?.comment&&<p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-sm text-blue-200">Коментар до матчу: {own.comment}</p>}
      {e.note&&<p role="status" className="break-words text-sm text-blue-200">{e.note}</p>}
      <button type="button" className={button} disabled={busy} onClick={()=>void locked(()=>load(game))}>Оновити статус</button>
      {t?.ownReservedId&&<button type="button" className={button} disabled={busy} onClick={()=>{const id=t.ownReservedId;if(!id||!window.confirm('Скасувати лише незавершене подання? Попередня заявка та доказ не видаляються.'))return;void locked(async()=>{try{await ownerCall(playerId,{mode:'cancel',id});}catch{/* read state below */}await load(game);});}}>Скасувати незавершене подання</button>}
@@ -73,8 +74,9 @@ export default function PlayerResultV2({games,playerId,nickname}:{games:CabinetG
        <label className="min-w-0 text-sm break-words">{game.home?game.opponentName:nickname}<input className={field} inputMode="numeric" maxLength={2} value={e.gb} disabled={busy} onChange={ev=>update(key,{gb:ev.target.value})}/></label>
       </div>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={e.without} disabled={busy} onChange={ev=>update(key,{without:ev.target.checked,file:null,reason:''})}/>Не маю скриншота</label>
-      {e.without?<label className="block text-sm">Причина відсутності доказу<textarea className={field} maxLength={1000} rows={3} value={e.reason} disabled={busy} onChange={ev=>update(key,{reason:ev.target.value})}/></label>:<label className="block text-sm">Скриншот результату<input type="file" className="block w-full min-w-0 text-xs" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={ev=>{const file=ev.target.files?.[0];ev.target.value='';update(key,{file:null});if(file)void locked(async()=>{try{const ready=await prepareFile(file);update(key,{file:ready,note:`Підготовлено ${(ready.size/1024).toFixed(0)} КіБ${ready!==file?' · локально оптимізовано':''}. Переконайтеся, що рахунок на зображенні читабельний.`});}catch(error){update(key,{file:null,note:error instanceof Error?error.message:'Не вдалося підготувати файл.'});}});}}/>{e.file&&<span className="block break-all text-xs text-blue-200">{e.file.name} · {(e.file.size/1024).toFixed(0)} КіБ</span>}</label>}
+      {e.without?<label className="block text-sm">Причина відсутності доказу<textarea className={field} maxLength={1000} rows={3} value={e.reason} disabled={busy} onChange={ev=>update(key,{reason:ev.target.value})}/></label>:<label className="block min-w-0 space-y-2 text-sm"><span className="block">Скриншот результату</span><span className="relative flex min-h-11 w-full items-center justify-center rounded-md border border-blue-400/40 px-3 py-2 text-base font-semibold text-blue-200 focus-within:ring-2 focus-within:ring-blue-300 sm:w-fit sm:text-sm"><span>{e.file?'Замінити скриншот':'Вибрати скриншот'}</span><input aria-label={e.file?'Замінити скриншот':'Вибрати скриншот'} type="file" className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={ev=>{const file=ev.target.files?.[0];ev.target.value='';update(key,{file:null});if(file)void locked(async()=>{try{const ready=await prepareFile(file);update(key,{file:ready,note:`Підготовлено ${(ready.size/1024).toFixed(0)} КіБ${ready!==file?' · локально оптимізовано':''}. Переконайтеся, що рахунок на зображенні читабельний.`});}catch(error){update(key,{file:null,note:error instanceof Error?error.message:'Не вдалося підготувати файл.'});}});}}/></span><span className="block text-xs text-white/60">PNG, JPG або WebP</span>{e.file&&<span className="block break-all text-sm text-blue-200">{e.file.name} · {(e.file.size/1024).toFixed(0)} КіБ</span>}</label>}
       {!e.without&&e.file&&<PreparedEvidence file={e.file}/>}
+      <label className="block min-w-0 space-y-1 text-sm"><span className="font-semibold">Коментар до матчу (необов’язково)</span><textarea className={`${field} text-base sm:text-sm`} rows={4} value={e.comment} disabled={busy} placeholder="Розрив з’єднання, вихід суперника з гри або інші обставини…" onChange={ev=>update(key,{comment:[...ev.target.value].slice(0,RESULT_COMMENT_MAX_LENGTH).join('')})}/><span className="flex flex-wrap justify-between gap-1 text-xs text-white/70"><span>Доступний лише вам та адміністрації.</span><span>{[...e.comment].length}/{RESULT_COMMENT_MAX_LENGTH}</span></span></label>
       <button type="button" className={button} disabled={busy||!draftFor(e)} onClick={()=>{if(window.confirm('Надіслати цю версію результату на перевірку?'))void locked(async()=>{await send(game,e);});}}>{t?.pending?'Надіслати виправлення':'Надіслати на перевірку'}</button>
      </>}
     </article>;
@@ -96,7 +98,7 @@ export function PlayerResultHistoryV2({playerId}:{playerId:string}){
   {items?.length===0&&<p className="text-sm text-white/70">Власних заявок немає.</p>}
   {items?.map(item=><article key={item.id} className="space-y-2 rounded-lg border border-white/10 p-3 text-sm">
    <p className="break-words font-semibold">{item.nameA} {item.goalsA} : {item.goalsB} {item.nameB}</p>{item.matchLabel&&<p className="text-xs text-blue-200">{item.matchLabel}</p>}<p className="break-all text-xs text-white/60">{new Date(item.createdAt).toLocaleString('uk-UA')}</p>
-   <p className={item.state==='approved'?'text-emerald-300':item.state==='rejected'?'text-red-300':item.state==='pending'||item.state==='reserved'?'text-amber-200':'text-white/70'}>{RESULT_STATE_LABELS[item.state]}</p>{item.reason&&<p className="break-words">Пояснення: {item.reason}</p>}{item.decisionReason&&<p className="break-words text-amber-200">Причина рішення: {item.decisionReason}</p>}
+   <p className={item.state==='approved'?'text-emerald-300':item.state==='rejected'?'text-red-300':item.state==='pending'||item.state==='reserved'?'text-amber-200':'text-white/70'}>{RESULT_STATE_LABELS[item.state]}</p>{item.reason&&<p className="break-words">Пояснення: {item.reason}</p>}{item.comment&&<p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-blue-200">Коментар до матчу: {item.comment}</p>}{item.decisionReason&&<p className="break-words text-amber-200">Причина рішення: {item.decisionReason}</p>}
    {item.state==='reserved'&&<button type="button" className={button} disabled={busy} onClick={()=>{if(window.confirm('Скасувати незавершене подання?'))void run(async()=>{await ownerCall(playerId,{mode:'cancel',id:item.id});await load();});}}>Скасувати незавершене</button>}
    {item.evidenceConfirmed&&<button type="button" className={button} disabled={busy} onClick={()=>void run(async()=>{setProof(null);const {ok,result}=await ownerCall(playerId,{mode:'evidence',id:item.id});if(!ok||result?.status!=='evidence'||result.id!==item.id||typeof result.url!=='string')throw new Error('Unavailable');setProof({id:item.id,url:result.url});setNote('Посилання на доказ діє 120 секунд.');})}>Отримати приватний доказ</button>}
    {proof?.id===item.id&&<a className="block text-blue-200 underline" href={proof.url} target="_blank" rel="noopener noreferrer">Відкрити скриншот (120 с)</a>}

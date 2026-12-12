@@ -8,11 +8,11 @@ export const RESULT_EVIDENCE_SETTINGS:Readonly<ImageSettings>;
 export type ResultTarget={kind:'season';matchId:string}|{kind:'interseason';tournamentId:string;tieKey:string;legNumber:1|2};
 export type ResultActor={playerId:string;userId:string;discordId:string};
 export type ResultState='reserved'|'pending'|'amended'|'rejected'|'approved'|'superseded'|'cancelled';
-export type ResultDraft={key:string;generation:string;playerA:string;playerB:string;goalsA:number;goalsB:number;previousId:string|null;reason:string|null};
+export type ResultDraft={key:string;generation:string;playerA:string;playerB:string;goalsA:number;goalsB:number;previousId:string|null;reason:string|null;comment?:string|null};
 export type ResultInput={draft:ResultDraft}&({bytes:Uint8Array;mime:string}|{bytes?:never;mime?:never});
 export type ResultOperation={id:string;actor:ResultActor;draft:ResultDraft;evidencePath:string|null;evidenceHash:string|null;evidenceBytes:number|null};
 export type ResultSnapshot={key:string;generation:string;playerA:string;playerB:string;pending:boolean;busy:boolean;previousId:string|null;ownReservedId:string|null};
-export type ResultReceipt={id:string;key:string;generation:string;state:ResultState;playerA:string;playerB:string;goalsA:number;goalsB:number;evidenceExpected:boolean;evidenceConfirmed:boolean;reason:string|null;decisionReason:string|null};
+export type ResultReceipt={id:string;key:string;generation:string;state:ResultState;playerA:string;playerB:string;goalsA:number;goalsB:number;evidenceExpected:boolean;evidenceConfirmed:boolean;reason:string|null;comment:string|null;decisionReason:string|null};
 export type ResultV2Deps={
   optimize(bytes:Uint8Array,mime:string):Promise<Uint8Array>;
   reserve(op:ResultOperation):Promise<unknown>;

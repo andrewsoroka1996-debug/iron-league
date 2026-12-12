@@ -84,7 +84,7 @@ export async function dispatchAdminResultV2(actor:VerifiedAdminActor,command:Adm
  try{row=await rpc('il_public_result_decide_v1',args);}catch{/* Unknown outcome: inspect exact immutable revision once, never retry a decision. */}
  const matches=(raw:unknown)=>{
   const r=projected(raw,scope),stored=raw as Record<string,unknown>|null;
-  return r&&r.id===item.id&&r.key===item.key&&r.generation===item.generation&&r.goalsA===item.goalsA&&r.goalsB===item.goalsB&&r.playerA===item.playerA&&r.playerB===item.playerB&&r.state===expected&&stored?.decided_by===actor.userId&&stored?.decided_discord_id===actor.discordId&&('reason' in command?r.decisionReason===command.reason:r.decisionReason===null)?r:null;
+  return r&&r.id===item.id&&r.key===item.key&&r.generation===item.generation&&r.goalsA===item.goalsA&&r.goalsB===item.goalsB&&r.playerA===item.playerA&&r.playerB===item.playerB&&r.comment===item.comment&&r.state===expected&&stored?.decided_by===actor.userId&&stored?.decided_discord_id===actor.discordId&&('reason' in command?r.decisionReason===command.reason:r.decisionReason===null)?r:null;
  };
  let receipt=matches(row);
  if(!receipt){try{const current=await readRows(scope,'inspect',item.id);receipt=matches(current.rows[0]);}catch{/* unavailable */}}
