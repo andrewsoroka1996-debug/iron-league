@@ -191,7 +191,7 @@ export const players = [
   },
   {
     id: "gv1don-14",
-    nickname: "Gv1dOn_14",
+    nickname: "panbot",
     account: "ma_jude_bell_5_47444",
   },
   {

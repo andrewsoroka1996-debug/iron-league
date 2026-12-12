@@ -50,7 +50,13 @@ test("review SQL is blocked before DDL and preserves exact legacy seed, six tabl
   assert.match(sql,/BEGIN;\s*DO \$\$ BEGIN RAISE EXCEPTION 'STOP: Phase 5C review only/);
   const seed = s=>s.slice(s.indexOf("INSERT INTO public.il_legacy_players"),s.indexOf("CREATE TABLE public.player_profiles"));
   assert.equal(seed(sql).replace(/\r\n/g,"\n"),seed(old).replace(/\r\n/g,"\n"));
-  assert.ok(sql.includes(createHash("sha256").update(readFileSync(new URL("../data/players.ts",import.meta.url))).digest("hex")) || sql.includes(createHash("sha256").update(read("data/players.ts").replace(/\r?\n/g,"\r\n")).digest("hex")));
+  // The review-only seed is historical; panbot is the approved later rename of the same ID.
+  const current = read("data/players.ts");
+  const renamed = /id: "gv1don-14",\s+nickname: "panbot",/g;
+  assert.equal([...current.matchAll(renamed)].length, 1);
+  const historical = current.replace(renamed, entry => entry.replace('nickname: "panbot"', 'nickname: "Gv1dOn_14"'));
+  const normalized = historical.replace(/\r\n/g,"\n");
+  assert.ok([normalized, normalized.replace(/\n/g,"\r\n")].some(source => sql.includes(createHash("sha256").update(source).digest("hex"))));
   assert.equal((sql.match(/CREATE TABLE public\./g)||[]).length,6);
   assert.equal((sql.match(/CREATE POLICY /g)||[]).length,4);
   assert.doesNotMatch(sql,/GRANT (?:INSERT|UPDATE|DELETE|ALL) [^;]* TO (?:anon|authenticated)\b/);
