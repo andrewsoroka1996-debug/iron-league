@@ -47,8 +47,8 @@ function InterseasonCards({items}:{items:CabinetEvent[]}) {
 }
 
 /** Owner-verified workspace; reuse loaded data, real actions and existing feature gates. */
-export default function PlayerCabinetHome({ nickname, profileHref, interseason, seasonal, teams, playerId, images, history, preview=false, resultsEnabled=false, interseasonSubmissionEnabled=false }: {
-  nickname: string; profileHref: string; interseason: CabinetInterseason; seasonal: CabinetSeason; teams: CabinetTeams; playerId:string; images:CabinetImages; history?:CabinetHistory; preview?:boolean; resultsEnabled?:boolean; interseasonSubmissionEnabled?:boolean;
+export default function PlayerCabinetHome({ nickname, profileHref, interseason, seasonal, teams, playerId, images, history, preview=false, resultsEnabled=false, interseasonSubmissionEnabled=false, resultEmblems }: {
+  nickname: string; profileHref: string; interseason: CabinetInterseason; seasonal: CabinetSeason; teams: CabinetTeams; playerId:string; images:CabinetImages; history?:CabinetHistory; preview?:boolean; resultsEnabled?:boolean; interseasonSubmissionEnabled?:boolean; resultEmblems?:Readonly<Record<string,string>>;
 }) {
   // A visual preview cannot mount any private actions even if a caller passes a true flag.
   if(preview){resultsEnabled=false;interseasonSubmissionEnabled=false;}
@@ -59,7 +59,7 @@ export default function PlayerCabinetHome({ nickname, profileHref, interseason, 
   const hasGames=seasonal.kind === 'ready' || interseason.kind === 'ready';
   const partial=seasonal.kind !== 'ready' || interseason.kind !== 'ready';
   const unavailable=<section className="rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5"><p role="status" className="text-sm text-amber-200">Дані особистих матчів ще не підключено або вони тимчасово недоступні.</p></section>;
-  const currentMatches=hasGames?<PlayerCabinetMatches games={games} partial={seasonal.kind !== 'ready' || interseason.kind !== 'ready'} resultPlayerId={resultsEnabled?playerId:undefined} nickname={nickname} interseasonSubmissionEnabled={interseasonSubmissionEnabled} />:unavailable;
+  const currentMatches=hasGames?<PlayerCabinetMatches games={games} partial={seasonal.kind !== 'ready' || interseason.kind !== 'ready'} resultPlayerId={resultsEnabled?playerId:undefined} nickname={nickname} interseasonSubmissionEnabled={interseasonSubmissionEnabled} resultEmblems={resultEmblems} />:unavailable;
   const currentResults=<>
     <section className="space-y-2 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-4 sm:p-5">
       <h3 className="text-xl font-black">Подання результатів</h3>

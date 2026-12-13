@@ -9,7 +9,7 @@ const labels: Record<CabinetGame['status'],string> = {
   scheduled:'Заплановано', finished:'Підтверджено', closed_unplayed:'Закрито без гри', other:'Інший статус',
 };
 const stageLabels = new Map([['round-of-16','1/8 фіналу'],['quarterfinal','Чвертьфінал'],['semifinal','Півфінал'],['final','Фінал'],['third-place','Матч за третє місце']]);
-export default function PlayerCabinetMatches({games,partial,resultsOnly=false,resultPlayerId,nickname,interseasonSubmissionEnabled=false}: {games:CabinetGame[];partial:boolean;resultsOnly?:boolean;resultPlayerId?:string;nickname?:string;interseasonSubmissionEnabled?:boolean}) {
+export default function PlayerCabinetMatches({games,partial,resultsOnly=false,resultPlayerId,nickname,interseasonSubmissionEnabled=false,resultEmblems}: {games:CabinetGame[];partial:boolean;resultsOnly?:boolean;resultPlayerId?:string;nickname?:string;interseasonSubmissionEnabled?:boolean;resultEmblems?:Readonly<Record<string,string>>}) {
   const [status,setStatus] = useState('scheduled');
   const [competition,setCompetition] = useState('all');
   const [opponent,setOpponent] = useState('');
@@ -18,7 +18,7 @@ export default function PlayerCabinetMatches({games,partial,resultsOnly=false,re
   const groups = opponentMatchGroups(games,{status:resultsOnly?'finished':status,competition,opponent});
   const progress = calendarProgress(games);
   const byCompetition = competitionProgress(games);
-  return <section id={resultsOnly?"cabinet-results":"cabinet-matches"} className="space-y-4 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5">
+  return <section id={resultsOnly?"cabinet-results":"cabinet-matches"} className="min-w-0 space-y-4 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-3 sm:p-5">
     <h3 className="text-xl font-bold">{resultsOnly?'Підтверджені результати':'Календар матчів'}</h3>
     {partial&&<p role="status" className="text-sm text-amber-200">Частина джерел недоступна або ще не підключена. Показано лише завантажені матчі.</p>}
     {!resultsOnly&&<><PlayerCabinetProgress progress={progress} />
@@ -41,12 +41,12 @@ export default function PlayerCabinetMatches({games,partial,resultsOnly=false,re
     </div>
     {groups.length===0 && <p role="status" className="text-sm text-white/70">У завантажених джерелах немає матчів за вибраними фільтрами.</p>}
     <div className="space-y-3">
-      {groups.slice(0,limit).map(bucket=><article key={bucket.key} className="rounded-xl border border-white/10 bg-white/5 p-4">
+      {groups.slice(0,limit).map(bucket=><article key={bucket.key} className="min-w-0 rounded-xl border border-white/10 bg-white/5 p-2 sm:p-4">
         <p className="text-xs text-blue-200">{bucket.season!==null?`Сезон ${bucket.season} · `:''}{bucket.competitionLabel}</p>
         <h3 className="mt-2 font-bold">{bucket.opponentName}</h3>
         <div className="mt-3 space-y-3">{bucket.groups.map(group=>{
           const first=group.games[0];
-          return <div key={group.key} className="space-y-2 rounded-lg border border-white/10 p-2">
+          return <div key={group.key} className="min-w-0 space-y-2 rounded-lg border border-white/10 p-2">
             <p className="text-xs text-white/70">{[first.tieLabel,first.stage===null?null:stageLabels.get(first.stage)??first.stage,first.groupName?`Група ${first.groupName}`:null,first.source==='season'&&first.round!==null?`${first.competitionKey.split(':')[2]==='division'||first.stage==='group'?'Тур':'Пара №'} ${first.round}`:null,first.isTiebreak?'Вирішальна гра':null].filter(Boolean).join(' · ')}</p>
             {group.aggregate && <p className="text-sm text-blue-200">Сумарний рахунок: {group.aggregate.goalsFor} : {group.aggregate.goalsAgainst}</p>}
             {group.games.map(game=>{
@@ -58,7 +58,7 @@ export default function PlayerCabinetMatches({games,partial,resultsOnly=false,re
               <span className={game.status==='finished'?'text-emerald-300':game.status==='scheduled'?'text-blue-200':'text-white/70'}>{labels[game.status]}</span>
               {played&&<strong className={outcomeColor}>{game.goalsFor} : {game.goalsAgainst} <span className="ml-1 text-xs">{outcome==='win'?'Перемога':outcome==='loss'?'Поразка':'Нічия'}</span></strong>}
             </div>})}
-            {!resultsOnly&&resultPlayerId&&nickname&&<PlayerResultV2 games={group.games.filter(g=>g.source==='season'||interseasonSubmissionEnabled)} playerId={resultPlayerId} nickname={nickname}/>}
+            {!resultsOnly&&resultPlayerId&&nickname&&<PlayerResultV2 games={group.games.filter(g=>g.source==='season'||interseasonSubmissionEnabled)} playerId={resultPlayerId} nickname={nickname} emblems={resultEmblems}/>}
           </div>;
         })}</div>
       </article>)}

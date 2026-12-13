@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
+import PlayerEmblem from '../PlayerEmblem';
 import type {CabinetGame} from '../../lib/player-cabinet-season.mjs';
 import type {ResultDraft,ResultReceipt,ResultSnapshot} from '../../lib/player-result-request-v2.mjs';
 import {parseResultDraft,resultCardKey,resultSnapshotMatches,validResultReason,RESULT_COMMENT_MAX_LENGTH,resultUuid,RESULT_STATE_LABELS,type OwnerResultCommand} from '../../lib/player-result-v2-contract.mjs';
@@ -7,15 +8,20 @@ import {parseResultDraft,resultCardKey,resultSnapshotMatches,validResultReason,R
 import {prepareResultEvidenceFile as prepareFile} from '../../lib/result-evidence-browser';
 const button='min-h-11 rounded-md border border-blue-400/40 px-3 py-2 text-sm font-semibold text-blue-200 disabled:opacity-50';
 const field='block w-full min-w-0 rounded-md border border-white/15 bg-[#0a1a2b] p-2 text-white';
+const primary='inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-blue-400/50 bg-blue-600 px-3 py-2 text-sm font-bold text-white transition hover:bg-blue-500 disabled:border-white/10 disabled:bg-white/5 disabled:text-slate-400 disabled:opacity-70';
+const goalField='h-12 w-14 max-w-full rounded-lg border border-blue-400/35 bg-[#07121f] text-center text-2xl font-black tabular-nums text-white placeholder:text-slate-500 disabled:opacity-50';
 export type HistoryItem=ResultReceipt&{authorPlayerId:string;createdAt:string;nameA:string;nameB:string;matchLabel:string|null};
 async function ownerCall(playerId:string,body:OwnerResultCommand|FormData){
  const res=await fetch(`/api/player-account/result-submissions?playerId=${encodeURIComponent(playerId)}`,{method:'POST',credentials:'same-origin',cache:'no-store',headers:body instanceof FormData?undefined:{'Content-Type':'application/json'},body:body instanceof FormData?body:JSON.stringify(body)});
  const result=await res.json();return {ok:res.ok,result};
 }
 function PreparedEvidence({file}:{file:File}){
- const [url,setUrl]=useState<string|null>(null);
- useEffect(()=>{const next=URL.createObjectURL(file);setUrl(next);return ()=>URL.revokeObjectURL(next);},[file]);
- return url?<a href={url} target="_blank" rel="noopener noreferrer" className="block text-sm text-blue-200 underline">Перевірити підготовлений скриншот</a>:null;
+ const [preview,setPreview]=useState<{file:File;url:string}|null>(null);
+ useEffect(()=>{const next=URL.createObjectURL(file);setPreview({file,url:next});return ()=>URL.revokeObjectURL(next);},[file]);
+ return preview?.file===file?<a href={preview.url} target="_blank" rel="noopener noreferrer" className="flex min-w-0 items-center gap-3 rounded-lg border border-blue-400/20 bg-[#07121f] p-2 text-sm text-blue-200 hover:border-blue-300/50">
+  <img src={preview.url} alt="Підготовлений скриншот результату" className="h-16 w-24 max-w-[40%] shrink-0 rounded-md object-contain" />
+  <span className="min-w-0"><span className="block break-all text-xs text-slate-300">{file.name} · {(file.size/1024).toFixed(0)} КіБ</span><span className="mt-1 block font-semibold underline">Перевірити скриншот ↗</span></span>
+ </a>:null;
 }
 type Editor={target:ResultSnapshot|null;receipt:ResultReceipt|null;ga:string;gb:string;reason:string;comment:string;file:File|null;without:boolean;note:string};
 const blank=():Editor=>({target:null,receipt:null,ga:'',gb:'',reason:'',comment:'',file:null,without:false,note:''});
@@ -25,7 +31,7 @@ function draftFor(e:Editor):ResultDraft|null{
  if(e.without?!validResultReason(e.reason.trim()):!e.file)return null;
  return parseResultDraft({key:e.target.key,generation:e.target.generation,playerA:e.target.playerA,playerB:e.target.playerB,goalsA:score(e.ga),goalsB:score(e.gb),previousId:e.target.previousId,reason:e.without?e.reason.trim():null,comment:e.comment.trim()||null});
 }
-export default function PlayerResultV2({games,playerId,nickname}:{games:CabinetGame[];playerId:string;nickname:string}){
+export default function PlayerResultV2({games,playerId,nickname,emblems}:{games:CabinetGame[];playerId:string;nickname:string;emblems?:Readonly<Record<string,string>>}){
  const eligible=games.filter(g=>resultCardKey(g)!==null);
  const [opened,setOpened]=useState(false),[editors,setEditors]=useState<Record<string,Editor>>({}),[busy,setBusy]=useState(false);
  const active=useRef(false);
@@ -56,32 +62,55 @@ export default function PlayerResultV2({games,playerId,nickname}:{games:CabinetG
   }catch{update(key,{note:'Відповідь втрачено. Перевірте статус матчу та історію; не надсилайте повторно без перевірки.'});return false;}
  }
  if(!eligible.length)return null;
- return <div className="w-full space-y-2">
-  <button type="button" className={button} disabled={busy} onClick={()=>{if(!opened){setOpened(true);void locked(async()=>{for(const game of eligible)await load(game);});}else setOpened(false);}}>{opened?'Згорнути подання':eligible.length===2?'Подати результати / перевірити статус':'Подати результат / перевірити статус'}</button>
-  {opened&&<div className="space-y-3 rounded-lg border border-blue-400/20 bg-[#0a1a2b] p-3">
+ return <div className="w-full min-w-0 space-y-2">
+  <button type="button" className={`${button} w-full text-left sm:w-auto`} aria-expanded={opened} disabled={busy} onClick={()=>{if(!opened){setOpened(true);void locked(async()=>{for(const game of eligible)await load(game);});}else setOpened(false);}}>{opened?'Згорнути подання':eligible.length===2?'Подати результати / перевірити статус':'Подати результат / перевірити статус'} <span aria-hidden="true" className="ml-1">{opened?'−':'+'}</span></button>
+  {opened&&<div className="min-w-0 space-y-3 pt-2">
+   <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="text-sm font-bold text-amber-200">Подання результатів</h4><span className="text-xs text-slate-400">{eligible.length===2?'Два окремі матчі':'Окремий матч'}</span></div>
+   <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,19rem),1fr))] items-start gap-3">
    {eligible.map(game=>{const key=resultCardKey(game)!;const e=editors[key]??blank();const t=e.target;const own=e.receipt;const canEdit=!!t&&!t.busy&&(!t.pending||!!t.previousId);
-    return <article key={key} className="space-y-3 rounded-md border border-white/10 p-3">
-     <p className="font-semibold">{game.twoLeg&&game.leg?`Матч ${game.leg} · `:''}{game.home?`${nickname} — ${game.opponentName}`:`${game.opponentName} — ${nickname}`}</p>
-     {t&&<p role="status" className="text-sm text-amber-200">{t.busy?(t.ownReservedId?'Є власне незавершене подання.':'Інший учасник завершує подання.'):t.pending?(t.previousId?'Ваша заявка очікує перевірки.':'Заявка суперника очікує перевірки.'):own?.state==='rejected'?'Попередню заявку відхилено.':'Можна подати результат.'}</p>}
+    const sides=game.home?[{id:playerId,name:nickname},{id:game.opponentId,name:game.opponentName}]:[{id:game.opponentId,name:game.opponentName},{id:playerId,name:nickname}];
+    return <article key={key} className="min-w-0 space-y-3 rounded-xl border border-blue-400/20 bg-[#101e30] p-3">
+     <div className="flex min-w-0 flex-wrap items-center justify-between gap-1 border-b border-white/10 pb-1">
+      <h5 className="text-xs font-bold uppercase tracking-wide text-amber-200">{game.twoLeg&&game.leg?`Матч ${game.leg}`:'Матч'}</h5>
+      <button type="button" className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-xs font-semibold text-blue-200 hover:bg-blue-400/10 disabled:opacity-50" disabled={busy} onClick={()=>void locked(()=>load(game))}><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 8a7 7 0 0 1 11.6-2.4L20 9M4 15l2.8 3.4A7 7 0 0 0 18.4 16"/></svg>Оновити статус</button>
+     </div>
+     {t&&<p role="status" className="text-xs font-semibold text-amber-200">{t.busy?(t.ownReservedId?'Є власне незавершене подання.':'Інший учасник завершує подання.'):t.pending?(t.previousId?'Ваша заявка очікує перевірки.':'Заявка суперника очікує перевірки.'):own?.state==='rejected'?'Попередню заявку відхилено.':'Можна подати результат.'}</p>}
+     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-2 rounded-xl bg-[#0a1525] p-2">
+      {sides.map((side,index)=><div key={side.id} className={`min-w-0 ${index===0?'col-start-1':'col-start-3'} row-start-1`}>
+       <div className="flex min-w-0 flex-col items-center gap-1.5 text-center">
+        <PlayerEmblem nickname={side.name} initials={Array.from(side.name).slice(0,2).join('').toUpperCase()} src={emblems&&Object.hasOwn(emblems,side.id)?emblems[side.id]:undefined}/>
+        <span className="w-full break-words text-xs font-bold [overflow-wrap:anywhere] sm:text-sm">{side.name}</span>
+        <span className="text-[11px] text-slate-400">{game.source==='season'?(index===0?'Господар':'Гість'):(index===0?'Сторона A':'Сторона B')}</span>
+        {canEdit?<input aria-label={`Голи — ${side.name}`} className={goalField} inputMode="numeric" maxLength={2} placeholder="–" value={index===0?e.ga:e.gb} disabled={busy} onChange={ev=>update(key,index===0?{ga:ev.target.value}:{gb:ev.target.value})}/>:<span className="flex h-12 w-14 max-w-full items-center justify-center rounded-lg bg-white/5 text-2xl font-black tabular-nums text-slate-300">{own?(index===0?own.goalsA:own.goalsB):'–'}</span>}
+       </div>
+      </div>)}
+      <span aria-hidden="true" className="col-start-2 row-start-1 flex h-12 items-center text-xl font-black text-slate-500">:</span>
+     </div>
      {own&&<p className="text-sm text-white/75">{RESULT_STATE_LABELS[own.state]} · {own.goalsA} : {own.goalsB}{own.decisionReason?` · Причина: ${own.decisionReason}`:''}</p>}
      {own?.comment&&<p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-sm text-blue-200">Коментар до матчу: {own.comment}</p>}
      {e.note&&<p role="status" className="break-words text-sm text-blue-200">{e.note}</p>}
-     <button type="button" className={button} disabled={busy} onClick={()=>void locked(()=>load(game))}>Оновити статус</button>
      {t?.ownReservedId&&<button type="button" className={button} disabled={busy} onClick={()=>{const id=t.ownReservedId;if(!id||!window.confirm('Скасувати лише незавершене подання? Попередня заявка та доказ не видаляються.'))return;void locked(async()=>{try{await ownerCall(playerId,{mode:'cancel',id});}catch{/* read state below */}await load(game);});}}>Скасувати незавершене подання</button>}
      {canEdit&&<>
-      <div className="grid grid-cols-2 gap-2">
-       <label className="min-w-0 text-sm break-words">{game.home?nickname:game.opponentName}<input className={field} inputMode="numeric" maxLength={2} value={e.ga} disabled={busy} onChange={ev=>update(key,{ga:ev.target.value})}/></label>
-       <label className="min-w-0 text-sm break-words">{game.home?game.opponentName:nickname}<input className={field} inputMode="numeric" maxLength={2} value={e.gb} disabled={busy} onChange={ev=>update(key,{gb:ev.target.value})}/></label>
-      </div>
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={e.without} disabled={busy} onChange={ev=>update(key,{without:ev.target.checked,file:null,reason:''})}/>Не маю скриншота</label>
-      {e.without?<label className="block text-sm">Причина відсутності доказу<textarea className={field} maxLength={1000} rows={3} value={e.reason} disabled={busy} onChange={ev=>update(key,{reason:ev.target.value})}/></label>:<label className="block min-w-0 space-y-2 text-sm"><span className="block">Скриншот результату</span><span className="relative flex min-h-11 w-full items-center justify-center rounded-md border border-blue-400/40 px-3 py-2 text-base font-semibold text-blue-200 focus-within:ring-2 focus-within:ring-blue-300 sm:w-fit sm:text-sm"><span>{e.file?'Замінити скриншот':'Вибрати скриншот'}</span><input aria-label={e.file?'Замінити скриншот':'Вибрати скриншот'} type="file" className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={ev=>{const file=ev.target.files?.[0];ev.target.value='';update(key,{file:null});if(file)void locked(async()=>{try{const ready=await prepareFile(file);update(key,{file:ready,note:`Підготовлено ${(ready.size/1024).toFixed(0)} КіБ${ready!==file?' · локально оптимізовано':''}. Переконайтеся, що рахунок на зображенні читабельний.`});}catch(error){update(key,{file:null,note:error instanceof Error?error.message:'Не вдалося підготувати файл.'});}});}}/></span><span className="block text-xs text-white/60">PNG, JPG або WebP</span>{e.file&&<span className="block break-all text-sm text-blue-200">{e.file.name} · {(e.file.size/1024).toFixed(0)} КіБ</span>}</label>}
-      {!e.without&&e.file&&<PreparedEvidence file={e.file}/>}
-      <label className="block min-w-0 space-y-1 text-sm"><span className="font-semibold">Коментар до матчу (необов’язково)</span><textarea className={`${field} text-base sm:text-sm`} rows={4} value={e.comment} disabled={busy} placeholder="Розрив з’єднання, вихід суперника з гри або інші обставини…" onChange={ev=>update(key,{comment:[...ev.target.value].slice(0,RESULT_COMMENT_MAX_LENGTH).join('')})}/><span className="flex flex-wrap justify-between gap-1 text-xs text-white/70"><span>Доступний лише вам та адміністрації.</span><span>{[...e.comment].length}/{RESULT_COMMENT_MAX_LENGTH}</span></span></label>
-      <button type="button" className={button} disabled={busy||!draftFor(e)} onClick={()=>{if(window.confirm('Надіслати цю версію результату на перевірку?'))void locked(async()=>{await send(game,e);});}}>{t?.pending?'Надіслати виправлення':'Надіслати на перевірку'}</button>
+      {e.without?<label className="block min-w-0 space-y-1 text-sm"><span className="font-semibold">Причина відсутності доказу</span><textarea className={`${field} text-base sm:text-sm`} maxLength={1000} rows={3} value={e.reason} disabled={busy} onChange={ev=>update(key,{reason:ev.target.value})}/></label>:<div className="min-w-0 space-y-2">
+       <label className="relative flex min-h-16 min-w-0 items-center justify-center gap-2 rounded-lg border border-dashed border-blue-400/40 bg-blue-400/5 p-3 text-center text-blue-200 focus-within:ring-2 focus-within:ring-blue-300 hover:bg-blue-400/10">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" className="shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 17 5-5 4 4 4-5 5 6"/></svg>
+        <span className="min-w-0"><span className="block text-sm font-bold">{e.file?'Замінити скриншот':'Додати скриншот'}</span><span className="mt-1 block text-xs text-slate-400">PNG, JPG, WebP · до 20 МіБ</span></span>
+        <input aria-label={e.file?'Замінити скриншот':'Вибрати скриншот'} type="file" className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={ev=>{const file=ev.target.files?.[0];ev.target.value='';update(key,{file:null});if(file)void locked(async()=>{try{const ready=await prepareFile(file);update(key,{file:ready,note:`Підготовлено ${(ready.size/1024).toFixed(0)} КіБ${ready!==file?' · локально оптимізовано':''}. Переконайтеся, що рахунок на зображенні читабельний.`});}catch(error){update(key,{file:null,note:error instanceof Error?error.message:'Не вдалося підготувати файл.'});}});}}/>
+       </label>
+       <p className="text-[11px] text-slate-400">Файл понад 3 МіБ готується локально перед поданням.</p>
+       {e.file&&<PreparedEvidence file={e.file}/>}
+      </div>}
+      <label className="flex min-h-11 items-center gap-2 text-sm text-slate-200"><input type="checkbox" className="h-4 w-4 shrink-0 accent-blue-500" checked={e.without} disabled={busy} onChange={ev=>update(key,{without:ev.target.checked,file:null,reason:''})}/>Не маю скриншота</label>
+      <details open={!!own?.comment} className="min-w-0 rounded-lg border border-white/10 bg-[#0a1525] px-2">
+       <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-blue-200 focus-visible:outline-2 focus-visible:outline-blue-300">Коментар до матчу (необов’язково) <span className="text-xs font-normal text-slate-400">{[...e.comment].length}/{RESULT_COMMENT_MAX_LENGTH}</span></summary>
+       <label className="block min-w-0 space-y-1 pb-2 text-sm"><span className="sr-only">Коментар до матчу (необов’язково)</span><textarea className={`${field} text-base sm:text-sm`} rows={3} value={e.comment} disabled={busy} placeholder="Розрив з’єднання, вихід суперника з гри або інші обставини…" onChange={ev=>update(key,{comment:[...ev.target.value].slice(0,RESULT_COMMENT_MAX_LENGTH).join('')})}/><span className="block text-xs text-white/70">Доступний лише вам та адміністрації.</span></label>
+      </details>
+      <button type="button" className={primary} disabled={busy||!draftFor(e)} onClick={()=>{if(window.confirm('Надіслати цю версію результату на перевірку?'))void locked(async()=>{await send(game,e);});}}>{t?.pending?'Надіслати виправлення':'Надіслати на перевірку'}</button>
      </>}
     </article>;
    })}
-   {eligible.length===2&&<button type="button" className={button} disabled={busy||eligible.some(g=>!editors[resultCardKey(g)!]||!draftFor(editors[resultCardKey(g)!]))} onClick={()=>{if(!window.confirm('Надіслати обидва результати окремими послідовними запитами?'))return;void locked(async()=>{for(const game of eligible){if(!await send(game,editors[resultCardKey(game)!]))break;}});}}>Надіслати обидва результати</button>}
+   </div>
+   {eligible.length===2&&<button type="button" className={primary} disabled={busy||eligible.some(g=>!editors[resultCardKey(g)!]||!draftFor(editors[resultCardKey(g)!]))} onClick={()=>{if(!window.confirm('Надіслати обидва результати окремими послідовними запитами?'))return;void locked(async()=>{for(const game of eligible){if(!await send(game,editors[resultCardKey(game)!]))break;}});}}>Надіслати обидва результати</button>}
    <p className="text-xs text-white/60">Рахунок стає офіційним лише після рішення адміністратора. Після підтвердження скриншот може бути доступний усім відвідувачам сайту. Перевірте, що на ньому немає особистої інформації. Докази передаються окремо для кожної гри. Якщо відповідь невідома, перевірте статус та історію.</p>
   </div>}
  </div>;
