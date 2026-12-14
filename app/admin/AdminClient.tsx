@@ -1813,7 +1813,7 @@ setMatchId(
   return (
     <main className="min-h-screen bg-[#030711] text-white">
             <header className="relative z-50 border-b border-white/10 bg-[#030711]">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:py-5">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:flex-nowrap lg:py-5">
 
           {/* LOGO */}
           <div className="min-w-0 shrink-0">
@@ -1896,13 +1896,13 @@ setMatchId(
           </nav>
 
           {/* MOBILE MENU */}
-          <details className="group relative lg:hidden">
-            <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl border border-blue-400/20 bg-blue-500/10 px-4 py-3 text-sm font-bold text-blue-300 [&::-webkit-details-marker]:hidden">
+          <details className="group w-full lg:hidden">
+            <summary className="flex w-full cursor-pointer list-none items-center justify-center gap-2 rounded-xl border border-blue-400/20 bg-blue-500/10 px-4 py-3 text-sm font-bold text-blue-300 [&::-webkit-details-marker]:hidden">
               <span aria-hidden="true">☰</span>
               <span>Меню</span>
             </summary>
 
-            <nav className="absolute right-0 top-full z-50 mt-2 flex max-h-[65dvh] w-72 max-w-[calc(100vw-2rem)] flex-col gap-1 overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-[#07101d] p-2 shadow-2xl">
+            <nav className="mt-2 hidden w-full min-w-0 grid-cols-1 gap-1 rounded-2xl group-open:grid min-[380px]:grid-cols-2 border border-white/10 bg-[#07101d] p-2 shadow-2xl">
 
               <a
                 href="/admin/tournaments"
@@ -1963,11 +1963,11 @@ setMatchId(
   Емблеми гравців
 </a>
 
-              <div className="my-1 border-t border-white/10" />
+              <div className="col-span-full my-1 border-t border-white/10" />
 
               <Link
   href="/"
-  className="rounded-xl px-4 py-3 font-bold text-white/70 transition hover:bg-white/5"
+  className="col-span-full rounded-xl px-4 py-3 font-bold text-white/70 transition hover:bg-white/5"
 >
   ← На сайт
 </Link>

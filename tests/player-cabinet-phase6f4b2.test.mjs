@@ -132,10 +132,10 @@ test('6F4B2 actual read route with fakes: bounded JSON, exact catalog and invent
   assert.deepEqual(await (await readHarness({fences:true}).post(readRequest({query:'playerId=andrew-sm'}))).json(),envelope);
 });
 test('6F4B2 page mounts the untouched legacy UI only in legacy mode; future UI requires independent admin guard',async()=>{
-  for(const [environment,fences,expected,guards] of [[{},false,'legacy',[undefined]],[{...env},false,'blocked',[undefined]],[env,true,'shared',[undefined,true]],[{...env,IRON_LEAGUE_PLAYER_IMAGE_MAINTENANCE:'true'},true,'blocked',[undefined]],[{...env,VERCEL_ENV:'preview'},true,'blocked',[undefined]]]){
+  for(const [environment,fences,expected,guards] of [[{},false,'legacy',[false]],[{...env},false,'blocked',[false]],[env,true,'shared',[false,true]],[{...env,IRON_LEAGUE_PLAYER_IMAGE_MAINTENANCE:'true'},true,'blocked',[false]],[{...env,VERCEL_ENV:'preview'},true,'blocked',[false]]]){
     const calls=[];const page=moduleHarness('app/admin/player-emblems/page.tsx',{
       'react/jsx-runtime':{jsx:(type,props)=>({type,props}),jsxs:(type,props)=>({type,props})},
-      'admin-access-page-server':{requireAdminPage:async v=>{calls.push(v);}},
+      'admin-access-page-server':{requireAdminPage:async (v,path)=>{assert.equal(path,'/admin/player-emblems');calls.push(v);}},
       'player-account-request-policy':requestPolicy,'player-image-adapters.mjs':{...adapters,ADMIN_CUTOVER_IMPLEMENTED:fences},'player-image-admin-policy.mjs':{...adminPolicy,ADMIN_IMAGE_API_IMPLEMENTED:fences},
       'player-image-recovery-server':{recoveryEnabled:()=>false},'player-image-audit-server':{IMAGE_AUDIT_IMPLEMENTED:false},
       AdminClient:{__esModule:true,default:'legacy'},AdminImagesClient:{__esModule:true,default:'shared'},

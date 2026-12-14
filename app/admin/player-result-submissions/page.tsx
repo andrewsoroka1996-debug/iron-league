@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 /** The page contains no privileged data; the POST API checks the admin secret. */
 export default async function PlayerResultSubmissionsAdminPage() {
   if (!resultV2Enabled(process.env)) notFound();
-  await requireAdminPage(true);
+  await requireAdminPage(true, "/admin/player-result-submissions");
   return <main className="mx-auto min-h-screen max-w-5xl space-y-6 px-4 py-8 text-white">
     <PlayerResultReviewPanel />
     {manualResultEvidenceEnabled(process.env)&&<ManualResultEvidenceAdmin />}

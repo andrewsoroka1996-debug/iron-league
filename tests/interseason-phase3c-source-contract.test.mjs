@@ -8,7 +8,7 @@ const src = (p) => readFileSync(resolve(root,p),'utf8');
 test('production admin editor only reachable after write gate and verified Discord',()=>{
   const page=src('app/admin/interseason-draw-preview/page.tsx');
   assert.match(page,/interseasonWriteEnabled\(process\.env\)/);
-  assert.match(page,/await requireAdminPage\(!isLocal\)/);
+  assert.match(page,/await requireAdminPage\(!isLocal, "\/admin\/interseason-draw-preview"\)/);
   const guard=src("lib/admin-access-page-server.ts");
   assert.match(guard,/adminDiscordIdentityAllowed\(getDiscordProviderId\(identity\), process.env.IRON_LEAGUE_PLAYER_ADMIN_DISCORD_IDS\)/);
   assert.match(guard,/getUser\(\)/);

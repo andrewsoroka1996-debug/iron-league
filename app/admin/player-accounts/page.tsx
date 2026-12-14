@@ -10,7 +10,7 @@ export const revalidate = 0;
 /** The page exposes no requests without a separate password-checked POST. */
 export default async function PlayerAccountsAdminPage() {
   if (!playerAccountsEnabled(process.env.PLAYER_ACCOUNTS_ENABLED)) notFound();
-  await requireAdminPage();
+  await requireAdminPage(false, "/admin/player-accounts");
 
   return (
     <main className="min-h-screen bg-[#030711] px-4 py-8 text-white sm:py-12">

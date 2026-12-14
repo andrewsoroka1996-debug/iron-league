@@ -12,6 +12,6 @@ export const metadata:Metadata = {title:'Міжсезонні матчі — Iro
 export default async function InterseasonResultsPage() {
   // No local or preview bypass, no test data, no privileged reads before authorization.
   if (!interseasonResultsEnabled(process.env)) notFound();
-  await requireAdminPage(true);
+  await requireAdminPage(true, "/admin/interseason-results");
   return <InterseasonResultsManager revertEnabled={interseasonRevertEnabled(process.env)} replacementEnabled={interseasonReplacementEnabled(process.env)} />;
 }

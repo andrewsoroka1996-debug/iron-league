@@ -22,7 +22,7 @@ export default async function InterseasonDrawPreviewPage() {
   const isLocal = process.env.NODE_ENV === "development";
   const canPublish = interseasonWriteEnabled(process.env);
   if (!isLocal && !canPublish) notFound();
-  await requireAdminPage(!isLocal);
+  await requireAdminPage(!isLocal, "/admin/interseason-draw-preview");
   // Fail visibly on a broken dynamic catalog; never silently show an incomplete roster.
   const approved = dynamicProfilesEnabled() ? await listDynamicPlayers() : [];
   const catalog = mergePlayerDirectory(players, approved);

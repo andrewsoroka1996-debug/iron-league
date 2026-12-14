@@ -70,5 +70,6 @@ test("both responsive menus include both gated interseason links and keep existi
     assert.match(menu, /href="\/admin\/player-accounts"/);
   }
   assert.match(desktop, /<nav className="[^"\n]*min-w-0[^"\n]*flex-wrap/);
-  assert.match(mobile, /<nav className="[^"\n]*max-h-\[65dvh\][^"\n]*overflow-y-auto/);
+  assert.match(mobile, /<nav className="[^"\n]*hidden[^"\n]*w-full[^"\n]*group-open:grid/);
+  assert.doesNotMatch(mobile, /<nav className="[^"\n]*absolute/);
 });

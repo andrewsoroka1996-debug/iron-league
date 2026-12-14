@@ -6,6 +6,10 @@ import {
   publicDiscordAuthEnabled,
 } from "../../../lib/player-public-oauth-policy";
 
+import { adminDiscordIdentityAllowed } from "../../../lib/player-account-admin-access-policy";
+import { adminAccessMode } from "../../../lib/admin-access-policy";
+import { ADMIN_RETURN_COOKIE, ADMIN_RETURN_COOKIE_PATH, parseAdminReturnPath, adminLoginPath } from "../../../lib/admin-login-return";
+
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
@@ -33,12 +37,21 @@ export async function GET(request: NextRequest) {
     return new NextResponse(null, { status: 404, headers: { "Cache-Control": "no-store" } });
   }
 
-  const failure = NextResponse.redirect(`${PUBLIC_ORIGIN}/auth/discord?oauth=error`);
+  const returnHint = request.cookies.get(ADMIN_RETURN_COOKIE)?.value;
+  const adminTarget = adminAccessMode(process.env) === "required" ? parseAdminReturnPath(returnHint) : null;
+  const clearReturnHint = (response: NextResponse) => {
+    if (returnHint !== undefined) response.cookies.set(ADMIN_RETURN_COOKIE, "", {
+      path: ADMIN_RETURN_COOKIE_PATH, maxAge: 0, secure: true, sameSite: "lax",
+    });
+  };
+  const failure = NextResponse.redirect(`${PUBLIC_ORIGIN}${adminTarget ? adminLoginPath(adminTarget, true) : "/auth/discord?oauth=error"}`);
+  clearReturnHint(failure);
   failure.headers.set("Cache-Control", "private, no-store");
   const code = request.nextUrl.searchParams.get("code");
   if (!code || code.length > 4096) return failure;
 
   const success = NextResponse.redirect(`${PUBLIC_ORIGIN}/account`);
+  clearReturnHint(success);
   success.headers.set("Cache-Control", "private, no-store");
   const client = createServerClient(url!, key!, {
     cookies: {
@@ -57,7 +70,14 @@ export async function GET(request: NextRequest) {
     const { data: { user }, error: userError } = await client.auth.getUser();
     if (userError || !user) return failure;
     const identity = user.identities?.find((item) => item.provider === "discord");
-    if (!getDiscordProviderId(identity)) return failure;
+    const discordId = getDiscordProviderId(identity);
+    if (!discordId) return failure;
+    if (adminTarget) {
+      // Re-check allowlist here for routing only; the destination independently authorizes.
+      const destination = adminDiscordIdentityAllowed(discordId, process.env.IRON_LEAGUE_PLAYER_ADMIN_DISCORD_IDS)
+        ? adminTarget : adminLoginPath(adminTarget);
+      success.headers.set("Location", `${PUBLIC_ORIGIN}${destination}`);
+    }
     // A valid Discord session does not grant player ownership. The /account
     // page checks a separately approved link under PostgreSQL RLS.
     return success;

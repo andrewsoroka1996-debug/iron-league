@@ -6,6 +6,6 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function AdminPage() {
-  await requireAdminPage();
+  await requireAdminPage(false, "/admin/player-replacements");
   return <AdminClient />;
 }
