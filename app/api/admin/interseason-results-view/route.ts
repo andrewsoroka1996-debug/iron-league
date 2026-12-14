@@ -25,10 +25,13 @@ export async function GET(request:NextRequest) {
       const selected = slug ?? data[0]?.slug;
       if (!selected) return reply(200,{events:data,view:null,emblems:{}});
       if (!data.some(e=>e.slug===selected)) return reply(404,{error:'Турнір не знайдено'});
-      const snapshot = await getPublishedInterseason(selected);
+      // Both reads are independent once the selected published event is known.
+      const [snapshot, allEmblems] = await Promise.all([
+        getPublishedInterseason(selected),
+        getPlayerEmblemUrls(),
+      ]);
       if (!snapshot || snapshot.tournament.slug !== selected) return reply(503,{error:'Не вдалося отримати стан турніру'});
       const view = prepareInterseasonAdminView(snapshot);
-      const allEmblems = await getPlayerEmblemUrls();
       const emblems = Object.fromEntries(snapshot.participants.filter(p=>Object.hasOwn(allEmblems,p.player_id)).map(p=>[p.player_id,allEmblems[p.player_id]]));
       return reply(200,{events:data,view,emblems});
     } catch {

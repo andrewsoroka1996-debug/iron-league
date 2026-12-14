@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type FormEvent,
 } from "react";
@@ -263,7 +264,10 @@ export default function TournamentAdminPage() {
   const [
     matchesLoading,
     setMatchesLoading,
-  ] = useState(false);
+  ] = useState(true);
+  const [matchesError, setMatchesError] = useState("");
+  const matchScope = useRef({ season, competitionId });
+  const matchRead = useRef<AbortController | null>(null);
 
   const [
     selectedMatchId,
@@ -509,6 +513,8 @@ const [
 ] = useState("");
 
 useEffect(() => {
+  setLoadedPlayerReplacements(null);
+  setPlayerReplacementsError("");
   if (!password) {
     return;
   }
@@ -563,9 +569,13 @@ useEffect(() => {
     }
   }
 
-  void loadPlayerReplacements();
+  // Wait for typing to settle; never send a request for each keystroke.
+  const timer = setTimeout(() => {
+    if (!controller.signal.aborted) void loadPlayerReplacements();
+  }, 500);
 
   return () => {
+    clearTimeout(timer);
     controller.abort();
   };
 }, [season, password]);
@@ -885,88 +895,57 @@ useEffect(() => {
     ========================================
   */
 
-  const loadMatches =
-    useCallback(async () => {
-      if (
-        !competitionId
-      ) {
-        setMatches([]);
-
-        return;
+  const loadMatches = useCallback(async () => {
+    // Old child callbacks must not reload a different selected competition.
+    if (matchScope.current.season !== season || matchScope.current.competitionId !== competitionId) return;
+    matchRead.current?.abort();
+    const controller = new AbortController();
+    matchRead.current = controller;
+    const isCurrent = () => matchRead.current === controller && !controller.signal.aborted;
+    setMatchesError("");
+    if (!competitionId) {
+      setMatches([]);
+      setMatchesLoading(false);
+      return;
+    }
+    setMatchesLoading(true);
+    try {
+      const params = new URLSearchParams({ season: String(season), competition: getDatabaseCompetitionId(competitionId) });
+      if (division !== null) params.set("division", String(division));
+      const response = await fetch(`/api/admin/match?${params.toString()}`, {
+        cache: "no-store", signal: controller.signal,
+      });
+      const result = await response.json();
+      if (!isCurrent()) return;
+      if (!response.ok) throw new Error(result.error ?? "Не вдалося завантажити матчі");
+      if (!Array.isArray(result.matches) || result.matches.some((match: TournamentMatch) =>
+        !match || match.season !== season || match.competition !== getDatabaseCompetitionId(competitionId) ||
+        (division !== null && match.division !== division))) {
+        throw new Error("Некоректний список матчів");
       }
-
-      setMatchesLoading(
-        true
-      );
-
-      try {
-        const params =
-          new URLSearchParams();
-
-        params.set(
-          "season",
-          String(season)
-        );
-
-        params.set(
-          "competition",
-          getDatabaseCompetitionId(
-            competitionId
-          )
-        );
-
-        if (
-          division !== null
-        ) {
-          params.set(
-            "division",
-            String(division)
-          );
-        }
-
-        const response =
-          await fetch(
-            `/api/admin/match?${params.toString()}`,
-            {
-              cache:
-                "no-store",
-            }
-          );
-
-        const result =
-          await response.json();
-
-        if (!response.ok) {
-          setMessage(
-            result.error ??
-              "Не вдалося завантажити матчі"
-          );
-
-          return;
-        }
-
-        setMatches(
-          result.matches ??
-            []
-        );
-      } catch {
-        setMessage(
-          "Помилка з'єднання із сервером"
-        );
-      } finally {
-        setMatchesLoading(
-          false
-        );
-      }
-    }, [
-      season,
-      competitionId,
-      division,
-    ]);
+      setMatches(result.matches);
+    } catch (error) {
+      if (!isCurrent()) return;
+      setMatches([]);
+      setSelectedMatchId("");
+      setMatchesError(error instanceof Error ? error.message : "Помилка завантаження матчів");
+    } finally {
+      if (isCurrent()) setMatchesLoading(false);
+    }
+  }, [season, competitionId, division]);
 
   useEffect(() => {
     void loadMatches();
+    return () => matchRead.current?.abort();
   }, [loadMatches]);
+
+  function resetMatchScope(nextSeason: SeasonNumber, nextCompetition: string) {
+    matchScope.current = { season: nextSeason, competitionId: nextCompetition };
+    matchRead.current?.abort();
+    setMatches([]);
+    setMatchesError("");
+    setMatchesLoading(true);
+  }
 
   /*
     ========================================
@@ -976,6 +955,7 @@ useEffect(() => {
 
   const selectedMatch =
     useMemo(() => {
+      if (matchesLoading || matchesError) return undefined;
       return matches.find(
         (match) =>
           match.id ===
@@ -984,6 +964,8 @@ useEffect(() => {
     }, [
       matches,
       selectedMatchId,
+      matchesLoading,
+      matchesError,
     ]);
 
   /*
@@ -1037,13 +1019,14 @@ useEffect(() => {
     newSeason:
       SeasonNumber
   ) {
-    setSeason(newSeason);
-
+    if (newSeason === season) return;
     const firstCompetition =
       seasonCompetitions[
         newSeason
       ][0];
 
+    resetMatchScope(newSeason, firstCompetition?.id ?? "");
+    setSeason(newSeason);
     setCompetitionId(
       firstCompetition
         ?.id ?? ""
@@ -1073,6 +1056,8 @@ useEffect(() => {
   function changeCompetition(
     newCompetitionId: string
   ) {
+    if (newCompetitionId === competitionId) return;
+    resetMatchScope(season, newCompetitionId);
     setCompetitionId(
       newCompetitionId
     );
@@ -2515,14 +2500,14 @@ useEffect(() => {
               </div>
 
               <div className="whitespace-nowrap text-sm font-medium text-white/45">
-                {matches.length}{" "}
+                {matchesLoading || matchesError ? "—" : <>{matches.length}{" "}
 {matches.length % 100 >= 11 && matches.length % 100 <= 14
   ? "матчів"
   : matches.length % 10 === 1
     ? "матч"
     : [2, 3, 4].includes(matches.length % 10)
       ? "матчі"
-      : "матчів"}
+      : "матчів"}</>}
               </div>
 
             </div>
@@ -2530,6 +2515,11 @@ useEffect(() => {
             {matchesLoading ? (
               <div className="mt-7 text-white/40">
                 Завантаження...
+              </div>
+            ) : matchesError ? (
+              <div role="alert" className="mt-7 space-y-2 text-amber-200">
+                <p>Не вдалося завантажити матчі: {matchesError}</p>
+                <button type="button" onClick={() => void loadMatches()} className="rounded-lg border border-white/10 px-4 py-2">Повторити завантаження</button>
               </div>
             ) : matches.length ===
               0 ? (
