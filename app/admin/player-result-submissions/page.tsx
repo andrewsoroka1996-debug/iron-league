@@ -13,8 +13,14 @@ export const dynamic = "force-dynamic";
 export default async function PlayerResultSubmissionsAdminPage() {
   if (!resultV2Enabled(process.env)) notFound();
   await requireAdminPage(true, "/admin/player-result-submissions");
-  return <AdminWorkspace current="results"><main className="mx-auto min-h-screen max-w-5xl space-y-6 px-4 py-8 text-white">
-    <PlayerResultReviewPanel />
+  // Optional public presentation data, only after the existing admin page guard.
+  let emblems: Record<string,string> = {};
+  try {
+    const { getPlayerEmblemUrls } = await import("../../../lib/player-emblem-urls");
+    emblems = await getPlayerEmblemUrls();
+  } catch { /* Initials fallback; the review panel must remain available. */ }
+  return <AdminWorkspace current="results"><main className="mx-auto min-h-screen max-w-7xl space-y-6 px-3 py-5 text-white sm:px-5 sm:py-8">
+    <PlayerResultReviewPanel emblems={emblems} />
     {manualResultEvidenceEnabled(process.env)&&<ManualResultEvidenceAdmin />}
   </main></AdminWorkspace>;
 }
