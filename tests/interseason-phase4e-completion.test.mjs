@@ -103,5 +103,5 @@ test('review SQL rejects draws, validates decisive final, assigns exactly two aw
   assert.equal((b.match(/INSERT INTO public.il_interseason_awards/g)||[]).length,1);
   assert.match(src('lib/interseason-public-data.ts'),/hasConsistentInterseasonAwards\(data.tournament, data.awards\)/);
   const page=src('app/interseason/[slug]/page.tsx');assert.match(page,/view.finished !==/);assert.match(page,/Фіналіст · 2 місце/);
-  const ui=src('app/admin/interseason-results/InterseasonResultsManager.tsx');assert.match(ui,/officialResultWouldDraw/);assert.match(ui,/disabled=\{!valid\|\|drawn/);assert.match(ui,/золотий гол/);
+  const ui=src('app/admin/interseason-results/InterseasonResultsManager.tsx');assert.match(ui,/officialResultWouldDraw/);assert.match(ui,/disabled=\{!valid\(d\)\|\|!!reason\(\[d\]\)/);assert.match(ui,/золотий гол/);
 });
