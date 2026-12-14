@@ -1,7 +1,6 @@
 import {resultV2Enabled} from '../../lib/player-result-v2-gate';
 import {interseasonResultsEnabled} from '../../lib/interseason-result-contract.mjs';
 import {combineCabinetGames} from '../../lib/player-cabinet-season.mjs';
-import {resultCardKey} from '../../lib/player-result-v2-contract.mjs';
 import Link from "next/link";
 import PublicDiscordSignOut from "../../components/player-account/PublicDiscordSignOut";
 import { createPageSessionClient } from "../../lib/player-session-page-server";
@@ -104,20 +103,17 @@ export default async function PlayerAccountHomePage() {
       loadVerifiedCabinetImages(state.playerId),
       loadVerifiedCabinetHistory(state.playerId),
     ]);
-    // Optional presentation data only, after the existing verified-owner boundary.
-    // A failed public emblem read must never prevent result submission or the cabinet.
+    // Optional public emblems for actual current calendar participants, after owner verification.
+    // Reuse one public read; missing emblems never suppress games or result submission.
     let resultEmblems: Record<string,string> = {};
-    if (resultV2Enabled(process.env)) {
-      const eligible = combineCabinetGames(seasonal,interseason).filter(game =>
-        (game.source === 'season' || interseasonResultsEnabled(process.env)) && resultCardKey(game) !== null);
-      if (eligible.length) {
-        try {
-          const { getPlayerEmblemUrls } = await import('../../lib/player-emblem-urls');
-          const publicUrls = await getPlayerEmblemUrls();
-          const ids = new Set([state.playerId,...eligible.map(game => game.opponentId)]);
-          resultEmblems = Object.fromEntries([...ids].filter(id => Object.hasOwn(publicUrls,id) && typeof publicUrls[id] === 'string').map(id => [id,publicUrls[id]]));
-        } catch { /* Initials are the fallback. No result state depends on emblems. */ }
-      }
+    const calendarGames = combineCabinetGames(seasonal,interseason);
+    if (calendarGames.length) {
+      try {
+        const { getPlayerEmblemUrls } = await import('../../lib/player-emblem-urls');
+        const publicUrls = await getPlayerEmblemUrls();
+        const ids = new Set([state.playerId,...calendarGames.map(game => game.opponentId)]);
+        resultEmblems = Object.fromEntries([...ids].filter(id => Object.hasOwn(publicUrls,id) && typeof publicUrls[id] === 'string').map(id => [id,publicUrls[id]]));
+      } catch { /* Initials are the fallback. No result state depends on emblems. */ }
     }
     return <PlayerCabinetHome resultEmblems={resultEmblems} nickname={state.nickname} profileHref={state.href} interseason={interseason} seasonal={seasonal} teams={teams} playerId={state.playerId} images={images} history={history} resultsEnabled={resultV2Enabled(process.env)} interseasonSubmissionEnabled={interseasonResultsEnabled(process.env)} />;
   }

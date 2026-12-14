@@ -59,7 +59,7 @@ export default function PlayerCabinetHome({ nickname, profileHref, interseason, 
   const hasGames=seasonal.kind === 'ready' || interseason.kind === 'ready';
   const partial=seasonal.kind !== 'ready' || interseason.kind !== 'ready';
   const unavailable=<section className="rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5"><p role="status" className="text-sm text-amber-200">Дані особистих матчів ще не підключено або вони тимчасово недоступні.</p></section>;
-  const currentMatches=hasGames?<PlayerCabinetMatches games={games} partial={seasonal.kind !== 'ready' || interseason.kind !== 'ready'} resultPlayerId={resultsEnabled?playerId:undefined} nickname={nickname} interseasonSubmissionEnabled={interseasonSubmissionEnabled} resultEmblems={resultEmblems} />:unavailable;
+  const currentMatches=hasGames?<PlayerCabinetMatches games={games} partial={seasonal.kind !== 'ready' || interseason.kind !== 'ready'} resultPlayerId={resultsEnabled?playerId:undefined} ownerPlayerId={playerId} nickname={nickname} interseasonSubmissionEnabled={interseasonSubmissionEnabled} resultEmblems={resultEmblems} />:unavailable;
   const currentResults=<>
     <section className="space-y-2 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-4 sm:p-5">
       <h3 className="text-xl font-black">Подання результатів</h3>
