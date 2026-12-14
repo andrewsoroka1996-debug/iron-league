@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -117,6 +118,59 @@ function getTodayValue() {
   return `${year}-${month}-${day}`;
 }
 
+
+type SeasonResultPickerProps = {
+  matches: CalendarMatch[];
+  rounds: number[];
+  round: number;
+  matchId: string;
+  search: string;
+  disabled: boolean;
+  getNickname: (id: string) => string;
+  onSearch: (value: string) => void;
+  onRound: (value: number) => void;
+  onMatch: (match: CalendarMatch) => void;
+  onClearMatch: () => void;
+};
+
+function SeasonResultPicker({ matches, rounds, round, matchId, search, disabled, getNickname, onSearch, onRound, onMatch, onClearMatch }: SeasonResultPickerProps) {
+  const query = search.trim().toLowerCase();
+  const options = matches.filter(match => match.round !== null && (query
+    ? [getNickname(match.home_id), getNickname(match.away_id), match.home_id, match.away_id].some(value => value.toLowerCase().includes(query))
+    : match.round === round));
+  const selected = matches.find(match => match.id === matchId && match.round === round);
+  if (selected && !options.some(match => match.id === selected.id)) options.push(selected);
+  const label = (match: CalendarMatch) => match.status === "finished" ? `${match.home_goals} : ${match.away_goals}` : match.status === "closed_unplayed" ? "Без результату" : match.status === "scheduled" ? "Не зіграно" : "Інший статус";
+  const field = "mt-1.5 min-h-11 w-full min-w-0 rounded-xl border border-white/10 bg-[#030711] px-3 py-2 text-sm disabled:opacity-50";
+  return (
+    <div className="space-y-3">
+      <div className="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        <div className="min-w-0">
+          <label htmlFor="season-result-round" className="text-sm font-bold text-white/70">Тур</label>
+          <select id="season-result-round" value={round} disabled={disabled} onChange={event => onRound(Number(event.target.value))} className={field}>
+            {rounds.map(number => <option key={number} value={number}>Тур {number}</option>)}
+          </select>
+        </div>
+        <div className="min-w-0">
+          <label htmlFor="season-result-search" className="text-sm font-bold text-white/70">Пошук у дивізіоні (усі тури)</label>
+          <input id="season-result-search" type="search" autoComplete="off" placeholder="Нік або ID гравця" value={search} disabled={disabled} onChange={event => onSearch(event.target.value)} onKeyDown={event => { if (event.key === "Enter") event.preventDefault(); }} className={field} />
+        </div>
+      </div>
+      <div className="min-w-0">
+        <label htmlFor="season-result-match" className="text-sm font-bold text-white/70">Матч</label>
+        <select id="season-result-match" value={selected ? matchId : ""} disabled={disabled || options.length === 0} onChange={event => {
+          const match = options.find(item => item.id === event.target.value);
+          if (match) onMatch(match); else onClearMatch();
+        }} className={field}>
+          <option value="">Оберіть матч</option>
+          {options.map(match => <option key={match.id} value={match.id}>{query ? `Тур ${match.round} · ` : ""}{getNickname(match.home_id)} — {getNickname(match.away_id)} · {label(match)}</option>)}
+        </select>
+        <p className="mt-2 text-xs text-white/50" aria-live="polite">{options.length === 0 ? "Матчів не знайдено" : `Матчів у списку: ${options.length}`}{query ? " · Пошук по всіх турах" : " · Обраний тур"}</p>
+      </div>
+    </div>
+  );
+}
+
 export default function AdminPage() {
   /*
     ========================================
@@ -172,7 +226,7 @@ export default function AdminPage() {
     calendarLoading,
     setCalendarLoading,
   ] =
-    useState(false);
+    useState(true);
 
   const [
     round,
@@ -185,6 +239,11 @@ export default function AdminPage() {
     setMatchId,
   ] =
     useState("");
+
+  const [matchSearch, setMatchSearch] = useState("");
+  const calendarRequest = useRef(0);
+  const calendarScope = useRef({ season, division });
+  const [calendarError, setCalendarError] = useState(false);
 
   const [
     homeGoals,
@@ -636,7 +695,10 @@ export default function AdminPage() {
 
   const loadCalendar =
     useCallback(
-      async () => {
+      async (preferredRound?: number) => {
+        if (calendarScope.current.season !== season || calendarScope.current.division !== division) return;
+        const request = ++calendarRequest.current;
+        setCalendarError(false);
         setCalendarLoading(
           true
         );
@@ -654,9 +716,13 @@ export default function AdminPage() {
           const result =
             await response.json();
 
+          if (request !== calendarRequest.current) return;
           if (
             !response.ok
           ) {
+            setCalendarError(true);
+            setCalendarMatches([]);
+            setMatchId("");
             setMessage(
               result.error ??
                 "Не вдалося завантажити календар"
@@ -665,9 +731,10 @@ export default function AdminPage() {
             return;
           }
 
-          const matches =
-            (result.matches ??
-              []) as CalendarMatch[];
+          if (!Array.isArray(result.matches) || result.matches.some((match: CalendarMatch) => !match || match.season !== season || match.division !== division)) {
+            throw new Error("Некоректний календар");
+          }
+          const matches = result.matches as CalendarMatch[];
 
           setCalendarMatches(
             matches
@@ -697,8 +764,9 @@ export default function AdminPage() {
             );
 
           setRound(
-            availableRounds[0] ??
-              1
+            preferredRound !== undefined && availableRounds.includes(preferredRound)
+              ? preferredRound
+              : availableRounds[0] ?? 1
           );
 
           setMatchId("");
@@ -707,13 +775,15 @@ export default function AdminPage() {
 
           setAwayGoals("");
         } catch {
+          if (request !== calendarRequest.current) return;
+          setCalendarError(true);
+          setCalendarMatches([]);
+          setMatchId("");
           setMessage(
             "Помилка завантаження календаря"
           );
         } finally {
-          setCalendarLoading(
-            false
-          );
+          if (request === calendarRequest.current) setCalendarLoading(false);
         }
       },
       [
@@ -767,12 +837,11 @@ export default function AdminPage() {
     useMemo(() => {
       return calendarMatches.filter(
         (match) =>
-          match.round ===
-          round
+          match.round === round && match.season === season && match.division === division
       );
     }, [
       calendarMatches,
-      round,
+      round, season, division,
     ]);
 
   /*
@@ -849,6 +918,8 @@ export default function AdminPage() {
       React.FormEvent
   ) {
     event.preventDefault();
+
+    if (loading || calendarLoading || calendarError) return;
 
     if (!password) {
       setMessage(
@@ -947,7 +1018,7 @@ export default function AdminPage() {
           : "✅ Результат збережено"
       );
 
-      await loadCalendar();
+      await loadCalendar(round);
     } catch {
       setMessage(
         "Помилка з'єднання із сервером"
@@ -1749,6 +1820,12 @@ setMatchId(
     value:
       SeasonNumber
   ) {
+    if (value === season) return;
+    calendarScope.current = { season: value, division };
+    calendarRequest.current++;
+    setCalendarLoading(true);
+    setCalendarMatches([]);
+    setMatchSearch("");
     setSeason(value);
 
     setRound(1);
@@ -1786,6 +1863,12 @@ setMatchId(
     value:
       DivisionNumber
   ) {
+    if (value === division) return;
+    calendarScope.current = { season, division: value };
+    calendarRequest.current++;
+    setCalendarLoading(true);
+    setCalendarMatches([]);
+    setMatchSearch("");
     setDivision(value);
 
     setRound(1);
@@ -1862,7 +1945,7 @@ setMatchId(
         {/* COMMON SETTINGS */}
 
         <div
-          className={`mt-6 grid min-w-0 gap-4 rounded-2xl border border-white/10 bg-[#07101d] p-4 sm:mt-8 sm:gap-5 sm:rounded-3xl sm:p-7 ${
+          className={`mt-6 grid min-w-0 gap-4 rounded-2xl border border-white/10 bg-[#07101d] p-4 sm:mt-8 sm:gap-4 sm:rounded-2xl sm:p-5 ${
             tab ===
             "featured"
               ? "md:grid-cols-2"
@@ -1872,11 +1955,12 @@ setMatchId(
           {/* PASSWORD */}
 
           <div>
-            <label className="text-sm font-bold text-white/60">
+            <label htmlFor="season-admin-password" className="text-sm font-bold text-white/60">
               Пароль адміністратора
             </label>
 
             <input
+              id="season-admin-password"
               type="password"
               value={
                 password
@@ -1897,11 +1981,13 @@ setMatchId(
           {/* SEASON */}
 
           <div>
-            <label className="text-sm font-bold text-white/60">
+            <label htmlFor="season-admin-season" className="text-sm font-bold text-white/60">
               Сезон
             </label>
 
             <select
+              id="season-admin-season"
+              disabled={loading}
               value={
                 season
               }
@@ -1948,11 +2034,13 @@ setMatchId(
           {tab !==
             "featured" && (
             <div>
-              <label className="text-sm font-bold text-white/60">
+              <label htmlFor="season-admin-division" className="text-sm font-bold text-white/60">
                 Дивізіон
               </label>
 
               <select
+                id="season-admin-division"
+                disabled={loading}
                 value={
                   division
                 }
@@ -2005,15 +2093,18 @@ setMatchId(
             onSubmit={
               saveResult
             }
-            className="mt-6 min-w-0 space-y-4 rounded-2xl border border-white/10 bg-[#07101d] p-4 sm:mt-8 sm:space-y-6 sm:rounded-3xl sm:p-7"
+            className="mt-5 min-w-0 space-y-4 rounded-2xl border border-white/10 bg-[#07101d] p-3 sm:mt-6 sm:p-5"
           >
-            <h2 className="text-xl font-black sm:text-3xl">
-  Внести результат
-</h2>
+            <h2 className="text-xl font-black sm:text-2xl">Внести результат</h2>
 
             {calendarLoading ? (
               <div className="text-white/40">
                 Завантаження календаря...
+              </div>
+            ) : calendarError ? (
+              <div className="rounded-xl border border-amber-400/20 p-4 text-amber-200">
+                Не вдалося завантажити календар.
+                <button type="button" onClick={() => { setMessage(""); void loadCalendar(round); }} className="ml-3 underline">Повторити завантаження</button>
               </div>
             ) : roundNumbers.length ===
               0 ? (
@@ -2024,106 +2115,23 @@ setMatchId(
               </div>
             ) : (
               <>
-                <div>
-                  <label className="text-sm font-bold">
-                    Тур
-                  </label>
-
-                  <select
-                    value={
-                      round
-                    }
-                    onChange={(
-                      event
-                    ) => {
-                      setRound(
-                        Number(
-                          event
-                            .target
-                            .value
-                        )
-                      );
-
-                      setMatchId(
-                        ""
-                      );
-                    }}
-                    className="mt-2 w-full rounded-xl border border-white/10 bg-[#030711] px-4 py-3"
-                  >
-                    {roundNumbers.map(
-                      (
-                        number
-                      ) => (
-                        <option
-                          key={
-                            number
-                          }
-                          value={
-                            number
-                          }
-                        >
-                          Тур{" "}
-                          {
-                            number
-                          }
-                        </option>
-                      )
-                    )}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-sm font-bold">
-                    Матч
-                  </label>
-
-                  <select
-                    value={
-                      matchId
-                    }
-                    onChange={(
-                      event
-                    ) =>
-                      setMatchId(
-                        event
-                          .target
-                          .value
-                      )
-                    }
-                    className="mt-2 w-full rounded-xl border border-white/10 bg-[#030711] px-4 py-3"
-                  >
-                    <option value="">
-                      Оберіть матч
-                    </option>
-
-                    {roundMatches.map(
-                      (
-                        match
-                      ) => (
-                        <option
-                          key={
-                            match.id
-                          }
-                          value={
-                            match.id
-                          }
-                        >
-                          {getNickname(
-                            match.home_id
-                          )}
-                          {" — "}
-                          {getNickname(
-                            match.away_id
-                          )}
-                        </option>
-                      )
-                    )}
-                  </select>
-                </div>
+                <SeasonResultPicker
+                  matches={calendarMatches.filter(match => match.season === season && match.division === division)}
+                  rounds={roundNumbers}
+                  round={round}
+                  matchId={matchId}
+                  search={matchSearch}
+                  disabled={loading || calendarLoading}
+                  getNickname={getNickname}
+                  onSearch={value => { setMatchSearch(value); setMatchId(""); }}
+                  onRound={value => { setRound(value); setMatchId(""); setMatchSearch(""); }}
+                  onMatch={match => { if (match.round !== null) { setRound(match.round); setMatchId(match.id); } }}
+                  onClearMatch={() => setMatchId("")}
+                />
 
                 {selectedMatch && (
-                  <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-6">
-                    <div className="mb-6 flex items-center justify-between gap-4">
+                  <div className="rounded-2xl border border-white/10 bg-[#0d1928] p-3 sm:p-5">
+                    <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                       <h3 className="text-xl font-black">
                         Рахунок
                       </h3>
@@ -2143,9 +2151,9 @@ setMatchId(
 )}
                     </div>
 
-                    <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4">
+                    <div className="mx-auto grid max-w-xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-2 sm:gap-4">
                       <div>
-                        <div className="mb-2 text-center font-bold">
+                        <div className="mb-2 min-w-0 text-center text-sm font-bold [overflow-wrap:anywhere] sm:text-base">
                           {getNickname(
                             selectedMatch.home_id
                           )}
@@ -2153,6 +2161,8 @@ setMatchId(
 
                         <input
                           type="number"
+                          inputMode="numeric"
+                          aria-label={`Голи: ${getNickname(selectedMatch.home_id)}`}
                           min="0"
                           value={
                             homeGoals
@@ -2166,16 +2176,17 @@ setMatchId(
                                 .value
                             )
                           }
-                          className="w-full rounded-xl border border-white/10 bg-[#030711] px-4 py-4 text-center text-3xl font-black"
+                          className="mx-auto block h-14 w-full max-w-[96px] rounded-xl border border-white/10 bg-[#030711] px-2 text-center text-2xl font-black tabular-nums disabled:opacity-50"
+                          disabled={loading}
                         />
                       </div>
 
-                      <div className="mt-7 text-2xl font-black text-white/25">
+                      <div className="mb-3 text-2xl font-black text-white/40">
                         :
                       </div>
 
                       <div>
-                        <div className="mb-2 text-center font-bold">
+                        <div className="mb-2 min-w-0 text-center text-sm font-bold [overflow-wrap:anywhere] sm:text-base">
                           {getNickname(
                             selectedMatch.away_id
                           )}
@@ -2183,6 +2194,8 @@ setMatchId(
 
                         <input
                           type="number"
+                          inputMode="numeric"
+                          aria-label={`Голи: ${getNickname(selectedMatch.away_id)}`}
                           min="0"
                           value={
                             awayGoals
@@ -2196,7 +2209,8 @@ setMatchId(
                                 .value
                             )
                           }
-                          className="w-full rounded-xl border border-white/10 bg-[#030711] px-4 py-4 text-center text-3xl font-black"
+                          className="mx-auto block h-14 w-full max-w-[96px] rounded-xl border border-white/10 bg-[#030711] px-2 text-center text-2xl font-black tabular-nums disabled:opacity-50"
+                          disabled={loading}
                         />
                       </div>
                     </div>
@@ -2209,7 +2223,7 @@ setMatchId(
                     loading ||
                     !selectedMatch
                   }
-                  className="w-full rounded-xl bg-blue-500 px-6 py-4 font-black transition hover:bg-blue-400 disabled:opacity-40"
+                  className="w-full rounded-xl bg-blue-600 px-4 py-3 font-bold transition hover:bg-blue-500 disabled:opacity-40"
                 >
                   {loading
                     ? "Збереження..."
@@ -2474,7 +2488,7 @@ setMatchId(
                     <button
                       type="submit"
                       disabled={
-                        loading ||
+                        loading || calendarLoading || calendarError ||
                         divisionPlayers.length ===
                           0
                       }
@@ -2531,7 +2545,7 @@ setMatchId(
                     generateCalendar
                   }
                   disabled={
-                    loading ||
+                    loading || calendarLoading || calendarError ||
                     divisionPlayerIds.length !==
                       16 ||
                     calendarMatches.length >
@@ -2561,6 +2575,8 @@ setMatchId(
                 <div className="mt-6 text-white/40">
                   Завантаження...
                 </div>
+              ) : calendarError ? (
+                <div className="mt-6 text-amber-200">Не вдалося завантажити календар. <button type="button" onClick={() => { setMessage(""); void loadCalendar(); }} className="underline">Повторити</button></div>
               ) : calendarMatches.length ===
                 0 ? (
                 <div className="mt-6 text-white/40">
@@ -2636,7 +2652,7 @@ setMatchId(
         {/* MESSAGE */}
 
         {message && (
-          <div className="mt-6 rounded-xl border border-white/10 bg-white/[0.04] p-4 text-center">
+          <div role="status" className="mt-4 rounded-xl border border-white/10 bg-white/[0.04] p-4 text-center">
             {message}
           </div>
         )}
