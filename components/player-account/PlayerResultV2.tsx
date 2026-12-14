@@ -34,7 +34,24 @@ function draftFor(e:Editor):ResultDraft|null{
 export default function PlayerResultV2({games,playerId,nickname,emblems}:{games:CabinetGame[];playerId:string;nickname:string;emblems?:Readonly<Record<string,string>>}){
  const eligible=games.filter(g=>resultCardKey(g)!==null);
  const [opened,setOpened]=useState(false),[editors,setEditors]=useState<Record<string,Editor>>({}),[busy,setBusy]=useState(false);
+ const [selectedKey,setSelectedKey]=useState<string|null>(null);
+ const dialogRef=useRef<HTMLDialogElement>(null);
+ const triggerRef=useRef<HTMLButtonElement>(null);
+ const hasEligible=eligible.length>0;
  const active=useRef(false);
+ const visibleKey=eligible.some(g=>resultCardKey(g)===selectedKey)?selectedKey:eligible[0]?resultCardKey(eligible[0]):null;
+ useEffect(()=>{
+  if(!opened||!hasEligible)return;
+  const dialog=dialogRef.current;if(!dialog)return;
+  const previousOverflow=document.body.style.overflow;const trigger=triggerRef.current;
+  dialog.showModal();document.body.style.overflow='hidden';
+  return ()=>{if(dialog.open)dialog.close();document.body.style.overflow=previousOverflow;if(trigger?.isConnected&&!trigger.disabled)trigger.focus({preventScroll:true});};
+ },[opened,hasEligible]);
+ function close(){
+  if(active.current)return;
+  if(Object.values(editors).some(e=>e.target&&(e.file||e.without||e.ga!==(e.receipt?String(e.receipt.goalsA):'')||e.gb!==(e.receipt?String(e.receipt.goalsB):'')||e.comment!==(e.receipt?.comment??'')))&&!window.confirm('Закрити форму? Незбережені дані буде втрачено.'))return;
+  setOpened(false);setEditors({});
+ }
  const update=(key:string,patch:Partial<Editor>)=>setEditors(old=>({...old,[key]:{...(old[key]??blank()),...patch}}));
  async function locked(run:()=>Promise<void>){if(active.current)return;active.current=true;setBusy(true);try{await run();}finally{active.current=false;setBusy(false);}}
  async function load(game:CabinetGame){
@@ -51,6 +68,7 @@ export default function PlayerResultV2({games,playerId,nickname,emblems}:{games:
  }
  async function send(game:CabinetGame,e:Editor){
   const key=resultCardKey(game),draft=draftFor(e);if(!key||!draft||draft.key!==key||!resultSnapshotMatches(e.target,game,playerId))return false;
+  setSelectedKey(key);
   const form=new FormData();form.set('draft',JSON.stringify(draft));if(!e.without&&e.file)form.set('file',e.file);
   // Invalidate local ability to submit before first network call. Never automatically retry an upload.
   update(key,{target:null,file:null,note:'Надсилаємо результат…'});
@@ -63,13 +81,18 @@ export default function PlayerResultV2({games,playerId,nickname,emblems}:{games:
  }
  if(!eligible.length)return null;
  return <div className="w-full min-w-0 space-y-2">
-  <button type="button" className={`${button} w-full text-left sm:w-auto`} aria-expanded={opened} disabled={busy} onClick={()=>{if(!opened){setOpened(true);void locked(async()=>{for(const game of eligible)await load(game);});}else setOpened(false);}}>{opened?'Згорнути подання':eligible.length===2?'Подати результати / перевірити статус':'Подати результат / перевірити статус'} <span aria-hidden="true" className="ml-1">{opened?'−':'+'}</span></button>
-  {opened&&<div className="min-w-0 space-y-3 pt-2">
-   <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="text-sm font-bold text-amber-200">Подання результатів</h4><span className="text-xs text-slate-400">{eligible.length===2?'Два окремі матчі':'Окремий матч'}</span></div>
-   <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,19rem),1fr))] items-start gap-3">
+  <button ref={triggerRef} type="button" className={`${button} w-full text-left sm:w-auto`} aria-haspopup="dialog" aria-expanded={opened} disabled={busy} onClick={()=>{if(opened)return;setSelectedKey(resultCardKey(eligible[0]));setOpened(true);void locked(async()=>{for(const game of eligible)await load(game);});}}>{eligible.length===2?'Подати результати / перевірити статус':'Подати результат / перевірити статус'} <span aria-hidden="true" className="ml-1">↗</span></button>
+  {opened&&<dialog ref={dialogRef} aria-label="Подання результатів" onCancel={ev=>{ev.preventDefault();close();}} className="fixed inset-0 m-0 h-dvh max-h-dvh w-full max-w-none overflow-y-auto overscroll-contain border-0 bg-[#0a1525] p-0 text-white backdrop:bg-black/75 sm:m-auto sm:h-auto sm:max-h-[90dvh] sm:w-[calc(100%_-_2rem)] sm:max-w-[34rem] sm:rounded-2xl sm:border sm:border-blue-400/30">
+   <div className="sticky top-0 z-10 space-y-2 border-b border-white/10 bg-[#0a1525] p-3 sm:p-4">
+    <div className="flex items-center justify-between gap-2"><h4 className="text-lg font-bold text-white">Подання результатів</h4><button type="button" className={button} disabled={busy} onClick={close}>Закрити</button></div>
+    <p className="break-words text-xs text-blue-200">{eligible[0].competitionLabel}{eligible[0].tieLabel?` · ${eligible[0].tieLabel}`:''}</p>
+    {eligible.length===2&&<div className="grid grid-cols-2 gap-2" role="group" aria-label="Вибір матчу">{eligible.map(game=>{const key=resultCardKey(game)!;const e=editors[key];return <button key={key} type="button" aria-pressed={visibleKey===key} disabled={busy} onClick={()=>setSelectedKey(key)} className={`${button} ${visibleKey===key?'bg-blue-600/30':'bg-white/5'}`}><span className="block">Матч {game.leg}</span>{e?.note==='Заявку подано на перевірку.'?<span className="block text-xs text-emerald-300">Подано</span>:e?.target?.pending?<span className="block text-xs text-amber-200">На перевірці</span>:e&&draftFor(e)?<span className="block text-xs text-blue-200">Готово до подання</span>:null}</button>;})}</div>}
+   </div>
+   <div className="min-w-0 space-y-3 p-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-4">
+   <div className="min-w-0">
    {eligible.map(game=>{const key=resultCardKey(game)!;const e=editors[key]??blank();const t=e.target;const own=e.receipt;const canEdit=!!t&&!t.busy&&(!t.pending||!!t.previousId);
     const sides=game.home?[{id:playerId,name:nickname},{id:game.opponentId,name:game.opponentName}]:[{id:game.opponentId,name:game.opponentName},{id:playerId,name:nickname}];
-    return <article key={key} className="min-w-0 space-y-3 rounded-xl border border-blue-400/20 bg-[#101e30] p-3">
+    return <article key={key} hidden={visibleKey!==key} className="min-w-0 space-y-3 rounded-xl border border-blue-400/20 bg-[#101e30] p-3">
      <div className="flex min-w-0 flex-wrap items-center justify-between gap-1 border-b border-white/10 pb-1">
       <h5 className="text-xs font-bold uppercase tracking-wide text-amber-200">{game.twoLeg&&game.leg?`Матч ${game.leg}`:'Матч'}</h5>
       <button type="button" className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-xs font-semibold text-blue-200 hover:bg-blue-400/10 disabled:opacity-50" disabled={busy} onClick={()=>void locked(()=>load(game))}><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 8a7 7 0 0 1 11.6-2.4L20 9M4 15l2.8 3.4A7 7 0 0 0 18.4 16"/></svg>Оновити статус</button>
@@ -112,7 +135,8 @@ export default function PlayerResultV2({games,playerId,nickname,emblems}:{games:
    </div>
    {eligible.length===2&&<button type="button" className={primary} disabled={busy||eligible.some(g=>!editors[resultCardKey(g)!]||!draftFor(editors[resultCardKey(g)!]))} onClick={()=>{if(!window.confirm('Надіслати обидва результати окремими послідовними запитами?'))return;void locked(async()=>{for(const game of eligible){if(!await send(game,editors[resultCardKey(game)!]))break;}});}}>Надіслати обидва результати</button>}
    <p className="text-xs text-white/60">Рахунок стає офіційним лише після рішення адміністратора. Після підтвердження скриншот може бути доступний усім відвідувачам сайту. Перевірте, що на ньому немає особистої інформації. Докази передаються окремо для кожної гри. Якщо відповідь невідома, перевірте статус та історію.</p>
-  </div>}
+   </div>
+  </dialog>}
  </div>;
 }
 

@@ -15,7 +15,7 @@ const text=v=>Array.isArray(v)?Array.from(v).map(text).join(' '):v&&typeof v==='
 const playerId='p1',nickname='Andrew_SM',opponentName='Opponent_long_nickname_123456789';
 const games=[1,2].map(leg=>({source:'season',season:4,status:'scheduled',matchId:`game${leg}`,opponentId:'p2',opponentName,home:leg===1,twoLeg:true,leg}));
 const receiptId='12345678-1234-1234-1234-123456789abc';
-function harness({pendingOpponent=false,rejected=false,failFirst=false}={}){
+function harness({pendingOpponent=false,rejected=false,failFirst=false,confirm=()=>true}={}){
  const states=[],refs=[],calls=[];let si=0,ri=0;
  const hooks={useState(initial){const i=si++;if(!(i in states))states[i]=initial;return [states[i],v=>{states[i]=typeof v==='function'?v(states[i]):v;}];},useRef(v){const i=ri++;return refs[i]??(refs[i]={current:v});},useEffect(){}};
  const modules={'react':hooks,'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:'fragment'},'../PlayerEmblem':'Emblem','../../lib/player-result-v2-contract.mjs':contract,'../../lib/result-evidence-browser':{prepareResultEvidenceFile:async file=>file}};
@@ -24,7 +24,7 @@ function harness({pendingOpponent=false,rejected=false,failFirst=false}={}){
   else if(body.mode==='inspect')result={status:'ready',receipt:{id:receiptId,key:'season:game1',generation:'0',state:'rejected',goalsA:2,goalsB:1,comment:'Попередній коментар'}};
   else result=failFirst?{status:'unavailable'}:{status:'pending',receiptId};
   return {ok:true,json:async()=>result};};
- const cjs={exports:{}};runInNewContext(output.outputText,{module:cjs,exports:cjs.exports,require:n=>{assert.ok(Object.hasOwn(modules,n),n);return modules[n];},fetch:fakeFetch,FormData,window:{confirm:()=>true}});
+ const cjs={exports:{}};runInNewContext(output.outputText,{module:cjs,exports:cjs.exports,require:n=>{assert.ok(Object.hasOwn(modules,n),n);return modules[n];},fetch:fakeFetch,FormData,window:{confirm}});
  const render=()=>{si=ri=0;return cjs.exports.default({games,playerId,nickname,emblems:{p1:'https://example.invalid/own.webp',p2:'https://example.invalid/other.webp'}});};
  const button=(tree,label)=>nodes(tree).find(n=>n.type==='button'&&text(n).includes(label));
  const cards=()=>nodes(render()).filter(n=>n.type==='article');
@@ -51,4 +51,27 @@ test('11D rejected own comment is restored and visible; choosing a file retains 
 });
 test('11D only presentation files use scoped public emblem reads; local thumbnail never uses remote upload',()=>{
  const page=read('app/account/page.tsx');assert.ok(page.indexOf('state.kind === "linked" && playerCabinetEnabled')<page.indexOf("await import('../../lib/player-emblem-urls')"));assert.match(page,/if \(calendarGames.length\)/);assert.match(page,/const calendarGames = combineCabinetGames\(seasonal,interseason\)/);assert.match(page,/new Set\(\[state.playerId,\.\.\.calendarGames.map\(game => game.opponentId\)\]\)/);assert.match(source,/URL.createObjectURL\(file\)/);assert.match(source,/URL.revokeObjectURL\(next\)/);assert.match(source,/preview\?\.file===file/);assert.doesNotMatch(source,/localStorage|sessionStorage|supabaseAdmin/);
+});
+
+
+test('12B.1 native modal is lazy, only one real leg is visible, and switching retains independent drafts',async()=>{
+ const h=harness();assert.equal(nodes(h.render()).some(n=>n.type==='dialog'),false);assert.equal(h.calls.length,0);await h.open();
+ const dialog=nodes(h.render()).find(n=>n.type==='dialog');assert.ok(dialog);assert.match(dialog.props.className,/h-dvh/);assert.match(dialog.props.className,/sm:max-w-\[34rem\]/);
+ assert.deepEqual(h.cards().map(c=>c.props.hidden),[false,true]);h.fill(0,'2','1','Перший матч');
+ const select=leg=>nodes(h.render()).find(n=>n.type==='button'&&n.props['aria-pressed']!==undefined&&n.key===`season:game${leg}`);
+ select(2).props.onClick();assert.deepEqual(h.cards().map(c=>c.props.hidden),[true,false]);h.fill(1,'3','4','Другий матч');select(1).props.onClick();
+ assert.deepEqual(nodes(h.cards()[0]).filter(n=>n.type==='input'&&n.props.inputMode==='numeric').map(n=>n.props.value),['2','1']);assert.equal(h.calls.length,2);assert.equal(h.button(h.render(),'Надіслати обидва результати').props.disabled,false);
+});
+test('12B.1 close and Escape respect busy lock and warn before discarding edits; reopening checks live state',async()=>{
+ let allow=false,confirmations=0;const h=harness({confirm:()=>{confirmations++;return allow;}});
+ h.button(h.render(),'Подати результати').props.onClick();const busy=h.render();assert.equal(h.button(busy,'Закрити').props.disabled,true);let prevented=false;nodes(busy).find(n=>n.type==='dialog').props.onCancel({preventDefault(){prevented=true;}});assert.ok(prevented);assert.ok(nodes(h.render()).some(n=>n.type==='dialog'));await h.settle();
+ h.fill(0,'2','1','Чернетка');h.button(h.render(),'Закрити').props.onClick();assert.equal(confirmations,1);assert.ok(nodes(h.render()).some(n=>n.type==='dialog'));
+ allow=true;nodes(h.render()).find(n=>n.type==='dialog').props.onCancel({preventDefault(){}});assert.equal(confirmations,2);assert.equal(nodes(h.render()).some(n=>n.type==='dialog'),false);await h.open();assert.equal(h.calls.length,4);assert.equal(nodes(h.cards()[0]).find(n=>n.props.inputMode==='numeric').props.value,'');
+});
+test('12B.1 successful combined submission labels both legs; uncertain first stops and selects only first',async()=>{
+ const h=harness();await h.open();h.fill(0,'2','1','');h.fill(1,'3','4','');h.button(h.render(),'Надіслати обидва результати').props.onClick();await h.settle();assert.deepEqual(h.cards().map(c=>c.props.hidden),[true,false]);assert.equal(nodes(h.render()).filter(n=>n.type==='button'&&n.props['aria-pressed']!==undefined&&text(n).includes('Подано')).length,2);
+ const failure=harness({failFirst:true});await failure.open();failure.fill(0,'2','1','');failure.fill(1,'3','4','');failure.button(failure.render(),'Надіслати обидва результати').props.onClick();await failure.settle();assert.deepEqual(failure.cards().map(c=>c.props.hidden),[false,true]);assert.equal(failure.calls.filter(c=>!c.body.mode).length,1);assert.match(text(failure.cards()[0]),/Результат подання не підтверджено/);
+});
+test('12B.1 modal uses native top layer, restores body scroll and trigger focus, keeps private owner protocol',()=>{
+ assert.match(source,/dialog.showModal\(\)/);assert.match(source,/if\(dialog.open\)dialog.close\(\)/);assert.match(source,/document.body.style.overflow=previousOverflow/);assert.match(source,/trigger.focus\(\{preventScroll:true\}\)/);assert.match(source,/onCancel=\{ev=>\{ev.preventDefault\(\);close\(\);\}\}/);assert.match(source,/aria-haspopup="dialog"/);assert.match(source,/if\(active.current\)return;/);
 });
