@@ -15,10 +15,13 @@ test("new admin page stays behind PLAYER_ACCOUNTS_ENABLED", () => {
   assert.match(page, /PlayerAccountLinksAdminPanel/);
 });
 
-test("admin navigation links are opt-in in both responsive menus", () => {
-  const page = read("app/admin/AdminClient.tsx");
-  assert.equal((page.match(/href="\/admin\/player-accounts"/g) || []).length, 2);
-  assert.equal((page.match(/process\.env\.NEXT_PUBLIC_PLAYER_ACCOUNT_LINKS_ADMIN_MENU === "true"/g) || []).length, 2);
+test("admin navigation links are opt-in in both responsive menus", async () => {
+  const workspace = read("components/admin/AdminWorkspace.tsx");
+  assert.match(workspace, /NEXT_PUBLIC_PLAYER_ACCOUNT_LINKS_ADMIN_MENU === 'true' && playerAccountsEnabled/);
+  const { adminNavigation } = await import('../components/admin/admin-navigation.ts');
+  const flags = { results: false, draw: false, interseason: false, accounts: false };
+  assert.equal(adminNavigation(flags).some(item => item.href === '/admin/player-accounts'), false);
+  assert.equal(adminNavigation({...flags, accounts:true}).some(item => item.href === '/admin/player-accounts'), true);
 });
 
 test("admin UI uses the password checked POST API without browser persistence", () => {
@@ -50,26 +53,23 @@ test("new profile request panel is embedded without automatic account creation",
 
 test("interseason links use separate fail-closed server gates after admin authorization", () => {
   const page = read("app/admin/page.tsx");
-  assert.ok(page.indexOf("await requireAdminPage()") < page.indexOf("return <AdminClient"));
-  assert.match(page, /interseasonDrawEnabled=\{interseasonWriteEnabled\(process\.env\)\}/);
-  assert.match(page, /interseasonMatchResultsEnabled=\{interseasonResultsEnabled\(process\.env\)\}/);
-  const client = read("app/admin/AdminClient.tsx");
-  assert.match(client, /interseasonDrawEnabled = false/);
-  assert.match(client, /interseasonMatchResultsEnabled = false/);
-  assert.doesNotMatch(client, /process\.env\.IRON_LEAGUE_INTERSEASON/);
+  assert.ok(page.indexOf("await requireAdminPage()") < page.indexOf("return <AdminWorkspace"));
+  const workspace = read("components/admin/AdminWorkspace.tsx");
+  assert.match(workspace, /draw: interseasonWriteEnabled\(process\.env\)/);
+  assert.match(workspace, /interseason: interseasonResultsEnabled\(process\.env\)/);
+  const client = read("components/admin/AdminWorkspaceClient.tsx");
+  assert.doesNotMatch(client, /process\.env/);
 });
 
-test("both responsive menus include both gated interseason links and keep existing account opt-in", () => {
-  const client = read("app/admin/AdminClient.tsx");
-  const desktop = client.split("{/* DESKTOP MENU */}")[1].split("{/* MOBILE MENU */}")[0];
-  const mobile = client.split("{/* MOBILE MENU */}")[1].split("</details>")[0];
-  for (const menu of [desktop, mobile]) {
-    assert.match(menu, /\{interseasonDrawEnabled && \(\s*<a\s+href="\/admin\/interseason-draw-preview"/);
-    assert.match(menu, /\{interseasonMatchResultsEnabled && \(\s*<a\s+href="\/admin\/interseason-results"/);
-    assert.match(menu, /NEXT_PUBLIC_PLAYER_ACCOUNT_LINKS_ADMIN_MENU === "true"/);
-    assert.match(menu, /href="\/admin\/player-accounts"/);
+test("both responsive menus include the same gated links and keep existing account opt-in", async () => {
+  const { adminNavigation } = await import('../components/admin/admin-navigation.ts');
+  const flags = { results:false, draw:false, interseason:false, accounts:false };
+  for(const id of ['draw','interseason','accounts','results']) {
+    assert.equal(adminNavigation(flags).some(item => item.id === id), false);
+    assert.equal(adminNavigation({...flags,[id]:true}).some(item => item.id === id), true);
   }
-  assert.match(desktop, /<nav className="[^"\n]*min-w-0[^"\n]*flex-wrap/);
-  assert.match(mobile, /<nav className="[^"\n]*hidden[^"\n]*w-full[^"\n]*group-open:grid/);
-  assert.doesNotMatch(mobile, /<nav className="[^"\n]*absolute/);
+  const client = read("components/admin/AdminWorkspaceClient.tsx");
+  assert.match(client, /navigation\.filter/);
+  assert.match(client, /\{links\(false\)\}/);
+  assert.match(client, /\{links\(true\)\}/);
 });

@@ -250,19 +250,9 @@ export default function AdminPlayerEmblemsPage() {
 
   return (
     <main className="min-h-screen bg-[#030711] text-white">
-      <header className="border-b border-white/10 bg-[#030711]">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6">
-          <div>
-            <div className="font-black tracking-[0.18em]">IRON LEAGUE</div>
-            <div className="mt-1 text-xs text-white/45">Адмін-панель · Емблеми гравців</div>
-          </div>
-          <a href="/admin" className="text-sm font-bold text-blue-300 hover:text-blue-200">
-            ← До адмін-панелі
-          </a>
-        </div>
-      </header>
 
-      <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
+
+      <div className="mx-auto max-w-[1600px] space-y-6 px-4 py-6 sm:px-6 sm:py-8">
         <div>
           <div className="text-xs font-bold uppercase tracking-widest text-blue-400">
             Керування гравцями

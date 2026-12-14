@@ -1,3 +1,4 @@
+import AdminWorkspace from "../../../components/admin/AdminWorkspace";
 import { requireAdminPage } from "../../../lib/admin-access-page-server";
 import { notFound } from "next/navigation";
 import { playerAccountsEnabled } from "../../../lib/player-account-access-policy";
@@ -13,10 +14,12 @@ export default async function PlayerAccountsAdminPage() {
   await requireAdminPage(false, "/admin/player-accounts");
 
   return (
-    <main className="min-h-screen bg-[#030711] px-4 py-8 text-white sm:py-12">
+    <AdminWorkspace current="accounts">
+    <div className="il-preview-root il-account-ui il-preview-admin"><main className="min-h-screen bg-[#030711] px-4 py-8 text-white sm:py-12">
       <div className="mx-auto max-w-5xl">
         <PlayerAccountLinksAdminPanel allowApprovals={playerApprovalEnabled()} />
       </div>
-    </main>
+    </main></div>
+    </AdminWorkspace>
   );
 }

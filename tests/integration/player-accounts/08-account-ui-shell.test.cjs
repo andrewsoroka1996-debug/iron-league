@@ -12,7 +12,9 @@ test("account and account-admin get an isolated theme; global layout and CSS unc
   const admin = read("app/admin/player-accounts/layout.tsx");
   const css = read("app/account/il-account-theme.css");
   assert.match(account, /AccountExperienceFrame/);
-  assert.match(admin, /AccountExperienceFrame admin/);
+  assert.match(admin, /il-account-theme\.css/);
+  assert.match(read("app/admin/player-accounts/page.tsx"), /il-preview-root il-account-ui il-preview-admin/);
+  assert.match(read("app/admin/player-accounts/page.tsx"), /AdminWorkspace current="accounts"/);
   assert.match(css, /il-preview-root/);
   assert.doesNotMatch(css, /^\s*(?:html|body)(?:\s|,|\{)/m);
   assert.doesNotMatch(css, /\.il-landing(?:-|\b)/);

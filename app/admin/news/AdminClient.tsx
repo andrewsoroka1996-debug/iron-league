@@ -673,44 +673,9 @@ export default function AdminNewsPage() {
     <main className="min-h-screen bg-[#030711] text-white">
       {/* HEADER */}
 
-      <header className="border-b border-white/10 bg-[#030711]">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-5">
-          <div>
-            <div className="font-black tracking-[0.18em]">
-              IRON LEAGUE
-            </div>
+      <div className="px-4 pt-4 sm:px-6"><a href="/news" className="text-sm font-bold text-blue-300 hover:underline">Відкрити публічні новини →</a></div>
 
-            <div className="mt-1 text-xs text-white/40">
-              Керування новинами
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-4">
-            <a
-              href="/admin"
-              className="font-bold text-blue-300"
-            >
-              ← Адмінка
-            </a>
-
-            <a
-              href="/news"
-              className="font-bold text-white/40 transition hover:text-white"
-            >
-              Новини
-            </a>
-
-            <a
-              href="/"
-              className="font-bold text-white/40 transition hover:text-white"
-            >
-              На сайт
-            </a>
-          </div>
-        </div>
-      </header>
-
-      <div className="mx-auto max-w-7xl space-y-12 px-6 py-12">
+      <div className="mx-auto max-w-[1600px] space-y-8 px-4 py-6 sm:px-6 sm:py-8">
         {/* TITLE */}
 
         <section>

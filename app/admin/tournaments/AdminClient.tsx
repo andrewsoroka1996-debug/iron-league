@@ -1606,38 +1606,9 @@ useEffect(() => {
     <main className="min-h-screen bg-[#030711] text-white">
       {/* HEADER */}
 
-      <header className="border-b border-white/10 bg-[#030711]">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-          <div>
-            <div className="font-black tracking-[0.18em]">
-              IRON LEAGUE
-            </div>
 
-            <div className="mt-1 text-xs text-white/40">
-              Керування
-              турнірами
-            </div>
-          </div>
 
-          <div className="flex gap-4">
-            <a
-              href="/admin"
-              className="font-bold text-blue-300"
-            >
-              ← Адмінка
-            </a>
-
-            <a
-              href="/"
-              className="font-bold text-white/40"
-            >
-              На сайт
-            </a>
-          </div>
-        </div>
-      </header>
-
-      <section className="mx-auto max-w-6xl px-6 py-14">
+      <section className="mx-auto max-w-[1600px] px-4 py-6 sm:px-6 sm:py-8">
         <div className="text-xs font-bold uppercase tracking-[0.25em] text-blue-400">
           Universal Admin
         </div>

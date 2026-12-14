@@ -1,3 +1,4 @@
+import AdminWorkspace from "../../../components/admin/AdminWorkspace";
 import { requireAdminPage } from "../../../lib/admin-access-page-server";
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
@@ -13,5 +14,5 @@ export default async function InterseasonResultsPage() {
   // No local or preview bypass, no test data, no privileged reads before authorization.
   if (!interseasonResultsEnabled(process.env)) notFound();
   await requireAdminPage(true, "/admin/interseason-results");
-  return <InterseasonResultsManager revertEnabled={interseasonRevertEnabled(process.env)} replacementEnabled={interseasonReplacementEnabled(process.env)} />;
+  return <AdminWorkspace current="interseason"><InterseasonResultsManager revertEnabled={interseasonRevertEnabled(process.env)} replacementEnabled={interseasonReplacementEnabled(process.env)} /></AdminWorkspace>;
 }

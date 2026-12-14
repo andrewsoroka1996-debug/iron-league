@@ -1,3 +1,4 @@
+import AdminWorkspace from "../../../components/admin/AdminWorkspace";
 import { requireAdminPage } from "../../../lib/admin-access-page-server";
 import Link from "next/link";
 import { interseasonResultsEnabled } from "../../../lib/interseason-result-contract.mjs";
@@ -26,8 +27,8 @@ export default async function InterseasonDrawPreviewPage() {
   // Fail visibly on a broken dynamic catalog; never silently show an incomplete roster.
   const approved = dynamicProfilesEnabled() ? await listDynamicPlayers() : [];
   const catalog = mergePlayerDirectory(players, approved);
-  return <>
+  return <AdminWorkspace current="draw">
     {interseasonResultsEnabled(process.env) && <div className="bg-[#030711] px-4 py-3 text-center text-sm font-bold text-blue-300"><Link href="/admin/interseason-results">Управління міжсезонними матчами →</Link></div>}
     <InterseasonDrawEditor catalog={catalog} publishingEnabled={canPublish} />
-  </>;
+  </AdminWorkspace>;
 }

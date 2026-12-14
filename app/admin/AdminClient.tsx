@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 
 import {
   useCallback,
@@ -118,15 +117,7 @@ function getTodayValue() {
   return `${year}-${month}-${day}`;
 }
 
-export default function AdminPage({
-  resultsEnabled = false,
-  interseasonDrawEnabled = false,
-  interseasonMatchResultsEnabled = false,
-}: {
-  resultsEnabled?: boolean;
-  interseasonDrawEnabled?: boolean;
-  interseasonMatchResultsEnabled?: boolean;
-}) {
+export default function AdminPage() {
   /*
     ========================================
     ОСНОВНІ НАЛАШТУВАННЯ
@@ -1812,173 +1803,9 @@ setMatchId(
 
   return (
     <main className="min-h-screen bg-[#030711] text-white">
-            <header className="relative z-50 border-b border-white/10 bg-[#030711]">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:flex-nowrap lg:py-5">
 
-          {/* LOGO */}
-          <div className="min-w-0 shrink-0">
-            <div className="whitespace-nowrap text-sm font-black tracking-[0.12em] sm:text-base sm:tracking-[0.18em]">
-              IRON LEAGUE
-            </div>
 
-            <div className="mt-1 text-xs text-white/40">
-              Адмін-панель
-            </div>
-          </div>
-
-          {/* DESKTOP MENU */}
-          <nav className="hidden min-w-0 flex-1 flex-wrap items-center justify-end gap-2 lg:flex">
-            <a
-              href="/admin/tournaments"
-              className="rounded-xl border border-blue-400/20 bg-blue-500/10 px-4 py-2 text-sm font-black text-blue-300 transition hover:border-blue-400/40 hover:bg-blue-500/20"
-            >
-              Турніри
-            </a>
-
-            <a
-              href="/admin/player-replacements"
-              className="rounded-xl border border-blue-400/20 bg-blue-500/10 px-4 py-2 text-sm font-black text-blue-300 transition hover:border-blue-400/40 hover:bg-blue-500/20"
-            >
-              Заміни гравців
-            </a>
-
-            <a
-              href="/admin/coefficient-adjustments"
-              className="rounded-xl border border-blue-400/20 bg-blue-500/10 px-4 py-2 text-sm font-black text-blue-300 transition hover:border-blue-400/40 hover:bg-blue-500/20"
-            >
-              Коефіцієнти
-            </a>
-
-            <a
-              href="/admin/news"
-              className="rounded-xl border border-blue-400/20 bg-blue-500/10 px-4 py-2 text-sm font-black text-blue-300 transition hover:border-blue-400/40 hover:bg-blue-500/20"
-            >
-              Новини
-            </a>
-            {interseasonDrawEnabled && (
-              <a
-                href="/admin/interseason-draw-preview"
-                className="rounded-xl border border-blue-400/20 bg-blue-500/10 px-4 py-2 text-sm font-black text-blue-300 transition hover:border-blue-400/40 hover:bg-blue-500/20"
-              >
-                Міжсезонне жеребкування
-              </a>
-            )}
-            {interseasonMatchResultsEnabled && (
-              <a
-                href="/admin/interseason-results"
-                className="rounded-xl border border-blue-400/20 bg-blue-500/10 px-4 py-2 text-sm font-black text-blue-300 transition hover:border-blue-400/40 hover:bg-blue-500/20"
-              >
-                Міжсезонні результати
-              </a>
-            )}
-            {process.env.NEXT_PUBLIC_PLAYER_ACCOUNT_LINKS_ADMIN_MENU === "true" && (
-              <a
-                href="/admin/player-accounts"
-                className="rounded-xl border border-blue-400/20 bg-blue-500/10 px-4 py-2 text-sm font-black text-blue-300 transition hover:border-blue-400/40 hover:bg-blue-500/20"
-              >
-                Акаунти гравців
-              </a>
-            )}
-            {resultsEnabled&&<a href="/admin/player-result-submissions" className="rounded-xl border border-blue-400/20 bg-blue-500/10 px-4 py-2 text-sm font-black text-blue-300">Заявки результатів</a>}
-            <a
-  href="/admin/player-emblems"
-  className="rounded-xl border border-blue-400/20 bg-blue-500/10 px-4 py-2 text-sm font-black text-blue-300 transition hover:border-blue-400/40 hover:bg-blue-500/20"
->
-  Емблеми гравців
-</a>
-
-          <Link
-  href="/"
-  className="whitespace-nowrap font-bold text-blue-300 transition hover:text-blue-200"
->
-  ← На сайт
-</Link>
-          </nav>
-
-          {/* MOBILE MENU */}
-          <details className="group w-full lg:hidden">
-            <summary className="flex w-full cursor-pointer list-none items-center justify-center gap-2 rounded-xl border border-blue-400/20 bg-blue-500/10 px-4 py-3 text-sm font-bold text-blue-300 [&::-webkit-details-marker]:hidden">
-              <span aria-hidden="true">☰</span>
-              <span>Меню</span>
-            </summary>
-
-            <nav className="mt-2 hidden w-full min-w-0 grid-cols-1 gap-1 rounded-2xl group-open:grid min-[380px]:grid-cols-2 border border-white/10 bg-[#07101d] p-2 shadow-2xl">
-
-              <a
-                href="/admin/tournaments"
-                className="rounded-xl px-4 py-3 font-bold text-blue-300 transition hover:bg-blue-500/10"
-              >
-                Турніри
-              </a>
-
-              <a
-                href="/admin/player-replacements"
-                className="rounded-xl px-4 py-3 font-bold text-blue-300 transition hover:bg-blue-500/10"
-              >
-                Заміни гравців
-              </a>
-
-              <a
-                href="/admin/coefficient-adjustments"
-                className="rounded-xl px-4 py-3 font-bold text-blue-300 transition hover:bg-blue-500/10"
-              >
-                Коефіцієнти
-              </a>
-
-              <a
-                href="/admin/news"
-                className="rounded-xl px-4 py-3 font-bold text-blue-300 transition hover:bg-blue-500/10"
-              >
-                Новини
-              </a>
-              {interseasonDrawEnabled && (
-                <a
-                  href="/admin/interseason-draw-preview"
-                  className="rounded-xl px-4 py-3 font-bold text-blue-300 transition hover:bg-blue-500/10"
-                >
-                  Міжсезонне жеребкування
-                </a>
-              )}
-              {interseasonMatchResultsEnabled && (
-                <a
-                  href="/admin/interseason-results"
-                  className="rounded-xl px-4 py-3 font-bold text-blue-300 transition hover:bg-blue-500/10"
-                >
-                  Міжсезонні результати
-                </a>
-              )}
-              {process.env.NEXT_PUBLIC_PLAYER_ACCOUNT_LINKS_ADMIN_MENU === "true" && (
-                <a
-                  href="/admin/player-accounts"
-                  className="rounded-xl px-4 py-3 font-bold text-blue-300 transition hover:bg-blue-500/10"
-                >
-                  Акаунти гравців
-                </a>
-              )}
-              {resultsEnabled&&<a href="/admin/player-result-submissions" className="rounded-xl px-4 py-3 font-bold text-blue-300 transition hover:bg-blue-500/10">Заявки результатів</a>}
-              <a
-  href="/admin/player-emblems"
-  className="rounded-xl px-4 py-3 font-bold text-blue-300 transition hover:bg-blue-500/10"
->
-  Емблеми гравців
-</a>
-
-              <div className="col-span-full my-1 border-t border-white/10" />
-
-              <Link
-  href="/"
-  className="col-span-full rounded-xl px-4 py-3 font-bold text-white/70 transition hover:bg-white/5"
->
-  ← На сайт
-</Link>
-
-            </nav>
-          </details>
-
-        </div>
-      </header>
-
-      <section className="mx-auto w-full min-w-0 max-w-6xl px-4 py-8 sm:px-6 sm:py-14">
+      <section className="mx-auto w-full min-w-0 max-w-[1600px] px-4 py-6 sm:px-6 sm:py-8">
   <h1 className="break-words text-2xl font-black sm:text-4xl">
           Керування Iron League
         </h1>

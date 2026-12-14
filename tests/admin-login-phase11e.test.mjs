@@ -91,7 +91,8 @@ test('11E actual browser login uses fixed callback, clears a stale hint for norm
     const button=nodes(output).find(n=>n.type==='button');button.props.onClick();await new Promise(r=>setImmediate(r));assert.equal(calls.length,1);assert.equal(calls[0].provider,'discord');assert.equal(calls[0].options.redirectTo,publicPolicy.PUBLIC_ORIGIN+'/auth/public-callback');assert.equal(cookies[0],returns.adminReturnCookieHeader(props.adminReturnTo));if(failed)assert.equal(cookies.at(-1),returns.adminReturnCookieHeader(null));
   }
 });
-test('11E existing admin pages remain individually guarded before rendering; mobile nav no longer overlays controls',()=>{
+test('11E existing admin pages remain individually guarded before rendering; new mobile menu uses an explicit accessible modal',()=>{
   for(const path of returns.ADMIN_RETURN_PATHS){const s=read('app'+path+'/page.tsx');assert.match(s,/await requireAdminPage\(/);if(path!=='/admin')assert.ok(s.includes(`, "${path}")`));}
-  const s=read('app/admin/AdminClient.tsx').split('{/* MOBILE MENU */}')[1].split('</details>')[0];assert.match(s,/group-open:grid/);assert.doesNotMatch(s,/<nav className="[^"\n]*absolute/);assert.match(s,/href="\/admin\/interseason-results"/);assert.match(s,/href="\/admin\/player-result-submissions"/);
+  const shell=read('components/admin/AdminWorkspaceClient.tsx');assert.match(shell,/showModal\(\)/);assert.match(shell,/aria-expanded=\{menuOpen\}/);assert.match(shell,/aria-labelledby="il-admin-menu-title"/);assert.match(shell,/opener.current\?\.focus\(\)/);
+  assert.doesNotMatch(read('app/admin/login/page.tsx'),/AdminWorkspace/);
 });

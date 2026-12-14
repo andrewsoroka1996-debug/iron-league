@@ -138,9 +138,9 @@ test('6F4B2 page mounts the untouched legacy UI only in legacy mode; future UI r
       'admin-access-page-server':{requireAdminPage:async (v,path)=>{assert.equal(path,'/admin/player-emblems');calls.push(v);}},
       'player-account-request-policy':requestPolicy,'player-image-adapters.mjs':{...adapters,ADMIN_CUTOVER_IMPLEMENTED:fences},'player-image-admin-policy.mjs':{...adminPolicy,ADMIN_IMAGE_API_IMPLEMENTED:fences},
       'player-image-recovery-server':{recoveryEnabled:()=>false},'player-image-audit-server':{IMAGE_AUDIT_IMPLEMENTED:false},
-      AdminClient:{__esModule:true,default:'legacy'},AdminImagesClient:{__esModule:true,default:'shared'},
+      AdminWorkspace:{__esModule:true,default:'workspace'},AdminClient:{__esModule:true,default:'legacy'},AdminImagesClient:{__esModule:true,default:'shared'},
     },{process:{env:environment}});
-    const result=await page.default();assert.equal(result.type,expected==='blocked'?'section':expected);assert.deepEqual(calls,guards);
+    const result=await page.default();assert.equal(result.type,'workspace');assert.equal(result.props.current,'emblems');assert.equal(result.props.children.type,expected==='blocked'?'section':expected);assert.deepEqual(calls,guards);
   }
   assert.equal(adapters.ADMIN_CUTOVER_IMPLEMENTED,true);assert.equal(adminPolicy.ADMIN_IMAGE_API_IMPLEMENTED,true);
 });

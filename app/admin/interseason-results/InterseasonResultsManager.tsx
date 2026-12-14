@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import PlayerEmblem from '../../../components/PlayerEmblem';
 import { canApproveInterseasonGame, filterInterseasonAdminNodes, makeInterseasonAdminCommand, type AdminNode, type AdminView } from '../../../lib/interseason-admin-view.mjs';
@@ -109,8 +108,8 @@ export default function InterseasonResultsManager({revertEnabled,replacementEnab
   const view=data?.view;
   const rounds=view?[...new Set(view.nodes.filter(n=>!bracket||n.bracket===bracket).map(n=>n.round))].sort((a,b)=>a-b):[];
   const nodes=view?filterInterseasonAdminNodes(view,bracket,round,status,query):[];
-  return <main className="min-h-screen bg-[#030711] text-white"><header className="border-b border-white/10"><div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4"><div><p className="font-black tracking-widest">IRON LEAGUE</p><p className="text-xs text-slate-400">Адмін-панель</p></div><nav className="flex flex-wrap gap-3 text-sm font-bold text-blue-300"><Link href="/admin">← Адмін-панель</Link><Link href="/admin/interseason-draw-preview">Жеребкування</Link></nav></div></header>
-    <section className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:py-10">
+  return <main className="min-h-screen bg-[#030711] text-white">
+    <section className="mx-auto max-w-[1600px] space-y-5 px-4 py-6 sm:px-6 sm:py-8">
       <h1 className="text-2xl font-black sm:text-4xl">Управління міжсезонними матчами</h1>
       <div className="flex flex-wrap items-end gap-3"><label className="min-w-0 flex-1 text-sm text-slate-300">Турнір<select className={`${control} mt-1 w-full`} value={slug} disabled={busy||!data?.events.length} onChange={e=>{setBracket('');setRound('');setStatus('open');setQuery('');void refresh(e.target.value);}}><option value="" disabled>Оберіть турнір</option>{data?.events.map(e=><option key={e.slug} value={e.slug}>{e.title} · {e.participant_count} · {e.status==='completed'?'завершено':'триває'}</option>)}</select></label><button className={button} disabled={busy} onClick={()=>void refresh('')}>Оновити список</button><button className={button} disabled={busy||!slug} onClick={()=>void refresh(slug)}>Оновити</button></div>
       {busy&&<p role="status" className="text-sm text-blue-200">Обробка запиту…</p>}{message&&<p role="status" className="text-sm text-emerald-300">{message}</p>}{error&&<p role="alert" className="rounded-xl border border-amber-400/30 p-3 text-sm text-amber-200">{error}</p>}
