@@ -1,4 +1,4 @@
-/* Phase 11G: scoped presentation only. No global theme or form overrides. */
+/* Admin workspace: presentation only, scoped to authenticated workspace. */
 .il-admin-shell { --il-admin-line: rgba(148,163,184,.19); --il-admin-bar: 64px; display:grid; grid-template-columns:minmax(0,1fr); min-height:100dvh; background:#030711; color:#f8fafc; }
 .il-admin-shell *, .il-admin-shell *::before, .il-admin-shell *::after { box-sizing:border-box; }
 .il-admin-sidebar { display:none; }
@@ -47,4 +47,19 @@
   .il-admin-topbar { flex-wrap:nowrap; padding:12px 24px; }
   .il-admin-location { flex:1; order:0; }
   .il-admin-mobile-brand,.il-admin-bottom { display:none; }
+}
+
+/* Phase 11H.5: retain native password-manager behavior; only fix autofill colors. */
+.il-admin-shell input[type="password"] { color-scheme:dark; }
+@media (forced-colors:none) {
+  .il-admin-shell input[type="password"]:is(:autofill, :-webkit-autofill) {
+    -webkit-box-shadow:0 0 0 1000px #050b16 inset !important;
+    box-shadow:0 0 0 1000px #050b16 inset !important;
+    -webkit-text-fill-color:#f8fafc !important;
+    caret-color:#f8fafc;
+  }
+  .il-admin-shell input[type="password"]:is(:autofill, :-webkit-autofill):focus-visible {
+    outline:2px solid #93c5fd;
+    outline-offset:2px;
+  }
 }
