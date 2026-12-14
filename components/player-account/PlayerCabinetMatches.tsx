@@ -15,6 +15,10 @@ export default function PlayerCabinetMatches({games,partial,resultsOnly=false,re
   const [competition,setCompetition] = useState('all');
   const [opponent,setOpponent] = useState('');
   const [limit,setLimit] = useState(30);
+  const [filtersOpen,setFiltersOpen] = useState(false);
+  const filterId=resultsOnly?'cabinet-results-filters':'cabinet-matches-filters';
+  const statusLabel=resultsOnly?'Зіграні':status==='all'?'Усі матчі':status==='scheduled'?'До гри / перевірити статус':status==='finished'?'Зіграні':status==='closed_unplayed'?'Закриті без гри':'Інший статус';
+  const customFilters=Number(!resultsOnly&&status!=='scheduled')+Number(competition!=='all')+Number(opponent.trim()!=='');
   const competitions = [...new Map(games.map(g=>[g.competitionKey,`${g.season===null?'':`Сезон ${g.season} · `}${g.competitionLabel}`])).entries()].sort((a,b)=>a[1].localeCompare(b[1],'uk'));
   const groups = opponentMatchGroups(games,{status:resultsOnly?'finished':status,competition,opponent});
   // Each card is an actual game or a trusted two-leg group, never a synthetic series.
@@ -24,19 +28,25 @@ export default function PlayerCabinetMatches({games,partial,resultsOnly=false,re
   const emblem=(id:string|undefined)=>id&&resultEmblems&&Object.hasOwn(resultEmblems,id)?resultEmblems[id]:undefined;
   const progress = calendarProgress(games);
   const byCompetition = competitionProgress(games);
-  return <section id={resultsOnly?"cabinet-results":"cabinet-matches"} className="min-w-0 space-y-4 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-3 sm:p-5">
-    <h3 className="text-xl font-bold">{resultsOnly?'Підтверджені результати':'Мої матчі'}</h3>
+  return <section id={resultsOnly?"cabinet-results":"cabinet-matches"} className="min-w-0 space-y-3 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-3 sm:p-4">
+    <h3 className={resultsOnly?"text-xl font-bold":"sr-only"}>{resultsOnly?'Підтверджені результати':'Мої матчі'}</h3>
     {partial&&<p role="status" className="text-sm text-amber-200">Частина джерел недоступна або ще не підключена. Показано лише завантажені матчі.</p>}
-    {!resultsOnly&&<><PlayerCabinetProgress progress={progress} />
-    <p className="text-xs text-white/70">Лише сформовані особисті матчі. Відсоток не означає завершення турніру. Командні матчі Co-op показано окремо.</p>
-    {byCompetition.length>0&&<details className="rounded-lg border border-white/10 p-3">
-      <summary className="cursor-pointer font-semibold">Прогрес за змаганнями</summary>
-      <div className="mt-3 space-y-3">{byCompetition.map(c=><div key={c.key} className="rounded-lg bg-[#14243a] p-3">
-        <h3 className="mb-2 text-sm font-semibold">{c.season!==null?`Сезон ${c.season} · `:''}{c.label}</h3>
-        <PlayerCabinetProgress progress={c.progress} />
-      </div>)}</div>
-    </details>}</>}
-    <div className={`grid gap-3 ${resultsOnly?'sm:grid-cols-2':'sm:grid-cols-3'}`}>
+    {!resultsOnly&&<><PlayerCabinetProgress progress={progress} compact />
+    <details className="rounded-lg border border-white/10 px-2 py-1.5 text-xs">
+      <summary className="cursor-pointer font-semibold text-blue-200">Прогрес за змаганнями</summary>
+      <div className="mt-2 space-y-2">
+        <PlayerCabinetProgress progress={progress} />
+        <p className="text-xs text-white/70">Лише сформовані особисті матчі. Відсоток не означає завершення турніру. Командні матчі Co-op показано окремо.</p>
+        {byCompetition.map(c=><div key={c.key} className="rounded-lg bg-[#14243a] p-3">
+          <h3 className="mb-2 text-sm font-semibold">{c.season!==null?`Сезон ${c.season} · `:''}{c.label}</h3>
+          <PlayerCabinetProgress progress={c.progress} />
+        </div>)}
+      </div>
+    </details></>}
+    <button type="button" aria-expanded={filtersOpen} aria-controls={filterId} onClick={()=>setFiltersOpen(v=>!v)} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-blue-400/25 px-3 text-left text-sm font-semibold text-blue-200 sm:hidden">
+      <span>Фільтри та пошук{customFilters>0?` (${customFilters})`:''}<span className="block text-xs font-normal text-slate-300">{statusLabel}</span></span><span aria-hidden="true">{filtersOpen?'−':'+'}</span>
+    </button>
+    <div id={filterId} className={`${filtersOpen?'grid':'hidden sm:grid'} gap-2 ${resultsOnly?'sm:grid-cols-2':'sm:grid-cols-3'}`}>
       {!resultsOnly&&<label className="text-sm">Статус<select value={status} onChange={e=>{setStatus(e.target.value);setLimit(30);}} className="mt-1 block w-full rounded-md bg-[#14243a] p-2 text-white">
         <option value="scheduled">До гри / перевірити статус</option><option value="finished">Зіграні</option><option value="closed_unplayed">Закриті без гри</option><option value="other">Інший статус</option><option value="all">Усі матчі</option>
       </select></label>}
@@ -47,7 +57,7 @@ export default function PlayerCabinetMatches({games,partial,resultsOnly=false,re
     </div>
     {cards.length===0 && <p role="status" className="text-sm text-white/70">У завантажених джерелах немає матчів за вибраними фільтрами.</p>}
     {cards.length>0&&<p className="text-xs text-slate-300">Показано {Math.min(limit,cards.length)} з {cards.length} карток. {resultsOnly?'':'Статус заявки перевіряється при відкритті подання.'}</p>}
-    <div className="grid min-w-0 grid-cols-1 xl:grid-cols-2 items-start gap-3">
+    <div className={`grid min-w-0 grid-cols-1 items-start gap-3 ${cards.length>1?'xl:grid-cols-2':''}`}>
       {cards.slice(0,limit).map(({bucket,group})=>{
         const first=group.games[0];
         const hasScheduled=group.games.some(g=>g.status==='scheduled');
@@ -94,6 +104,6 @@ export default function PlayerCabinetMatches({games,partial,resultsOnly=false,re
       })}
     </div>
     {cards.length>limit&&<button type="button" onClick={()=>setLimit(n=>n+30)} className="min-h-11 rounded-md border border-blue-400/40 px-4 py-2 text-sm text-blue-200">Показати ще ({cards.length-limit})</button>}
-    {resultsOnly?<p className="text-xs text-white/60">Лише офіційно підтверджені особисті матчі.</p>:<p className="text-xs text-white/60">Картка показує окремий матч або справжнє протистояння. Рахунок відображено з вашої позиції. Фільтр зберігає повне двоматчеве протистояння, якщо хоча б одна його гра відповідає умовам. Прогрес не залежить від фільтрів.</p>}
+    {resultsOnly?<p className="text-xs text-white/60">Лише офіційно підтверджені особисті матчі.</p>:<details className="text-xs text-white/70"><summary className="cursor-pointer py-1 text-blue-200">Як читати картки матчів</summary><p className="mt-1">Картка показує окремий матч або справжнє протистояння. Рахунок відображено з вашої позиції. Фільтр зберігає повне двоматчеве протистояння, якщо хоча б одна його гра відповідає умовам. Прогрес не залежить від фільтрів.</p></details>}
   </section>;
 }

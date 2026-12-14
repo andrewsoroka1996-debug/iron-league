@@ -64,24 +64,25 @@ export default function PlayerCabinetWorkspace({nickname,profileHref,panels,embl
       <Glyph path={section.path}/><span>{mobile?section.short:section.label}</span>
     </a>;
   }
-  return <main className="min-h-screen bg-[#030711] px-3 pb-[calc(8rem_+_env(safe-area-inset-bottom))] pt-5 text-white sm:px-5 lg:pb-10 lg:pt-8">
-    <div className="mx-auto grid max-w-7xl min-w-0 gap-5 lg:grid-cols-[240px_minmax(0,1fr)] lg:items-start">
-      <aside className="min-w-0 rounded-2xl border border-blue-400/20 bg-[#0a1322] p-4 lg:sticky lg:top-4">
+  return <main className="min-h-screen bg-[#030711] px-3 pb-[calc(8rem_+_env(safe-area-inset-bottom))] pt-3 text-white sm:px-5 lg:pb-10 lg:pt-8">
+    <div className="mx-auto grid max-w-7xl min-w-0 gap-3 lg:gap-5 lg:grid-cols-[240px_minmax(0,1fr)] lg:items-start">
+      <aside className="min-w-0 rounded-2xl border border-blue-400/20 bg-[#0a1322] p-3 lg:p-4 lg:sticky lg:top-4">
         <div className="flex min-w-0 items-center gap-3 lg:flex-col lg:items-start">
-          <PlayerEmblem nickname={nickname} initials={Array.from(nickname).slice(0,2).join('').toUpperCase()} src={emblemUrl} variant="profile"/>
-          <div className="min-w-0">
+          <PlayerEmblem nickname={nickname} initials={Array.from(nickname).slice(0,2).join('').toUpperCase()} src={emblemUrl} variant="workspace"/>
+          <div className="min-w-0 flex-1">
             <p className="text-[10px] font-bold uppercase tracking-widest text-blue-300">Особистий кабінет</p>
-            <h1 className="mt-1 break-words text-xl font-black sm:text-2xl">{nickname}</h1>
-            <p className="mt-1 text-xs font-semibold text-emerald-300">{preview?'Локальний перегляд':'Профіль підтверджено'}</p>
+            <h1 className="break-words text-lg font-black [overflow-wrap:anywhere] lg:mt-1 lg:text-2xl">{nickname}</h1>
+            <p className="text-xs font-semibold text-emerald-300 lg:mt-1">{preview?'Локальний перегляд':'Профіль підтверджено'}</p>
+            <Link href={profileHref} className="inline-flex min-h-10 items-center text-xs font-semibold text-blue-300 lg:hidden">Мій публічний профіль →</Link>
           </div>
         </div>
         <nav aria-label="Розділи кабінету" className="mt-5 hidden space-y-1 lg:block">{sections.map(s=>navLink(s))}</nav>
-        <Link href={profileHref} className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-blue-300 hover:text-blue-200 lg:mt-5 lg:border-t lg:border-white/10 lg:pt-3">Мій публічний профіль →</Link>
+        <Link href={profileHref} className="hidden min-h-11 items-center text-sm font-semibold text-blue-300 hover:text-blue-200 lg:mt-5 lg:inline-flex lg:border-t lg:border-white/10 lg:pt-3">Мій публічний профіль →</Link>
       </aside>
-      <div className="min-w-0 space-y-4">
-        <header className="rounded-2xl border border-blue-400/20 bg-gradient-to-br from-[#132942] to-[#0a1a2b] p-4 sm:p-5">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-blue-300">Iron League · Простір гравця</p>
-          <h2 ref={heading} tabIndex={-1} className="mt-2 scroll-mt-4 text-2xl font-black focus:outline-none sm:text-3xl">{sections.find(s=>s.id===active)?.label}</h2>
+      <div className="min-w-0 space-y-2 lg:space-y-4">
+        <header className="rounded-2xl border border-blue-400/20 bg-gradient-to-br from-[#132942] to-[#0a1a2b] px-3 py-2 lg:p-5">
+          <p className="hidden text-[10px] font-bold uppercase tracking-widest text-blue-300 lg:block">Iron League · Простір гравця</p>
+          <h2 ref={heading} tabIndex={-1} className="scroll-mt-4 text-xl font-black focus:outline-none lg:mt-2 lg:text-3xl">{sections.find(s=>s.id===active)?.label}</h2>
         </header>
         {sections.map(s=><div key={s.id} id={sectionHash(s.id).slice(1)} hidden={active!==s.id} className={active===s.id?'min-w-0 space-y-4':'hidden'}>{panels[s.id]}</div>)}
       </div>
