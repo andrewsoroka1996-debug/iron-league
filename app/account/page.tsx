@@ -28,6 +28,7 @@ type HubState =
   | { kind: "signed-out" }
   | { kind: "discord-required" }
   | { kind: "unlinked" }
+  | { kind: "erasure-blocked" }
   | { kind: "linked"; href: string; nickname: string; playerId: string; discordId: string }
   | { kind: "profile-unavailable" }
   | { kind: "unavailable" };
@@ -60,6 +61,11 @@ async function loadHubState(): Promise<HubState> {
     if (!verifiedDiscordId) {
       return { kind: "discord-required" };
     }
+
+    // A blocked account must not be mistaken for a new, unlinked player.
+    const access = await client.rpc("il_account_erasure_self_access_v1");
+    if (access.error || (access.data !== true && access.data !== false)) return { kind: "unavailable" };
+    if (access.data === false) return { kind: "erasure-blocked" };
 
     // SELECT is allowed only for the current authenticated owner by RLS.
     // If the migration, grants or policy are missing, fail closed.
@@ -181,6 +187,12 @@ export default async function PlayerAccountHomePage() {
               <p className="text-sm text-white/70">
                 Для роботи з акаунтом потрібна перевірена Discord-ідентичність.
               </p>
+            </>
+          )}
+          {state.kind === "erasure-blocked" && (
+            <>
+              <h2 className="text-lg font-bold">Доступ до акаунта обмежено</h2>
+              <p className="text-sm text-white/70">Не подавайте нову заявку, поки попередня операція не завершена. Зверніться до організатора Iron League.</p>
             </>
           )}
           {state.kind === "unlinked" && (

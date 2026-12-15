@@ -77,6 +77,10 @@ export async function handleApplicantRequest(request: NextRequest, method: "GET"
       return reply({ error: "Потрібен підтверджений Discord-акаунт" }, 403);
     }
 
+    const access = await client.rpc("il_account_erasure_self_access_v1");
+    if (access.error || (access.data !== true && access.data !== false)) return reply({ error: unavailable }, 503);
+    if (access.data === false) return reply({ error: "Доступ до акаунта обмежено" }, 403);
+
     if (method === "GET") {
       const { data, error } = await client.from(TABLE)
         .select("id, desired_nickname, note, status, created_at, decided_at, decision_reason, approved_player_id")

@@ -72,6 +72,9 @@ export async function GET(request: NextRequest) {
     const identity = user.identities?.find((item) => item.provider === "discord");
     const discordId = getDiscordProviderId(identity);
     if (!discordId) return failure;
+    // Do not deliver newly issued cookies for a blocked or unverifiable account.
+    const access = await client.rpc("il_account_erasure_self_access_v1");
+    if (access.error || access.data !== true) return failure;
     if (adminTarget) {
       // Re-check allowlist here for routing only; the destination independently authorizes.
       const destination = adminDiscordIdentityAllowed(discordId, process.env.IRON_LEAGUE_PLAYER_ADMIN_DISCORD_IDS)

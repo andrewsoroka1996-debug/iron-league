@@ -40,7 +40,9 @@ async function actorOf(client:ReturnType<typeof createServerClient>,jwt?:string,
  const identities=u.data.user.identities?.filter((x: {provider?: string})=>x.provider==='discord')??[];
  const discordId=identities.length===1?getDiscordProviderId(identities[0]):null;
  const a={userId:u.data.user.id,discordId:discordId??'',sessionId:typeof claims?.session_id==='string'?claims.session_id:''};
- return !c.error&&claims?.sub===a.userId&&erasureOAuthActorAllowed(process.env,a,mode)?a:null;
+ if(c.error||claims?.sub!==a.userId||!erasureOAuthActorAllowed(process.env,a,mode))return null;
+ if(mode==='live'){const access=await client.rpc('il_account_erasure_self_access_v1');if(access.error||access.data!==true)return null;}
+ return a;
 }
 export async function startErasure(request:NextRequest){
  const mode=oauthMode(request);if(!mode)return json(404,{status:'unavailable'});

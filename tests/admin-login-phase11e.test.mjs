@@ -58,24 +58,24 @@ test('11E actual login page renders no admin tools without permission, preserves
     const p=load('app/admin/login/page.tsx',{'admin-access-page-server':{adminPageState:async()=>assert.fail('no auth read')},'PublicDiscordLogin':{__esModule:true,default:'login-card'}},{process:{env:{...env,...flags}}});await assert.rejects(p.default({searchParams:Promise.resolve({})}),/NOT_FOUND/);
   }
 });
-function callbackHarness({hint,code='valid',oauthError=false,invalidUser=false,notAdmin=false,flags={}}={}){
+function callbackHarness({hint,code='valid',oauthError=false,invalidUser=false,notAdmin=false,flags={},access=true,accessError=null}={}){
   const calls=[];const jar=new Map(hint===undefined?[]:[[returns.ADMIN_RETURN_COOKIE,hint]]);
   class FakeResponse {constructor(body,options={}){this.status=options.status??200;this.headers=new Headers(options.headers);this.cookies={set:(...a)=>this.writes.push(a)};this.writes=[];}static redirect(url){const r=new FakeResponse(null,{status:307});r.headers.set('location',url);return r;}}
-  const client={auth:{exchangeCodeForSession:async value=>{calls.push(['exchange',value]);return {error:oauthError?{}:null};},getUser:async()=>{calls.push(['verified']);return {data:{user:invalidUser?{...user,identities:[]}:notAdmin?{...user,identities:[{provider:"discord",id:"223456789012345678"}]}:user},error:null};}}};
+  const client={rpc:async name=>{assert.equal(name,"il_account_erasure_self_access_v1");calls.push(["access"]);return {data:access,error:accessError};},auth:{exchangeCodeForSession:async value=>{calls.push(['exchange',value]);return {error:oauthError?{}:null};},getUser:async()=>{calls.push(['verified']);return {data:{user:invalidUser?{...user,identities:[]}:notAdmin?{...user,identities:[{provider:"discord",id:"223456789012345678"}]}:user},error:null};}}};
   const request={headers:new Headers({host:'ironleague.com.ua','x-forwarded-proto':'https'}),nextUrl:new URL(publicPolicy.PUBLIC_ORIGIN+'/auth/public-callback'+(code===null?'':'?code='+code)),cookies:{get:n=>jar.has(n)?{value:jar.get(n)}:undefined,getAll:()=>[...jar].map(([name,value])=>({name,value})),set:(n,v)=>jar.set(n,v)}};
   const route=load('app/auth/public-callback/route.ts',{'next/server':{NextResponse:FakeResponse},'@supabase/ssr':{createServerClient:(url,key,options)=>{assert.equal(url,publicPolicy.PUBLIC_SUPABASE_ORIGIN);assert.equal(key,'test-key');calls.push(['create']);options.cookies.setAll([{name:'sb-test-auth-token',value:'session',options:{path:'/'}}]);return client;}}},{process:{env:{...env,...flags}},Headers});
   return {run:()=>route.GET(request),calls};
 }
 test('11E actual callback retains existing OAuth endpoint, verifies identity, replays session cookies and clears only the return hint',async()=>{
   for(const [hint,target] of [[undefined,'/account'],['/admin/interseason-results','/admin/interseason-results'],['/admin/player-emblems','/admin/player-emblems'],['//evil.example','/account'],['/admin/login','/account']]){
-    const h=callbackHarness({hint});const r=await h.run();assert.equal(r.headers.get('location'),publicPolicy.PUBLIC_ORIGIN+target);assert.equal(r.headers.get('cache-control'),'private, no-store');assert.deepEqual(h.calls.map(x=>x[0]),['create','exchange','verified']);assert.ok(r.writes.some(x=>x[0]==='sb-test-auth-token'&&x[1]==='session'));
+    const h=callbackHarness({hint});const r=await h.run();assert.equal(r.headers.get('location'),publicPolicy.PUBLIC_ORIGIN+target);assert.equal(r.headers.get('cache-control'),'private, no-store');assert.deepEqual(h.calls.map(x=>x[0]),['create','exchange','verified','access']);assert.ok(r.writes.some(x=>x[0]==='sb-test-auth-token'&&x[1]==='session'));
     assert.equal(r.writes.some(x=>x[0]===returns.ADMIN_RETURN_COOKIE&&x[2].path===returns.ADMIN_RETURN_COOKIE_PATH&&x[2].maxAge===0),hint!==undefined);
   }
   const denied=await callbackHarness({hint:'/admin/news',notAdmin:true}).run();assert.equal(denied.headers.get('location'),publicPolicy.PUBLIC_ORIGIN+returns.adminLoginPath('/admin/news'));assert.ok(denied.writes.some(x=>x[0]==='sb-test-auth-token'));
   const off=await callbackHarness({hint:'/admin',flags:{IRON_LEAGUE_ADMIN_DISCORD_REQUIRED:'false'}}).run();assert.equal(off.headers.get('location'),publicPolicy.PUBLIC_ORIGIN+'/account');
 });
 test('11E actual callback failure never grants a session, preserves admin retry target, and gated deployment stays closed',async()=>{
-  for(const opts of [{code:null},{oauthError:true},{invalidUser:true}]){
+  for(const opts of [{code:null},{oauthError:true},{invalidUser:true},{access:false},{access:null},{access:true,accessError:{}}]){
     const h=callbackHarness({hint:'/admin/player-result-submissions',...opts});const r=await h.run();assert.equal(r.headers.get('location'),publicPolicy.PUBLIC_ORIGIN+returns.adminLoginPath('/admin/player-result-submissions',true));assert.equal(r.writes.length,1);assert.equal(r.writes[0][0],returns.ADMIN_RETURN_COOKIE);assert.equal(r.writes[0][2].maxAge,0);
   }
   const normal=await callbackHarness({oauthError:true}).run();assert.equal(normal.headers.get('location'),publicPolicy.PUBLIC_ORIGIN+'/auth/discord?oauth=error');

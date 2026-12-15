@@ -92,10 +92,10 @@ test('10C actual form page lists both sources, excludes archive-only IDs and wit
   const failed=catalogueHarness({fail:true});assert.ok(!nodes(await render(failed.api)).some(n=>n.type==='Form'));
   await assert.rejects(render(api,false),/notFound/);
 });
-function linkHarness({target=claimTarget,enabled=true,fail=false,user=testUser,pending=false,existing=false,approval=true,intake=true,discord=testDiscord}={}) {
+function linkHarness({target=claimTarget,enabled=true,fail=false,user=testUser,pending=false,existing=false,approval=true,intake=true,discord=testDiscord,access=true,accessError=null}={}) {
   const catalog=catalogueHarness({enabled,fail});const calls=[];
   const pendingRow={auth_user_id:testUser.id,player_id:target,discord_user_id:testDiscord,status:'pending'};
-  const session={auth:{getUser:async()=>({data:{user}})},from(table){return {select(){return {eq(){const chain={eq(){return chain},limit:async()=>({data:pending?[{id:'pending'}]:[]}),maybeSingle:async()=>({data:existing?{player_id:'another'}:null})};return chain;}};}};}};
+  const session={auth:{getUser:async()=>({data:{user}})},rpc:async name=>{assert.equal(name,"il_account_erasure_self_access_v1");return {data:access,error:accessError};},from(table){return {select(){return {eq(){const chain={eq(){return chain},limit:async()=>({data:pending?[{id:'pending'}]:[]}),maybeSingle:async()=>({data:existing?{player_id:'another'}:null})};return chain;}};}};}};
   const writer={from(table){assert.equal(table,'player_discord_link_requests');return {
     insert(row){calls.push(['insert',row]);return {select(){return {single:async()=>({data:{id:testRequestId,player_id:row.player_id,status:'pending'}})};}};},
     select(){return {eq(){return {maybeSingle:async()=>({data:pendingRow})};}};}
@@ -107,7 +107,7 @@ test('10C actual intake supports both catalogue sources, pending only, server-de
   for(const id of [legacyPlayers[0].id,claimTarget]){
     const h=linkHarness({target:id});assert.equal((await h.submit()).status,201);assert.deepEqual(h.calls,[['insert',{auth_user_id:testUser.id,player_id:id,discord_user_id:testDiscord}]]);
   }
-  for(const [opts,status] of [[{target:'unknown-player'},404],[{target:'jackson-ua89'},404],[{enabled:false},404],[{fail:true},503],[{user:null},401],[{pending:true},409],[{existing:true},409],[{intake:false},404]]){
+  for(const [opts,status] of [[{target:'unknown-player'},404],[{target:'jackson-ua89'},404],[{enabled:false},404],[{fail:true},503],[{user:null},401],[{pending:true},409],[{existing:true},409],[{intake:false},404],[{access:false},403],[{access:null},503],[{access:true,accessError:{}},503]]){
     const h=linkHarness(opts);assert.equal((await h.submit()).status,status);assert.equal(h.calls.length,0);
   }
 });

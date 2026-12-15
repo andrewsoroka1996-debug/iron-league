@@ -76,6 +76,10 @@ export async function checkPlayerOwnershipForRequest(
       return { decision: "forbidden", applyAuthCookies };
     }
 
+    const access = await supabase.rpc("il_account_erasure_self_access_v1");
+    if (access.error || (access.data !== true && access.data !== false)) return { decision: "unavailable", applyAuthCookies };
+    if (access.data === false) return { decision: "forbidden", applyAuthCookies };
+
     // Must be an admin-approved binding in a protected, RLS-governed table.
     // An absent table or insufficient RLS privileges FAILS CLOSED.
     const { data: link, error: linkError } = await supabase
