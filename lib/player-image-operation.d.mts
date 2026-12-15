@@ -18,3 +18,6 @@ export function runPlayerImageOperation(input:ImageInput,deps:ImageOperationDeps
 export function cleanRetiredPlayerImages(deps:{candidates():Promise<unknown>;remove(bucket:string,path:string):Promise<void>;ack(bucket:string,path:string):Promise<unknown>}):Promise<{cleaned:number;failed:number;unavailable:boolean}>;
 export type StoredImageOperation = ImageOperation & {bucket:string;oldPath:string|null;newPath:string|null;state:'pending'|'committed'|'aborted';resolvedAt:string|null};
 export function storedImageOperation(row:unknown):StoredImageOperation|null;
+export type HistoricalImageActor = ImageActor | {kind:ImageActor['kind'];userId:null;discordId:null};
+export type HistoricalStoredImageOperation = Omit<StoredImageOperation,'actor'> & {actor:HistoricalImageActor};
+export function storedHistoricalImageOperation(row:unknown):HistoricalStoredImageOperation|null;

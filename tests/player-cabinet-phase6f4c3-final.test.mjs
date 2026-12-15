@@ -10,6 +10,8 @@ import * as cabinet from '../lib/player-cabinet-images.mjs';
 import * as requestPolicy from '../lib/player-account-request-policy.ts';
 import * as sessionPolicy from '../lib/player-session-policy.ts';
 import * as maintenance from '../lib/player-image-maintenance.mjs';
+import {loadImageOperationAudit} from '../lib/player-image-audit.mjs';
+import {storedImageOperation,storedHistoricalImageOperation} from '../lib/player-image-operation.mjs';
 import {imageRecoverySwitches,RECOVERY_ATTESTATION} from '../lib/player-image-recovery.mjs';
 import {createImageAdmission} from '../lib/player-image-admission.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
@@ -121,6 +123,51 @@ test('6F4C3 final audit projects actual terminal resolver, never confuses origin
  const row={operation_id:id,resolver_kind:admin.kind,resolver_user_id:admin.userId,resolver_discord_id:admin.discordId,resolution:'aborted',source:'resolve',resolved_at:now};
  const r=await maintenance.enrichImageAudit(audit,async ids=>{assert.deepEqual(ids,[id]);return [row];});assert.deepEqual(r.operations[0].initiatedBy,player);assert.deepEqual(r.operations[0].resolvedBy,{...admin,source:'resolve'});
  for(const rows of [[],[row,row],[{...row,resolution:'committed'}],[{...row,operation_id:attempt}]])assert.equal((await maintenance.enrichImageAudit(audit,async()=>rows)).kind,'unavailable');
+});
+test('14C.1B only terminal audit rows accept explicit removed actor pairs, preserving exact paths and active identity checks',async()=>{
+ const f=fixture({state:'committed'}),row={...f.op,created_at:now,actor_user_id:null,actor_discord_id:null};
+ assert.equal(storedImageOperation(row),null);
+ for(const state of ['committed','aborted']){
+  const terminal={...row,state};
+  assert.deepEqual(storedHistoricalImageOperation(terminal).actor,{kind:'player',userId:null,discordId:null});
+  const r=await loadImageOperationAudit({playerId},async()=>({rows:[terminal],count:1}));assert.equal(r.kind,'ready');assert.deepEqual(r.operations[0].initiatedBy,{kind:'player',userId:null,discordId:null});
+ }
+ for(const invalid of [{...row,state:'pending',resolved_at:null},{...row,actor_discord_id:player.discordId},{...row,actor_user_id:player.userId},{...row,actor_user_id:undefined},{...row,actor_kind:'unknown'},{...row,new_path:'other/x.webp'},{...row,resolved_at:null}]){
+  assert.equal(storedHistoricalImageOperation(invalid),null);
+  assert.equal((await loadImageOperationAudit({},async()=>({rows:[invalid],count:1}))).kind,'unavailable');
+ }
+ const ordinary={...f.op,created_at:now};assert.deepEqual(storedHistoricalImageOperation(ordinary),storedImageOperation(ordinary));
+});
+test('14C.1B removed audit initiator and resolver remain distinct; maintenance cannot mutate archived identities',async()=>{
+ const f=fixture({state:'committed'}),row={...f.op,created_at:now},resolver=await f.deps.readResolution(id);
+ const removed={kind:'player',userId:null,discordId:null};
+ const removedResolver={...resolver,resolver_user_id:null,resolver_discord_id:null};
+ for(const [op,decision,initiator,decider] of [[{...row,actor_user_id:null,actor_discord_id:null},resolver,removed,{...admin,source:'resolve'}],[row,removedResolver,player,{kind:'admin',userId:null,discordId:null,source:'resolve'}],[{...row,actor_user_id:null,actor_discord_id:null},removedResolver,removed,{kind:'admin',userId:null,discordId:null,source:'resolve'}]]){
+  const audit=await loadImageOperationAudit({},async()=>({rows:[op],count:1}));const r=await maintenance.enrichImageAudit(audit,async()=>[decision]);assert.equal(r.kind,'ready');assert.deepEqual(r.operations[0].initiatedBy,initiator);assert.deepEqual(r.operations[0].resolvedBy,decider);
+ }
+ const audit=await loadImageOperationAudit({},async()=>({rows:[row],count:1}));
+ for(const bad of [{...removedResolver,resolver_discord_id:admin.discordId},{...removedResolver,resolver_user_id:admin.userId},{...removedResolver,resolver_kind:'unknown'},{...removedResolver,resolved_at:'bad'},{...removedResolver,resolution:'aborted'}])assert.equal((await maintenance.enrichImageAudit(audit,async()=>[bad])).kind,'unavailable');
+ const pending=fixture(),pendingAudit=await loadImageOperationAudit({},async()=>({rows:[{...pending.op,created_at:now}],count:1}));assert.equal((await maintenance.enrichImageAudit(pendingAudit,async()=>[removedResolver])).kind,'unavailable');
+ const preview=await run(detailInput,f);assert.equal(preview.status,'detail');
+ f.deps.readResolution=async()=>removedResolver;
+ assert.equal((await run(detailInput,f)).status,'unavailable');assert.equal((await run(confirmed('cleanup',preview),f)).status,'unavailable');assert.deepEqual(f.calls,[]);
+ f.deps.readOperation=async()=>({...row,actor_user_id:null,actor_discord_id:null});f.deps.readResolution=async()=>resolver;
+ assert.equal((await run(detailInput,f)).status,'unavailable');assert.equal((await run(confirmed('cleanup',preview),f)).status,'unavailable');assert.deepEqual(f.calls,[]);
+});
+test('14C.1B actual admin audit displays removed identities, rejects malformed or pending records and hides recovery shortcut',async()=>{
+ const states=[],refs=[],requests=[];let si=0,ri=0;const replies=[];
+ const hooks={useState(initial){const i=si++;if(!(i in states))states[i]=initial;return [states[i],v=>{states[i]=typeof v==='function'?v(states[i]):v;}];},useRef(initial){const i=ri++;if(!(i in refs))refs[i]={current:initial};return refs[i];}};
+ const jsx=(type,props)=>({type,props});
+ const component=moduleHarness('app/admin/player-emblems/AdminImageRecovery.tsx',{'react':hooks,'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:'fragment'},'player-image-intent-command.mjs':cmd},{fetch:async(url,opts)=>{requests.push(JSON.parse(opts.body));return Response.json(replies.shift());}}).default;
+ function render(){si=ri=0;return component({playerId,password:'encoded',maintenance:true,onBusy:()=>{}});}
+ function nodes(v){if(Array.isArray(v))return v.flatMap(nodes);if(!v||typeof v!=='object'||!v.props)return [];return [v,...nodes(v.props.children)];}
+ function text(v){if(Array.isArray(v))return v.map(text).join('');if(v&&typeof v==='object'&&v.props)return text(v.props.children);return typeof v==='string'?v:'';}
+ const removed={kind:'player',userId:null,discordId:null},entry={id,playerId,slot:'emblem',action:'replace',state:'committed',createdAt:now,resolvedAt:now,initiatedBy:removed,resolvedBy:{...admin,source:'resolve'}};
+ async function load(operation){replies.push({kind:'ready',operations:[operation],total:1,truncated:false});await nodes(render()).find(n=>n.type==='button'&&n.props.children==='Отримати історію').props.onClick();return render();}
+ let view=await load(entry);assert.match(text(view),/Гравець · Акаунт видалено/);assert.match(text(view),/Архівний запис/);assert.doesNotMatch(text(view),/Discord null/);assert.ok(!nodes(view).some(n=>n.type==='button'&&n.props.children==='Перевірити операцію'));
+ view=await load({...entry,initiatedBy:player});assert.ok(nodes(view).some(n=>n.type==='button'&&n.props.children==='Перевірити операцію'));
+ for(const bad of [{...entry,state:'pending',resolvedAt:null,resolvedBy:null},{...entry,initiatedBy:{...removed,discordId:player.discordId}},{...entry,resolvedBy:{...removed,userId:admin.userId}}]){view=await load(bad);assert.match(text(view),/Не вдалося перевірити історію/);assert.doesNotMatch(text(view),/Акаунт видалено/);}
+ assert.ok(requests.every(r=>r.mode==='audit'));
 });
 test('6F4C3 final actual recovery adapter calls exact v4 resolve and v3 claim/finish and validates positive exact Storage remove response',async()=>{
  const calls=[];let removed=[{name:'andrew-sm/old.webp'}];const client={rpc:async(n,a)=>{calls.push([n,a]);return {data:{},error:null};},storage:{from:b=>({remove:async paths=>{calls.push(['remove',b,paths]);return {data:removed,error:null};}})}};
