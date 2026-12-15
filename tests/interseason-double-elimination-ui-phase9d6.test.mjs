@@ -27,11 +27,11 @@ function fixture(count,scenario='partial'){
   }
   return {...preparePublishedInterseasonView({participant_count:count},participants,ties,games),games};
 }
-function harness(view,evidenceByTie={},preview=false){
+function harness(view,evidenceByTie={},preview=false,canvas=null){
   let i=0;const states=[],refs=[],effects=[];let refIndex=0,opened=0;
   const dialog={open:false,showModal(){this.open=true;opened++},close(){this.open=false}};
   const root={querySelectorAll:()=>[]},button={focused:0,focus(){this.focused++}};
-  const react={useState(v){const k=i++;if(!(k in states))states[k]=v;return [states[k],x=>{states[k]=x}]},useRef:v=>refs[refIndex++]??(refs[refIndex-1]={current:refIndex===1?dialog:refIndex===2?root:refIndex===3?button:v}),useId:()=>':test:',useEffect(f){effects.push(f)}};
+  const react={useState(v){const k=i++;if(!(k in states))states[k]=v;return [states[k],x=>{states[k]=x}]},useRef:v=>refs[refIndex++]??(refs[refIndex-1]={current:refIndex===1?dialog:refIndex===2?root:refIndex===3?button:refIndex===5&&canvas?canvas:v}),useId:()=>':test:',useEffect(f){effects.push(f)}};
   const Component=compile('components/InterseasonDoubleEliminationBracket.tsx',{'react':react,'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:'fragment'},'next/link':'Link','./PlayerTableEmblem':'Emblem','./PublicMatchEvidence':'Proof'});
   return {dialog,root,button,effects,opened:()=>opened,render(){i=0;refIndex=0;effects.length=0;return expand(Component({...view,emblems:{'p-1':'emblem'},evidenceByTie,preview}));}};
 }
@@ -126,8 +126,28 @@ test('12D.3 R2 search selects real right half, central search exposes both; 48 k
 });
 test('12D.3 R2 dragging only free mouse background uses pointer capture and stops after release',()=>{
  const h=harness(fixture(64)),t=h.render(),s=attr(t,'data-bracket-scroll','U')[0].props;let captured=0,prevented=0;
- const viewport={clientWidth:600,clientHeight:400,scrollLeft:150,scrollTop:100,getBoundingClientRect:()=>({left:0,top:0}),setPointerCapture:id=>{captured=id}};
+ const viewport={clientWidth:600,clientHeight:400,scrollLeft:150,scrollTop:100,getBoundingClientRect:()=>({left:0,top:0}),setPointerCapture:id=>{captured=id},focus(){}};
  const start={button:0,pointerType:'mouse',pointerId:7,clientX:300,clientY:200,currentTarget:viewport,target:{closest:()=>null},preventDefault:()=>prevented++};
  s.onPointerDown({...start,target:{closest:()=>({})}});assert.equal(captured,0);s.onPointerDown({...start,clientX:610});assert.equal(captured,0);s.onPointerDown(start);assert.equal(captured,7);assert.equal(prevented,1);
  s.onPointerMove({pointerId:7,clientX:250,clientY:160,currentTarget:viewport});assert.equal(viewport.scrollLeft,200);assert.equal(viewport.scrollTop,140);s.onPointerUp();s.onPointerMove({pointerId:7,clientX:100,clientY:100,currentTarget:viewport});assert.equal(viewport.scrollLeft,200);assert.equal(viewport.scrollTop,140);
+});
+
+test('12D.3 R3 64-player canvases have no native bars in all six views; keyboard pans without stealing card keys',()=>{
+ const h=harness(fixture(64));let t=h.render();
+ for(const b of ['U','L']){t=choose(h,t,b);for(const side of ['all','left','right']){t=pickHalf(h,t,side);const p=attr(t,'data-panorama-viewport')[0].props;assert.equal(p.style.overflow,'hidden');assert.equal(p.style.scrollbarWidth,'none');assert.doesNotMatch(p.className,/overflow-auto/);assert.equal(p.tabIndex,0);}}
+ const p=attr(t,'data-panorama-viewport')[0].props,el={scrollLeft:400,scrollTop:400};let prevented=0;const e={target:el,currentTarget:el,preventDefault:()=>prevented++};p.onKeyDown({...e,key:'ArrowRight'});p.onKeyDown({...e,key:'ArrowDown',shiftKey:true});assert.deepEqual([el.scrollLeft,el.scrollTop],[480,720]);p.onKeyDown({...e,key:'ArrowLeft',target:{}});p.onKeyDown({...e,key:'ArrowUp',ctrlKey:true});p.onKeyDown({...e,key:'Tab'});assert.equal(prevented,2);assert.deepEqual([el.scrollLeft,el.scrollTop],[480,720]);
+ const old=harness(fixture(48)).render();assert.equal(attr(old,'data-panorama-viewport').length,0);assert.match(attr(old,'data-bracket-scroll')[0].props.className,/overflow-auto/);
+});
+test('12D.3 R3 wheel belongs to page normally, canvas in fullscreen; lower full stays 100%',async()=>{
+ let wheel,prevented=0;const canvas={clientWidth:600,clientHeight:400,scrollLeft:100,scrollTop:100,addEventListener(k,f,o){assert.equal(k,'wheel');assert.equal(o.passive,false);wheel=f;},removeEventListener(k,f){assert.equal(k,'wheel');assert.equal(f,wheel);}};
+ const h=harness(fixture(64),{},false,canvas);await fullscreenHarness(h,async({tree})=>{
+  let t=tree;const e={deltaX:0,deltaY:120,deltaMode:0,preventDefault:()=>prevented++};let cleanup=h.effects[4]();wheel(e);assert.deepEqual([canvas.scrollLeft,canvas.scrollTop,prevented],[100,100,0]);wheel({...e,ctrlKey:true,deltaY:-100});assert.equal(prevented,1);cleanup();t=h.render();assert.ok(attr(t,'data-panorama')[0].props.style.zoom>1);
+  t=choose(h,t,'L');cleanup=h.effects[4]();wheel({...e,ctrlKey:true});assert.equal(prevented,1);assert.equal(attr(t,'data-panorama')[0].props.style.zoom,1);cleanup();
+  toggle(t).props.onClick();await settle();t=h.render();assert.equal(t.props['data-bracket-fullscreen'],'active');cleanup=h.effects[4]();wheel(e);wheel({...e,shiftKey:true,deltaY:50});assert.deepEqual([canvas.scrollLeft,canvas.scrollTop,prevented],[150,220,3]);assert.equal(attr(t,'data-panorama-viewport')[0].props.style.overflow,'hidden');cleanup();
+ });
+});
+test('12D.3 R3 jump centers only the canvas and can be repeated after manual panning',()=>{
+ let focused=0,revealed=0;const canvas={clientWidth:600,clientHeight:400,scrollLeft:100,scrollTop:100,getBoundingClientRect:()=>({left:50,top:80}),scrollIntoView(o){assert.equal(o.block,'nearest');revealed++},querySelectorAll:()=>[card]};
+ const card={dataset:{tie:'U6-1'},getClientRects:()=>[{}],getBoundingClientRect:()=>({left:750,top:580,width:100,height:100}),focus(o){assert.equal(o.preventScroll,true);focused++}};
+ const h=harness(fixture(64),{},false,canvas);let t=h.render();for(let i=0;i<2;i++){by(t,'button').find(b=>text(b)==='До фіналу').props.onClick();t=h.render();h.effects[5]();assert.deepEqual([canvas.scrollLeft,canvas.scrollTop],[550,450]);h.effects[2]();t=h.render();canvas.scrollLeft=100;canvas.scrollTop=100;}assert.equal(focused,2);assert.equal(revealed,2);
 });

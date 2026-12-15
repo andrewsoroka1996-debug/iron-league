@@ -105,27 +105,42 @@ function PanoramicBracket({bracket,nodes,names,emblems,matches,open,expanded,hal
     const observer=new ResizeObserver(()=>{if(el.clientWidth>0&&el.clientHeight>0)setSize({w:Math.max(1,el.clientWidth-16),h:Math.max(1,el.clientHeight-52)});});observer.observe(el);return()=>observer.disconnect();
   },[]);
   useEffect(()=>{
-    const el=vp.current;if(!el||scrollOnly)return;
-    const wheel=(e:WheelEvent)=>{if(!e.ctrlKey)return;e.preventDefault();onZoom(clamp(scale*(e.deltaY<0?1.12:1/1.12)));};
+    const el=vp.current;if(!el)return;
+    const wheel=(e:WheelEvent)=>{
+      if(e.ctrlKey){if(scrollOnly)return;e.preventDefault();if(e.deltaY!==0)onZoom(clamp(scale*(e.deltaY<0?1.12:1/1.12)));return;}
+      if(!expanded)return; // Regular wheel belongs to the page, not the clipped canvas.
+      e.preventDefault();
+      const unit=e.deltaMode===1?16:e.deltaMode===2?el.clientHeight:1;
+      el.scrollLeft+=(e.deltaX+(e.shiftKey?e.deltaY:0))*unit;
+      if(!e.shiftKey)el.scrollTop+=e.deltaY*unit;
+    };
     el.addEventListener('wheel',wheel,{passive:false});return()=>el.removeEventListener('wheel',wheel);
-  },[scrollOnly,scale,onZoom]);
+  },[scrollOnly,expanded,scale,onZoom]);
   useEffect(()=>{
-    if(!jump||!positions.has(jump)||!vp.current)return;
-    const el=Array.from(vp.current.querySelectorAll<HTMLButtonElement>('button[data-tie]')).find(b=>b.dataset.tie===jump);
-    if(el&&el.getClientRects().length){el.scrollIntoView({block:'center',inline:'center'});el.focus({preventScroll:true});}
-  },[jump,half,mirror,scale]);
+    const canvas=vp.current;if(!jump||!positions.has(jump)||!canvas||!canvas.clientWidth||!canvas.clientHeight)return;
+    const el=Array.from(canvas.querySelectorAll<HTMLButtonElement>('button[data-tie]')).find(b=>b.dataset.tie===jump);
+    if(el&&el.getClientRects().length){
+      const outer=canvas.getBoundingClientRect(),card=el.getBoundingClientRect();
+      canvas.scrollLeft+=card.left+card.width/2-outer.left-canvas.clientWidth/2;
+      canvas.scrollTop+=card.top+card.height/2-outer.top-canvas.clientHeight/2;
+      if(!expanded)canvas.scrollIntoView({block:'nearest',inline:'nearest'});
+      el.focus({preventScroll:true});
+    }
+  },[jump,half,mirror,scale,expanded]);
   const heading=(col:number)=>mirror&&col===mid&&bracket==='L'?'L9 → L10 · Фінал':roundLabel(bracket,mirror&&col>mid?2*mid-col+1:col+1);
   return <section data-desktop-bracket={bracket} className={expanded?'flex min-h-0 min-w-0 flex-1 flex-col gap-2':'min-w-0 space-y-2'}>
     <h3 className={expanded?'sr-only':'text-lg font-black'}>{HEADINGS[bracket]}</h3>
     <div className="flex shrink-0 flex-wrap items-center gap-1.5" aria-label="Масштаб і переміщення">
       {!scrollOnly&&<><button type="button" aria-label="Зменшити масштаб" onClick={()=>onZoom(clamp(scale/1.15))} className={control(false)}>−</button><button type="button" aria-label="Масштаб 100%" onClick={()=>onZoom(1)} className={control(false)}>{Math.round(scale*100)}%</button><button type="button" aria-label="Збільшити масштаб" onClick={()=>onZoom(clamp(scale*1.15))} className={control(false)}>+</button><button type="button" onClick={()=>onZoom(null)} className={control(false)}>За шириною</button><button type="button" onClick={()=>onZoom(clamp(Math.min(1,(size.w||width)/width,(size.h||height)/height)))} className={control(false)}>Вмістити на екрані</button></>}
       <button type="button" className={control(false)} onClick={()=>onJump(`${bracket}${ROUND_COUNTS[bracket]}-1`)}>До фіналу</button>
-      <span className="text-xs text-slate-400">{scrollOnly?'Масштаб 100% · прокручуйте вправо або вниз':'Коліщатко — прокрутка · Ctrl+коліщатко — масштаб'} · перетягуйте вільний фон мишею.</span>
+      <span className="text-xs text-slate-400">{scrollOnly?'Масштаб 100%':'Ctrl+коліщатко — масштаб'} · {expanded?'Коліщатко — рух сітки':'Коліщатко — прокрутка сторінки'} · перетягуйте вільний фон мишею або використовуйте стрілки клавіатури (фокус на сітці).</span>
     </div>
     {bracket==='L'&&<p className="shrink-0 text-xs text-slate-400">Програвші з верхньої сітки входять за номерами U. L9 та L10 — спільні для обох частин.</p>}
-    <div ref={vp} data-bracket-scroll={bracket} data-scroll-only={scrollOnly?'true':'false'} tabIndex={0} aria-label={`${HEADINGS[bracket]} — прокручування сітки`}
-      className={`${expanded?'min-h-0 flex-1 overscroll-contain':'h-[min(72dvh,760px)]'} min-w-0 overflow-auto scroll-pt-12 rounded-xl border border-white/10 bg-[#07101d] p-2`}
-      onPointerDown={e=>{if(e.button!==0||e.pointerType!=='mouse'||(e.target as Element).closest('button,a,input,select')||e.clientX>=e.currentTarget.getBoundingClientRect().left+e.currentTarget.clientWidth||e.clientY>=e.currentTarget.getBoundingClientRect().top+e.currentTarget.clientHeight)return;drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,left:e.currentTarget.scrollLeft,top:e.currentTarget.scrollTop};e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault();}}
+    <div ref={vp} data-bracket-scroll={bracket} data-panorama-viewport data-scroll-only={scrollOnly?'true':'false'} tabIndex={0} role="region" aria-label={`${HEADINGS[bracket]} — інтерактивне полотно`}
+      className={`${expanded?'min-h-0 flex-1 overscroll-contain':'h-[min(72dvh,760px)]'} min-w-0 cursor-grab overflow-hidden rounded-xl border border-white/10 bg-[#07101d] p-2 focus-visible:outline-2 focus-visible:outline-sky-400`}
+      style={{overflow:'hidden',scrollbarWidth:'none'}}
+      onKeyDown={e=>{if(e.target!==e.currentTarget||e.ctrlKey||e.altKey||e.metaKey)return;const step=e.shiftKey?320:80;const el=e.currentTarget;switch(e.key){case 'ArrowLeft':el.scrollLeft-=step;break;case 'ArrowRight':el.scrollLeft+=step;break;case 'ArrowUp':el.scrollTop-=step;break;case 'ArrowDown':el.scrollTop+=step;break;default:return;}e.preventDefault();}}
+      onPointerDown={e=>{if(e.button!==0||e.pointerType!=='mouse'||(e.target as Element).closest('button,a,input,select')||e.clientX>=e.currentTarget.getBoundingClientRect().left+e.currentTarget.clientWidth||e.clientY>=e.currentTarget.getBoundingClientRect().top+e.currentTarget.clientHeight)return;drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,left:e.currentTarget.scrollLeft,top:e.currentTarget.scrollTop};e.currentTarget.setPointerCapture(e.pointerId);e.currentTarget.focus({preventScroll:true});e.preventDefault();}}
       onPointerMove={e=>{const d=drag.current;if(d?.id!==e.pointerId)return;e.currentTarget.scrollLeft=d.left+d.x-e.clientX;e.currentTarget.scrollTop=d.top+d.y-e.clientY;}}
       onPointerUp={()=>{drag.current=null;}} onPointerCancel={()=>{drag.current=null;}} onLostPointerCapture={()=>{drag.current=null;}}>
       <div data-panorama style={{width,zoom:scale,marginInline:'auto'}}>
@@ -148,16 +163,16 @@ export default function InterseasonDoubleEliminationBracket({nodes,names,emblems
   const [round,setRound]=useState(1),[query,setQuery]=useState(''),[selectedId,setSelectedId]=useState<string|null>(null),[jump,setJump]=useState<string|null>(null);
   const dialog=useRef<HTMLDialogElement>(null),root=useRef<HTMLDivElement>(null),titleId=useId(),searchId=useId();
   const fullButton=useRef<HTMLButtonElement>(null),returnPosition=useRef<{x:number;y:number}|null>(null);
-  const [half,setHalf]=useState<Half>('all'),[mirror,setMirror]=useState(true),[zoom,setZoom]=useState<number|null>(null),[panJump,setPanJump]=useState<string|null>(null);
+  const [half,setHalf]=useState<Half>('all'),[mirror,setMirror]=useState(true),[zoom,setZoom]=useState<number|null>(null);
   const shownDesktop=expanded&&desktop==='all'?'U':desktop;
-  function switchDesktop(b:'all'|Bracket){setDesktop(b);setHalf('all');setZoom(null);setPanJump(null);}
+  function switchDesktop(b:'all'|Bracket){setDesktop(b);setHalf('all');setZoom(null);}
   const selected=nodes.find(n=>n.id===selectedId),mobileRounds=getRounds(nodes,mobile);
   const term=query.trim().normalize('NFC').toLocaleLowerCase();
   const hits=term?nodes.filter(n=>[n.playerA,n.playerB].some(id=>id&&(id.toLocaleLowerCase().includes(term)||(names[id]??id).normalize('NFC').toLocaleLowerCase().includes(term)))):[];
   const matches=new Set(hits.map(n=>n.id));
   const selectedGames=selected?games.filter(g=>g.tie_key===selected.id).sort((a,b)=>a.leg_number-b.leg_number):[];
   function open(id:string){if(!dialog.current||dialog.current.open)return;setSelectedId(id);dialog.current.showModal();}
-  function locate(n:PublishedNode){setDesktop(n.bracket);setMobile(n.bracket);setRound(n.round);setJump(n.id);if(panorama&&n.bracket!=='G'){setHalf(mirror?nodeHalf(n,getRounds(nodes,n.bracket)):'all');setZoom(n.bracket==='L'&&(!mirror||nodeHalf(n,getRounds(nodes,n.bracket))==='all')?1:Math.max(.85,zoom??.85));setPanJump(n.id);}}
+  function locate(n:PublishedNode){setDesktop(n.bracket);setMobile(n.bracket);setRound(n.round);setJump(n.id);if(panorama&&n.bracket!=='G'){setHalf(mirror?nodeHalf(n,getRounds(nodes,n.bracket)):'all');setZoom(n.bracket==='L'&&(!mirror||nodeHalf(n,getRounds(nodes,n.bracket))==='all')?1:Math.max(.85,zoom??.85));}}
   // Keep the existing bracket and evidence dialogs in the browser's fullscreen subtree.
   useEffect(()=>{
     const sync=()=>setExpanded(Boolean(root.current&&document.fullscreenElement===root.current));
@@ -189,7 +204,7 @@ export default function InterseasonDoubleEliminationBracket({nodes,names,emblems
       setFullError('Не вдалося перемкнути повноекранний режим. Сітка залишається доступною.');
     }finally{setFullBusy(false);}
   }
-  useEffect(()=>{if(!jump)return;const target=Array.from(root.current?.querySelectorAll<HTMLButtonElement>('button[data-tie]')??[]).find(el=>el.dataset.tie===jump&&el.getClientRects().length>0);if(target){target.scrollIntoView({block:'nearest',inline:'center'});target.focus({preventScroll:true});}setJump(null);},[jump]);
+  useEffect(()=>{if(!jump)return;const target=Array.from(root.current?.querySelectorAll<HTMLButtonElement>('button[data-tie]')??[]).find(el=>el.dataset.tie===jump&&el.getClientRects().length>0);if(target&&!target.closest('[data-panorama-viewport]')){target.scrollIntoView({block:'nearest',inline:'center'});target.focus({preventScroll:true});}setJump(null);},[jump]);
   return <div ref={root} data-bracket-fullscreen={expanded?'active':'inactive'} className={`${expanded?'flex h-[100dvh] w-full flex-col gap-3 overflow-hidden p-3 text-slate-50':'space-y-4 rounded-xl border border-white/10 p-3 sm:p-5'} min-w-0 bg-[#07101d]`}>
     <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
       <h2 className="text-xl font-black">Турнірна сітка</h2>
@@ -199,7 +214,7 @@ export default function InterseasonDoubleEliminationBracket({nodes,names,emblems
       </button>
     </div>
     {fullError&&<p role="status" className="text-xs text-amber-200">{fullError}</p>}
-    {expanded?<p className="text-xs text-slate-400">Оберіть сітку та прокручуйте її коліщатком миші. За потреби скористайтеся горизонтальною смугою внизу. Натисніть пару для деталей.</p>:<p className="text-xs text-slate-400">На картках — сума підтверджених голів. Відкрийте пару для рахунків окремих матчів. Автопрохід не є зіграним матчем.</p>}
+    {expanded?<p className="text-xs text-slate-400">Оберіть сітку. {panorama?'Переміщуйте полотно мишею або коліщатком.':'Прокручуйте сітку коліщатком або горизонтальною смугою.'} Натисніть пару для деталей.</p>:<p className="text-xs text-slate-400">На картках — сума підтверджених голів. Відкрийте пару для рахунків окремих матчів. Автопрохід не є зіграним матчем.</p>}
     <div className="shrink-0 space-y-2">
       <label htmlFor={searchId} className="block text-xs font-bold text-slate-300">Знайти гравця в сітці</label>
       <div className="flex gap-2"><input id={searchId} type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Нікнейм або ID" className="min-w-0 flex-1 rounded-lg border border-white/15 bg-[#0a182b] px-3 py-2 text-sm text-white"/>{query&&<button type="button" onClick={()=>setQuery('')} className={control(false)}>Очистити</button>}</div>
@@ -208,10 +223,10 @@ export default function InterseasonDoubleEliminationBracket({nodes,names,emblems
     <div className={expanded?"flex min-h-0 flex-1 flex-col gap-2":"hidden space-y-4 lg:block"}>
       <div className="flex shrink-0 flex-wrap gap-2" role="group" aria-label="Вигляд сітки на ПК">{(['all',...BRACKETS] as const).filter(b=>(!expanded&&!panorama)||b!=='all').map(b=><button key={b} type="button" aria-pressed={shownDesktop===b} onClick={()=>switchDesktop(b)} className={control(shownDesktop===b)}>{b==='all'?'Обидві сітки':HEADINGS[b]}</button>)}</div>
       {panorama&&shownDesktop!=='G'&&<div className="flex shrink-0 flex-wrap gap-1.5" role="group" aria-label="Частини сітки">
-        {mirror&&(['left','all','right'] as const).map(h=><button key={h} type="button" data-bracket-half={h} aria-pressed={half===h} onClick={()=>{setHalf(h);setZoom(null);setPanJump(null);}} className={control(half===h)}>{halfLabel[h]}</button>)}
-        <button type="button" data-bracket-layout aria-pressed={mirror} onClick={()=>{setMirror(!mirror);setHalf('all');setZoom(null);setPanJump(null);}} className={control(false)}>{mirror?'Звичайний вигляд':'Дзеркальний вигляд'}</button>
+        {mirror&&(['left','all','right'] as const).map(h=><button key={h} type="button" data-bracket-half={h} aria-pressed={half===h} onClick={()=>{setHalf(h);setZoom(null);}} className={control(half===h)}>{halfLabel[h]}</button>)}
+        <button type="button" data-bracket-layout aria-pressed={mirror} onClick={()=>{setMirror(!mirror);setHalf('all');setZoom(null);}} className={control(false)}>{mirror?'Звичайний вигляд':'Дзеркальний вигляд'}</button>
       </div>}
-      {BRACKETS.filter(b=>shownDesktop==='all'||shownDesktop===b).map(b=>panorama&&b!=='G'?<PanoramicBracket key={`${b}:${half}:${mirror}`} bracket={b} {...{nodes,names,emblems,matches,open,expanded,half,mirror,zoom}} onZoom={z=>{setPanJump(null);setZoom(z);}} jump={panJump} onJump={id=>{if(b!=='L'||(mirror&&half!=='all'))setZoom(Math.max(.85,zoom??.85));setPanJump(id);setJump(id);}}/>:<DesktopBracket key={b} bracket={b} {...{nodes,names,emblems,matches,open,expanded}}/>)}
+      {BRACKETS.filter(b=>shownDesktop==='all'||shownDesktop===b).map(b=>panorama&&b!=='G'?<PanoramicBracket key={`${b}:${half}:${mirror}`} bracket={b} {...{nodes,names,emblems,matches,open,expanded,half,mirror,zoom}} onZoom={setZoom} jump={jump} onJump={id=>{if(b!=='L'||(mirror&&half!=='all'))setZoom(Math.max(.85,zoom??.85));setJump(id);}}/>:<DesktopBracket key={b} bracket={b} {...{nodes,names,emblems,matches,open,expanded}}/>)}
     </div>
     <div className={expanded?"hidden":"min-w-0 space-y-3 lg:hidden"} data-mobile-bracket={mobile}>
       <div className="grid grid-cols-2 gap-1.5" role="group" aria-label="Вибір сітки">{BRACKETS.map(b=><button key={b} type="button" data-mobile-tab={b} aria-pressed={mobile===b} onClick={()=>{setMobile(b);setRound(1)}} className={`${control(mobile===b)} ${b==='G'?'col-span-2':''}`}>{HEADINGS[b]}</button>)}</div>
