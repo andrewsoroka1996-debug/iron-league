@@ -34,8 +34,10 @@ function SourceNotice({history}:{history:CabinetHistory}){
   return <p role="status" className="rounded-lg border border-amber-400/20 bg-amber-400/5 p-3 text-xs text-amber-200">Частина історії недоступна: {absent.join(', ')}. Показано лише завантажені дані.</p>;
 }
 function compareGames(a:HistoryListGame,b:HistoryListGame){
-  // Missing dates are not fabricated. Dated matches first; undated ones ordered by documented season/stage/round.
-  return Number(b.playedAt!==null)-Number(a.playedAt!==null)||((b.playedAt?Date.parse(b.playedAt):0)-(a.playedAt?Date.parse(a.playedAt):0))||
+  // Official interseason results do not currently carry a playedAt date. Keep them visible
+  // on the first pages of the combined history without inventing a match date.
+  const undatedOfficial=(g:HistoryListGame)=>g.source==='interseason'&&g.playedAt===null;
+  return Number(undatedOfficial(b))-Number(undatedOfficial(a))||Number(b.playedAt!==null)-Number(a.playedAt!==null)||((b.playedAt?Date.parse(b.playedAt):0)-(a.playedAt?Date.parse(a.playedAt):0))||
     (b.season??0)-(a.season??0)||a.competitionLabel.localeCompare(b.competitionLabel,'uk')||(b.round??0)-(a.round??0)||(b.leg??0)-(a.leg??0)||a.key.localeCompare(b.key);
 }
 export function HistoricalOverview({history,current,partial,profileHref}:{history:CabinetHistory;current:CabinetGame[];partial:boolean;profileHref:string}){

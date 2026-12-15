@@ -74,3 +74,27 @@ test('12D.1 workspace passes the already loaded official games to history withou
  assert.match(home,/<HistoryTabs history=\{history\} current=\{games\} currentPartial=\{partial&&!preview\}/);
  for(const source of [home,view])assert.doesNotMatch(source,/supabase|fetch\(|\.rpc\(|\.insert\(|\.update\(|\.delete\(/);
 });
+
+test('12D.4 all history first page exposes undated official interseason games ahead of dated archives',()=>{
+ const old=Array.from({length:139},(_,i)=>game(i+1,{playedAt:new Date(Date.UTC(2026,10,14)-i*86400000).toISOString()}));
+ const data={personal:ready(old),coop:ready([]),archive:{...ready([]),tournaments:[]}};
+ const interseason=(leg,o={})=>({key:`interseason:event:U1-1:${leg}`,source:'interseason',season:null,competitionKey:'interseason:event',competitionLabel:'IRON CUP UKRAINE',opponentId:'rival',opponentName:'Rival',home:leg===1,stage:null,groupName:null,round:1,leg,tieLabel:'Верхня сітка · Раунд 1',status:'finished',goalsFor:leg,goalsAgainst:0,isTiebreak:false,...o});
+ const current=[interseason(1),interseason(2),interseason(1),interseason(3,{status:'scheduled',goalsFor:null,goalsAgainst:null})];
+ const h=harness(),render=(games=current)=>h.render('HistoricalMatchList',{history:data,current:games});let t=render();
+ const rows=()=>nodes(t).filter(n=>n.type==='article');const selects=()=>nodes(t).filter(n=>n.type==='select');
+ assert.match(text(t),/Знайдено:\s+141\s+·\s+Показано:\s+24/);assert.equal(rows().length,24);
+ assert.ok(rows().slice(0,2).every(r=>text(r).includes('IRON CUP UKRAINE')));assert.match(text(rows()[0]),/Матч 2/);assert.match(text(rows()[1]),/Матч 1/);assert.ok(!text(rows().slice(0,2)).match(/\d{2}\.\d{2}\.\d{4}/));
+ assert.match(text(rows()[2]),/Opponent 1/);assert.match(text(rows()[3]),/Opponent 2/);
+ selects()[0].props.onChange({target:{value:'archive'}});t=render();assert.equal(rows().length,2);
+ selects()[0].props.onChange({target:{value:'all'}});t=render();assert.equal(rows().length,24);assert.ok(text(rows()[0]).includes('IRON CUP UKRAINE'));
+ selects()[0].props.onChange({target:{value:'3'}});t=render();assert.equal(rows().length,24);assert.match(text(rows()[0]),/Opponent 1/);
+ selects()[0].props.onChange({target:{value:'all'}});t=render();selects()[1].props.onChange({target:{value:'interseason:event'}});t=render();assert.equal(rows().length,2);
+ t=render(current.filter(g=>g.leg!==2));assert.equal(rows().length,1);assert.match(text(t),/Знайдено:\s+1/);
+});
+
+test('12D.4 actual dates retain chronological order; undated legacy archives are not promoted',()=>{
+ const data={personal:ready([game(1,{playedAt:'2026-11-14T12:00:00Z'}),game(2,{playedAt:null})]),coop:ready([]),archive:{...ready([game(3,{source:'archive',season:null,competitionKey:'archive:old',competitionLabel:'Old archive',playedAt:null})]),tournaments:[]}};
+ const current=[{key:'interseason:dated',source:'interseason',season:null,competitionKey:'interseason:dated',competitionLabel:'Dated official',opponentId:'dated',opponentName:'Dated rival',home:true,round:1,leg:1,status:'finished',goalsFor:1,goalsAgainst:0,playedAt:'2026-11-01T12:00:00Z'}, {key:'season:4:dated',source:'season',season:4,competitionKey:'season:4:division:1',competitionLabel:'1 Дивізіон',opponentId:'newest',opponentName:'Newest rival',home:true,round:1,leg:null,status:'finished',goalsFor:1,goalsAgainst:0,playedAt:'2026-12-15T12:00:00Z'}];
+ const rows=nodes(harness().render('HistoricalMatchList',{history:data,current})).filter(n=>n.type==='article');
+ assert.equal(rows.length,5);assert.match(text(rows[0]),/Newest rival/);assert.match(text(rows[1]),/Opponent 1/);assert.match(text(rows[2]),/Dated rival/);assert.match(text(rows[3]),/Opponent 2/);assert.match(text(rows[4]),/Old archive/);
+});
