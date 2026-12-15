@@ -22,14 +22,14 @@ function nodes(v){if(Array.isArray(v))return Array.from(v).flatMap(nodes);if(!v|
 function text(v){if(Array.isArray(v))return v.map(text).join(' ');if(v&&typeof v==='object'&&v.props)return text(v.props.children);return ['string','number'].includes(typeof v)?String(v):'';}
 const ids=['overview','matches','tournaments','results','profile','settings'];
 const hash=id=>`#cabinet-section-${id}`;
-function workspace(initialHash=''){
+function workspace(initialHash='',preview=false){
  const states=[],refs=[],deps=[],cleanups=[],pending=[],listeners=new Map();let si=0,ri=0,ei=0,changed=false;
  const browser={location:{hash:initialHash},addEventListener:(k,v)=>listeners.set(k,v),removeEventListener:(k,v)=>{if(listeners.get(k)===v)listeners.delete(k);}};
- const hooks={useState(initial){const i=si++;if(!(i in states))states[i]=initial;return [states[i],v=>{const next=typeof v==='function'?v(states[i]):v;if(!Object.is(next,states[i])){states[i]=next;changed=true;}}];},useRef(initial){const i=ri++;return refs[i]??(refs[i]={current:initial});},useEffect(fn,d){const i=ei++;if(!deps[i]||d.some((v,j)=>v!==deps[i][j])){deps[i]=d;pending.push(()=>{cleanups[i]?.();cleanups[i]=fn();});}}};
+ const hooks={createContext:()=>({Provider:'erasure-provider'}),useState(initial){const i=si++;if(!(i in states))states[i]=initial;return [states[i],v=>{const next=typeof v==='function'?v(states[i]):v;if(!Object.is(next,states[i])){states[i]=next;changed=true;}}];},useRef(initial){const i=ri++;return refs[i]??(refs[i]={current:initial});},useEffect(fn,d){const i=ei++;if(!deps[i]||d.some((v,j)=>v!==deps[i][j])){deps[i]=d;pending.push(()=>{cleanups[i]?.();cleanups[i]=fn();});}}};
  const renderComponent=component('PlayerCabinetWorkspace',{'react':hooks,'react/jsx-runtime':runtime,'next/link':'Link','PlayerEmblem':'PlayerEmblem'},{window:browser});
  const panels=Object.fromEntries(ids.map(id=>[id,jsx(`panel-${id}`,{})]));
  const focus=[];
- function render(){let tree;let rounds=0;do{assert.ok(++rounds<8);si=ri=ei=0;changed=false;tree=renderComponent({nickname:'Andrew_SM',profileHref:'/players/andrew-sm',panels});for(const n of nodes(tree)){if(n.props.ref){n.props.ref.current={focus:()=>focus.push(n.type),scrollIntoView:()=>focus.push('scroll'),querySelector:()=>({focus:()=>focus.push('more-link')})};}}while(pending.length)pending.shift()();}while(changed);return tree;}
+ function render(){let tree;let rounds=0;do{assert.ok(++rounds<8);si=ri=ei=0;changed=false;tree=renderComponent({nickname:'Andrew_SM',profileHref:'/players/andrew-sm',panels,preview});for(const n of nodes(tree)){if(n.props.ref){n.props.ref.current={focus:()=>focus.push(n.type),scrollIntoView:()=>focus.push('scroll'),querySelector:()=>({focus:()=>focus.push('more-link')})};}}while(pending.length)pending.shift()();}while(changed);return tree;}
  function navigate(h){browser.location.hash=h;listeners.get('hashchange')?.();return render();}
  function visible(tree){return nodes(tree).filter(n=>n.props.id?.startsWith('cabinet-section-')&&!n.props.hidden).map(n=>n.props.id);}
  function find(tree,type,pred=()=>true){return nodes(tree).find(n=>n.type===type&&pred(n.props));}
@@ -97,4 +97,22 @@ test('12A.5 compact responsive workspace preserves profile link, desktop sidebar
 });
 test('12A.5 workspace emblem has independent responsive size and preserves existing public card/profile variants',()=>{
  const source=read('components/PlayerEmblem.tsx');const output=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX},reportDiagnostics:true});assert.equal(output.diagnostics?.filter(d=>d.category===ts.DiagnosticCategory.Error).length,0);const cjs={exports:{}};runInNewContext(output.outputText,{module:cjs,exports:cjs.exports,require:n=>n==='react'?{useState:v=>[v,()=>{}]}:runtime});const render=variant=>cjs.exports.default({nickname:'Long_player_name',initials:'LP',src:'https://example.invalid/a.webp',variant});const own=render('workspace'),publicProfile=render('profile'),card=render('card');assert.match(own.props.className,/h-12 w-12.*lg:h-24 lg:w-24/);assert.match(publicProfile.props.className,/h-16 w-16.*sm:h-24 sm:w-24/);assert.doesNotMatch(card.props.className,/lg:h-24/);assert.equal(nodes(own).find(n=>n.type==='img').props.src,'https://example.invalid/a.webp');assert.match(text(cjs.exports.default({nickname:'Long_player_name',initials:'LP',variant:'workspace'})),/LP/);
+});
+
+
+test('14I acknowledged completion replaces entire workspace, including hidden panels, emblem and navigation',()=>{
+ const h=workspace(hash('settings'));let t=h.render();const provider=h.find(t,'erasure-provider');assert.equal(typeof provider.props.value,'function');provider.props.value();t=h.render();
+ assert.match(text(t),/Акаунт видалено/);assert.match(text(t),/Спортивна історія збережена/);assert.equal(h.find(t,'a').props.href,'/');assert.equal(nodes(t).filter(n=>n.type==='nav'||n.type==='aside'||n.type==='PlayerEmblem'||n.type?.startsWith?.('panel-')).length,0);assert.deepEqual(h.visible(t),[]);assert.doesNotMatch(text(t),/Andrew_SM|Профіль підтверджено/);assert.ok(h.focus.includes('h1'));assert.deepEqual(h.visible(h.navigate(hash('profile'))),[]);h.dispose();
+ const preview=workspace('',true);assert.equal(preview.find(preview.render(),'erasure-provider').props.value,null);preview.dispose();
+});
+
+test('14I actual settings notify workspace only on successful completed response, not denial or uncertainty',async()=>{
+ for(const [ok,status,throws,expected] of [[true,'completed',false,1],[false,'completed',false,0],[true,'denied',false,0],[true,'incomplete',false,0],[false,'',true,0]]){
+  const states=[],effects=[];let i=0,notified=0,requests=0,first=true;
+  const hooks={useContext:()=>()=>{notified++},useState(initial){const ix=i++;if(!(ix in states))states[ix]=initial;return [states[ix],v=>{states[ix]=v;}];},useEffect(fn){if(first)effects.push(fn);}};
+  const browser={location:{href:'https://ironleague.com.ua/account?erasure=verified'},history:{state:null,replaceState(){}}};
+  const renderComponent=component('AccountErasureSettings',{'react':hooks,'react/jsx-runtime':runtime,'PlayerCabinetWorkspace':{AccountErasureCompletedContext:{}}},{window:browser,URL,fetch:async()=>{requests++;if(throws)throw Error('network');return {ok,json:async()=>({status})};}});
+  function render(){i=0;const tree=renderComponent();first=false;while(effects.length)effects.shift()();return tree;}
+  render();let tree=render();nodes(tree).find(n=>n.type==='input').props.onChange({target:{value:'ВИДАЛИТИ'}});tree=render();const button=nodes(tree).find(n=>n.type==='button');assert.equal(button.props.disabled,false);button.props.onClick();await new Promise(resolve=>setImmediate(resolve));tree=render();assert.equal(notified,expected);assert.equal(requests,1);if(!expected)assert.doesNotMatch(text(tree),/Акаунт видалено/);
+ }
 });

@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect,useRef,useState,type ReactNode} from 'react';
+import {createContext,useEffect,useRef,useState,type ReactNode} from 'react';
 import Link from 'next/link';
 import PlayerEmblem from '../PlayerEmblem';
 
@@ -15,6 +15,8 @@ const sections = [
 type Section = typeof sections[number];
 type SectionId = Section['id'];
 type Panels = Record<SectionId,ReactNode>;
+// Presentation only: the child calls this after the server acknowledges completion.
+export const AccountErasureCompletedContext = createContext<(() => void) | null>(null);
 const moreSections=sections.filter(s=>s.id==='results'||s.id==='settings');
 const primarySections=sections.filter(s=>s.id!=='results'&&s.id!=='settings');
 const sectionHash=(id:SectionId)=>`#cabinet-section-${id}`;
@@ -31,6 +33,7 @@ function Glyph({path}:{path:string}){
 export default function PlayerCabinetWorkspace({nickname,profileHref,panels,emblemUrl,preview=false}:{nickname:string;profileHref:string;panels:Panels;emblemUrl?:string|null;preview?:boolean}){
   const [active,setActive]=useState<SectionId>('overview');
   const [moreOpen,setMoreOpen]=useState(false);
+  const [erasureCompleted,setErasureCompleted]=useState(false);
   const moreButton=useRef<HTMLButtonElement>(null);
   const moreMenu=useRef<HTMLDivElement>(null);
   const focusRequested=useRef(false);
@@ -56,6 +59,16 @@ export default function PlayerCabinetWorkspace({nickname,profileHref,panels,embl
   useEffect(()=>{
     if(moreOpen)moreMenu.current?.querySelector<HTMLAnchorElement>('a')?.focus();
   },[moreOpen]);
+  useEffect(()=>{
+    if(erasureCompleted)heading.current?.focus({preventScroll:true});
+  },[erasureCompleted]);
+  if(erasureCompleted&&!preview)return <main className="min-h-screen bg-[#030711] px-4 py-10 text-white">
+    <section role="status" className="mx-auto max-w-2xl space-y-4 rounded-2xl border border-emerald-400/40 bg-[#0a1a2b] p-6 sm:p-8">
+      <h1 ref={heading} tabIndex={-1} className="text-2xl font-black focus:outline-none">Акаунт видалено</h1>
+      <p>Особистий кабінет видалено. Спортивна історія збережена.</p>
+      <a href="/" className="inline-flex min-h-11 items-center rounded-xl border border-blue-300/40 bg-blue-500/20 px-4 py-2 font-semibold text-blue-100">На головну</a>
+    </section>
+  </main>;
   function navLink(section:Section,mobile=false){
     const selected=active===section.id;
     return <a key={section.id} href={sectionHash(section.id)} aria-current={selected?'location':undefined}
@@ -64,7 +77,7 @@ export default function PlayerCabinetWorkspace({nickname,profileHref,panels,embl
       <Glyph path={section.path}/><span>{mobile?section.short:section.label}</span>
     </a>;
   }
-  return <main className="min-h-screen bg-[#030711] px-3 pb-[calc(8rem_+_env(safe-area-inset-bottom))] pt-3 text-white sm:px-5 lg:pb-10 lg:pt-8">
+  return <AccountErasureCompletedContext.Provider value={preview?null:()=>setErasureCompleted(true)}><main className="min-h-screen bg-[#030711] px-3 pb-[calc(8rem_+_env(safe-area-inset-bottom))] pt-3 text-white sm:px-5 lg:pb-10 lg:pt-8">
     <div className="mx-auto grid max-w-7xl min-w-0 gap-3 lg:gap-5 lg:grid-cols-[240px_minmax(0,1fr)] lg:items-start">
       <aside className="min-w-0 rounded-2xl border border-blue-400/20 bg-[#0a1322] p-3 lg:p-4 lg:sticky lg:top-4">
         <div className="flex min-w-0 items-center gap-3 lg:flex-col lg:items-start">
@@ -95,5 +108,5 @@ export default function PlayerCabinetWorkspace({nickname,profileHref,panels,embl
         </div>
       </nav>
     </div>
-  </main>;
+  </main></AccountErasureCompletedContext.Provider>;
 }
