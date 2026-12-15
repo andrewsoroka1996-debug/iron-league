@@ -1,0 +1,8 @@
+'use client';
+import { useEffect, useState } from 'react';
+export default function AccountErasureOAuthPilot(){
+ const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ useEffect(()=>{const u=new URL(window.location.href);const s=u.searchParams.get('erasurePilot');if(s==='verified')setMessage('Повторна авторизація пройшла. Основна сесія збережена.');else if(s==='error')setMessage('Перевірка не пройшла. Повідомте організатора.');if(s){u.searchParams.delete('erasurePilot');window.history.replaceState(window.history.state,'',u.pathname+u.search+u.hash);}},[]);
+ async function start(){if(busy)return;setBusy(true);setMessage('');try{const r=await fetch('/api/player-account/erasure/start',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',cache:'no-store'});const data=await r.json();if(!r.ok||data.status!=='redirect'||typeof data.url!=='string')throw Error();const u=new URL(data.url);if(u.origin!=='https://mrihbcbmpzenhepaglcm.supabase.co'||u.pathname!=='/auth/v1/authorize')throw Error();window.location.assign(u.href);}catch{setMessage('Не вдалося почати перевірку.');setBusy(false);}}
+ return <section className="rounded-xl border border-blue-400/40 p-4 space-y-3"><h2 className="font-bold">Службова перевірка Discord</h2><p>Тільки для адміністраторів. Акаунт та дані не видаляються. Оберіть той самий Discord-акаунт, з яким ви зараз увійшли.</p><button type="button" disabled={busy} onClick={()=>void start()} className="rounded-lg border border-blue-400 px-3 py-2 disabled:opacity-50">Перевірити повторну авторизацію</button>{message&&<p role="status">{message}</p>}</section>;
+}

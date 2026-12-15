@@ -5,9 +5,9 @@ import ts from 'typescript';
 import vm from 'node:vm';
 const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');
 test('14C source interlock denies every environment, routes return before privileged import',async()=>{
- const load=(source,require)=>{const exports={};const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;vm.runInNewContext(compiled,{exports,require});return exports;};
- const gate=load(read('lib/account-erasure-deployment.ts'),name=>{assert.equal(name,'server-only');return {};});
- assert.equal(gate.accountErasureDeploymentReady(),false);
+ const load=(source,require)=>{const exports={};const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;vm.runInNewContext(compiled,{exports,require,process:{env:{}}});return exports;};
+ const gate=load(read('lib/account-erasure-deployment.ts'),name=>{if(name==='server-only')return {};if(name.endsWith('account-erasure-oauth-review.mjs'))return {erasureOAuthPilotEnabled:()=>false};throw Error(name);});
+ assert.equal(gate.accountErasureDeploymentReady(),false);assert.equal(gate.accountErasureOAuthPilotReady(),false);
  for(const [path,method] of [['start','POST'],['callback','GET'],['confirm','POST']]){
   const route=load(read(`app/api/player-account/erasure/${path}/route.ts`),name=>{if(name==='next/server')return {NextResponse:{json:(body,opts)=>({body,opts})}};if(name.endsWith('/account-erasure-deployment'))return gate;throw Error('Unexpected import: '+name);});
   const r=await route[method](null);assert.equal(r.opts.status,404);assert.equal(r.body.status,'unavailable');assert.equal(r.opts.headers['Cache-Control'],'private, no-store');

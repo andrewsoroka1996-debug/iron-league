@@ -6,9 +6,14 @@ export type StartState={v:1;id:string;stage:'start';original:ErasureActor;issued
 export type VerifiedState=Omit<StartState,'stage'>&{stage:'verified';fresh:ErasureActor;verifiedAt:number};
 export type ErasureState=StartState|VerifiedState;
 export function readErasureCookie(value:unknown,key:string,now:number):ErasureState|null;
-export function beginErasureOAuth(env:ErasureEnv,actor:ErasureActor|null,key:string,now:number):{cookie:string;storageKey:string;redirectTo:string}|null;
+export type ErasureOAuthMode='live'|'pilot';
+export function erasureOAuthPilotEnabled(env:ErasureEnv):boolean;
+export function erasureOAuthPilotDiscordAllowed(env:ErasureEnv,id:unknown):boolean;
+export function erasureOAuthActorAllowed(env:ErasureEnv,actor:unknown,mode?:ErasureOAuthMode):boolean;
+export function erasureOAuthPilotKey(key:string):string;
+export function beginErasureOAuth(env:ErasureEnv,actor:ErasureActor|null,key:string,now:number,mode?:ErasureOAuthMode):{cookie:string;storageKey:string;redirectTo:string}|null;
 export function erasureOAuthStorageKey(state:ErasureState):string|null;
 export function erasureOAuthCookieName(name:string,storageKey:string):boolean;
-export function finishErasureOAuth(env:ErasureEnv,state:ErasureState,original:ErasureActor|null,fresh:ErasureActor|null,key:string,now:number):string|null;
+export function finishErasureOAuth(env:ErasureEnv,state:ErasureState,original:ErasureActor|null,fresh:ErasureActor|null,key:string,now:number,mode?:ErasureOAuthMode):string|null;
 export function erasureAuthorizeUrl(value:unknown):string|null;
 export function confirmedErasureRequest(env:ErasureEnv,state:ErasureState,original:ErasureActor|null,fresh:ErasureActor|null,body:unknown,now:number):{p_job:string;p_user:string;p_discord:string;p_previous_session:string;p_fresh_session:string;p_issued_ms:number;p_verified_ms:number}|null;
