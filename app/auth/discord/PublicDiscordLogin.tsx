@@ -69,6 +69,10 @@ export default function PublicDiscordLogin({ adminReturnTo, adminState }: {
         {adminState === 'denied' && <p role="alert" className="mt-4 rounded-xl border border-amber-300/25 bg-amber-300/10 p-3 text-sm text-amber-100">Цей Discord-акаунт не має прав адміністратора. Якщо це не ваш адміністративний акаунт, змініть акаунт у Discord та повторіть вхід.</p>}
         {adminState === 'unavailable' && adminReturnTo && <p role="alert" className="mt-4 text-sm text-amber-100">Не вдалося перевірити сесію. <a className="underline" href={adminLoginPath(adminReturnTo)}>Повторити перевірку</a>.</p>}
         {adminReturnTo && <p className="mt-4 text-xs leading-relaxed text-white/60">На iPhone відкривайте сайт і завершуйте вхід в одному браузері Safari, не вбудованому браузері Discord.</p>}
+        <div className="mt-5 space-y-2 rounded-xl border border-white/10 bg-white/[0.04] p-3 text-left text-xs leading-5 text-white/80">
+          <p>Під час входу Iron League отримує дані профілю Discord та може автоматично отримати електронну адресу. Вона не відображається публічно та не використовується для рекламних розсилок.</p>
+          <p>Перед входом ознайомтеся з <a href="/privacy" className="font-semibold text-blue-200 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2">політикою конфіденційності</a>. Реєстрація — від 13 років з урахуванням вимог Discord і законодавства; до 18 років потрібна згода батьків або законних представників.</p>
+        </div>
         <button type="button" disabled={busy} onClick={() => void login()}
           className="mt-6 w-full rounded-xl bg-blue-600 px-4 py-3 font-bold text-white disabled:opacity-50">
           {busy ? "Переходимо до Discord…" : adminReturnTo ? "Увійти через Discord" : "Продовжити з Discord"}
