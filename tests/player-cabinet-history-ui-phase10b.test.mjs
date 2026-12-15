@@ -48,3 +48,29 @@ test('10B actual overview shows combined personal scores and distinct incomplete
   assert.ok(nodes(t).some(n=>n.type==='article'&&text(n).includes('Unknown')));
   const m=h.render('HistoricalMatchList',{history:data});for(const href of ['/divisions/1?season=1','/divisions/1?season=3','/tournaments/coop-cup?season=3'])assert.ok(nodes(m).some(n=>n.type==='Link'&&n.props.href===href));
  });
+
+test('12D.1 actual history merges current official legs, both interseason sources, and current season without duplicate rows',()=>{
+ const currentGame=(key,o={})=>({key,matchId:key,source:'interseason',season:null,competitionKey:'interseason:event',competitionLabel:'IRON CUP UKRAINE',opponentId:'rival',opponentName:'Rival',home:true,stage:null,groupName:null,round:1,leg:1,tieLabel:'Верхня сітка',playedAt:null,status:'finished',goalsFor:2,goalsAgainst:1,isTiebreak:false,...o});
+ const first=currentGame('interseason:event:tie:1'),second=currentGame('interseason:event:tie:2',{leg:2,home:false,goalsFor:0,goalsAgainst:3});
+ const current=[first,second,first,currentGame('scheduled',{status:'scheduled',goalsFor:null,goalsAgainst:null}),currentGame('closed',{status:'closed_unplayed',goalsFor:null,goalsAgainst:null}),currentGame('season-match:s4',{source:'season',season:4,competitionKey:'season:4:division:1',competitionLabel:'1 Дивізіон',leg:null,tieLabel:null})];
+ const h=harness();const render=(c=current)=>h.render('HistoricalMatchList',{history,current:c});let t=render();
+ assert.match(text(t),/Знайдено:\s+35/);const select=()=>nodes(t).filter(n=>n.type==='select');
+ select()[0].props.onChange({target:{value:'archive'}});t=render();assert.match(text(t),/Знайдено:\s+3/);assert.match(text(t),/IRON NATIONAL CUP/);
+ let rows=nodes(t).filter(n=>n.type==='article'&&text(n).includes('IRON CUP UKRAINE'));assert.equal(rows.length,2);assert.match(text(rows),/2 : 1/);assert.match(text(rows),/0 : 3/);
+ assert.ok(nodes(t).some(n=>n.type==='option'&&n.props.value==='interseason:event'));
+ select()[1].props.onChange({target:{value:'interseason:event'}});t=render();assert.match(text(t),/Знайдено:\s+2/);
+ t=render(current.map(g=>g.key===second.key?{...g,status:'scheduled',goalsFor:null,goalsAgainst:null}:g));assert.match(text(t),/Знайдено:\s+1/);
+ select()[0].props.onChange({target:{value:'4'}});t=render();assert.match(text(t),/Знайдено:\s+1/);assert.match(text(t),/Сезон 4/);
+});
+test('12D.1 current history partial notice and tabs forward current games without changing live children',()=>{
+ const h=harness(),current=[{key:'live',source:'interseason',status:'finished',goalsFor:1,goalsAgainst:0}],children=jsx('live-panel',{});
+ const t=h.render('HistoryTabs',{history,current,currentPartial:true,children});
+ const list=nodes(t).find(n=>typeof n.type==='function'&&n.type.name==='HistoricalMatchList');assert.equal(list.props.current,current);assert.equal(list.props.currentPartial,true);assert.ok(nodes(t).some(n=>n.props.children===children));
+ const r=harness().render('HistoricalMatchList',{history,currentPartial:true});assert.match(text(r),/Частина поточних результатів недоступна/);
+});
+
+test('12D.1 workspace passes the already loaded official games to history without new reads or writes',()=>{
+ const home=read('components/player-account/PlayerCabinetHome.tsx'),view=read('components/player-account/PlayerCabinetHistory.tsx');
+ assert.match(home,/<HistoryTabs history=\{history\} current=\{games\} currentPartial=\{partial&&!preview\}/);
+ for(const source of [home,view])assert.doesNotMatch(source,/supabase|fetch\(|\.rpc\(|\.insert\(|\.update\(|\.delete\(/);
+});

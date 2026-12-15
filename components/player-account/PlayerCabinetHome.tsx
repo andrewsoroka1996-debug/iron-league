@@ -98,7 +98,7 @@ export default function PlayerCabinetHome({ nickname, profileHref, interseason, 
         <a href="#cabinet-section-tournaments" className="inline-flex min-h-11 items-center text-sm font-semibold text-blue-300">Усі мої турніри та командні змагання →</a>
       </section>
     </>,
-    matches:history?<HistoryTabs history={history} preferHistory={preview||(hasGames&&games.length===0)}>{currentMatches}</HistoryTabs>:currentMatches,
+    matches:history?<HistoryTabs history={history} current={games} currentPartial={partial&&!preview} preferHistory={preview||(hasGames&&games.length===0)}>{currentMatches}</HistoryTabs>:currentMatches,
     tournaments:<>
         <section className="space-y-4 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5">
           <h2 className="text-xl font-bold">Поточні міжсезонні турніри</h2>
