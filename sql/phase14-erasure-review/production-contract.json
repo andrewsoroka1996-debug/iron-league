@@ -1,0 +1,618 @@
+{
+  "audit": "PHASE_14C_CLEANUP_FINAL_CONTRACT_READ_ONLY",
+  "candidate_columns": [
+    {
+      "type": "jsonb",
+      "not_null": true,
+      "table_name": "association_league_finalizations",
+      "column_name": "frozen_rows"
+    },
+    {
+      "type": "text",
+      "not_null": true,
+      "table_name": "coefficient_adjustment_events",
+      "column_name": "reason"
+    },
+    {
+      "type": "uuid",
+      "not_null": false,
+      "table_name": "il_interseason_audit_events",
+      "column_name": "actor_user_id"
+    },
+    {
+      "type": "jsonb",
+      "not_null": true,
+      "table_name": "il_interseason_audit_events",
+      "column_name": "details"
+    },
+    {
+      "type": "jsonb",
+      "not_null": true,
+      "table_name": "il_interseason_tournaments",
+      "column_name": "details"
+    },
+    {
+      "type": "uuid",
+      "not_null": true,
+      "table_name": "il_pending_player_request_slots",
+      "column_name": "auth_user_id"
+    },
+    {
+      "type": "text",
+      "not_null": false,
+      "table_name": "il_player_image_cleanup_attempts",
+      "column_name": "resolved_discord_id"
+    },
+    {
+      "type": "uuid",
+      "not_null": false,
+      "table_name": "il_player_image_cleanup_attempts",
+      "column_name": "resolved_user_id"
+    },
+    {
+      "type": "text",
+      "not_null": true,
+      "table_name": "il_player_image_cleanup_attempts",
+      "column_name": "started_discord_id"
+    },
+    {
+      "type": "uuid",
+      "not_null": true,
+      "table_name": "il_player_image_cleanup_attempts",
+      "column_name": "started_user_id"
+    },
+    {
+      "type": "text",
+      "not_null": true,
+      "table_name": "il_player_image_intents",
+      "column_name": "actor_discord_id"
+    },
+    {
+      "type": "uuid",
+      "not_null": true,
+      "table_name": "il_player_image_intents",
+      "column_name": "actor_user_id"
+    },
+    {
+      "type": "text",
+      "not_null": false,
+      "table_name": "il_player_image_intents",
+      "column_name": "closed_reason"
+    },
+    {
+      "type": "text",
+      "not_null": true,
+      "table_name": "il_player_image_operations",
+      "column_name": "actor_discord_id"
+    },
+    {
+      "type": "uuid",
+      "not_null": true,
+      "table_name": "il_player_image_operations",
+      "column_name": "actor_user_id"
+    },
+    {
+      "type": "text",
+      "not_null": true,
+      "table_name": "il_player_image_resolutions",
+      "column_name": "resolver_discord_id"
+    },
+    {
+      "type": "uuid",
+      "not_null": true,
+      "table_name": "il_player_image_resolutions",
+      "column_name": "resolver_user_id"
+    },
+    {
+      "type": "text",
+      "not_null": true,
+      "table_name": "il_prod_discord_allowlist_v1",
+      "column_name": "discord_user_id"
+    },
+    {
+      "type": "uuid",
+      "not_null": true,
+      "table_name": "il_public_result_bindings",
+      "column_name": "actor_id"
+    },
+    {
+      "type": "text",
+      "not_null": true,
+      "table_name": "il_public_result_bindings",
+      "column_name": "discord_id"
+    },
+    {
+      "type": "uuid",
+      "not_null": false,
+      "table_name": "il_public_result_bindings",
+      "column_name": "resolved_by"
+    },
+    {
+      "type": "text",
+      "not_null": false,
+      "table_name": "il_public_result_bindings",
+      "column_name": "resolved_discord_id"
+    },
+    {
+      "type": "uuid",
+      "not_null": true,
+      "table_name": "il_result_request_revisions",
+      "column_name": "auth_user_id"
+    },
+    {
+      "type": "uuid",
+      "not_null": false,
+      "table_name": "il_result_request_revisions",
+      "column_name": "decided_by"
+    },
+    {
+      "type": "text",
+      "not_null": false,
+      "table_name": "il_result_request_revisions",
+      "column_name": "decided_discord_id"
+    },
+    {
+      "type": "text",
+      "not_null": false,
+      "table_name": "il_result_request_revisions",
+      "column_name": "decision_reason"
+    },
+    {
+      "type": "text",
+      "not_null": true,
+      "table_name": "il_result_request_revisions",
+      "column_name": "discord_id"
+    },
+    {
+      "type": "text",
+      "not_null": false,
+      "table_name": "il_result_request_revisions",
+      "column_name": "match_comment"
+    },
+    {
+      "type": "text",
+      "not_null": false,
+      "table_name": "il_result_request_revisions",
+      "column_name": "no_evidence_reason"
+    },
+    {
+      "type": "uuid",
+      "not_null": true,
+      "table_name": "player_discord_link_requests",
+      "column_name": "auth_user_id"
+    },
+    {
+      "type": "text",
+      "not_null": false,
+      "table_name": "player_discord_link_requests",
+      "column_name": "decision_reason"
+    },
+    {
+      "type": "text",
+      "not_null": true,
+      "table_name": "player_discord_link_requests",
+      "column_name": "discord_user_id"
+    },
+    {
+      "type": "uuid",
+      "not_null": true,
+      "table_name": "player_discord_links",
+      "column_name": "auth_user_id"
+    },
+    {
+      "type": "text",
+      "not_null": true,
+      "table_name": "player_discord_links",
+      "column_name": "discord_user_id"
+    },
+    {
+      "type": "uuid",
+      "not_null": true,
+      "table_name": "player_profile_creation_requests",
+      "column_name": "auth_user_id"
+    },
+    {
+      "type": "text",
+      "not_null": false,
+      "table_name": "player_profile_creation_requests",
+      "column_name": "decision_reason"
+    },
+    {
+      "type": "text",
+      "not_null": true,
+      "table_name": "player_profile_creation_requests",
+      "column_name": "discord_user_id"
+    },
+    {
+      "type": "text",
+      "not_null": true,
+      "table_name": "player_profile_creation_requests",
+      "column_name": "note"
+    }
+  ],
+  "routine_fingerprints": [
+    {
+      "name": "il_interseason_approve_result_v1",
+      "arguments": "p_slug text, p_expected_revision integer, p_expected_snapshot jsonb, p_plan jsonb, p_actor_user_id uuid, p_actor_discord_id text",
+      "body_hash": "bddcef53c745e528f810fdbc6f107a72",
+      "service_execute": true,
+      "security_definer": false,
+      "calls_identity_guard": false
+    },
+    {
+      "name": "il_interseason_publish_draw_v1",
+      "arguments": "p_payload jsonb",
+      "body_hash": "19f3d881df8e919caa39822c0409fe28",
+      "service_execute": true,
+      "security_definer": false,
+      "calls_identity_guard": false
+    },
+    {
+      "name": "il_interseason_replace_player_v1",
+      "arguments": "p_slug text, p_expected_revision integer, p_expected_snapshot jsonb, p_plan jsonb, p_reason text, p_actor_user_id uuid, p_actor_discord_id text",
+      "body_hash": "82775c1d85982968be12b78f56537e1c",
+      "service_execute": true,
+      "security_definer": false,
+      "calls_identity_guard": false
+    },
+    {
+      "name": "il_interseason_revert_result_v1",
+      "arguments": "p_slug text, p_expected_revision integer, p_expected_snapshot jsonb, p_plan jsonb, p_reason text, p_actor_user_id uuid, p_actor_discord_id text",
+      "body_hash": "51e547d386ac92a0124a8ea1e782f94e",
+      "service_execute": true,
+      "security_definer": false,
+      "calls_identity_guard": false
+    },
+    {
+      "name": "il_interseason_snapshot_v1",
+      "arguments": "p_slug text",
+      "body_hash": "db22f1fb7a2e12ae87d4e516840e48ad",
+      "service_execute": true,
+      "security_definer": false,
+      "calls_identity_guard": false
+    },
+    {
+      "name": "il_player_image_actor_v1",
+      "arguments": "p_player text, p_kind text, p_user uuid, p_discord text",
+      "body_hash": "438af2865909e290ecdd0d26b26aca3c",
+      "service_execute": false,
+      "security_definer": false,
+      "calls_identity_guard": true
+    },
+    {
+      "name": "il_player_image_begin_audited_v2",
+      "arguments": "p_id uuid, p_player text, p_slot text, p_action text, p_kind text, p_user uuid, p_discord text",
+      "body_hash": "40a5034676396471bd1d999abd7a3620",
+      "service_execute": false,
+      "security_definer": true,
+      "calls_identity_guard": false
+    },
+    {
+      "name": "il_player_image_begin_v1",
+      "arguments": "p_id uuid, p_player text, p_slot text, p_action text, p_kind text, p_user uuid, p_discord text",
+      "body_hash": "1c18fd4c3135863b3a318846cdaa6507",
+      "service_execute": false,
+      "security_definer": true,
+      "calls_identity_guard": true
+    },
+    {
+      "name": "il_player_image_cleanup_ack_v1",
+      "arguments": "p_bucket text, p_path text",
+      "body_hash": "3d852a0a0c810ad4705a3a6cebcd2718",
+      "service_execute": false,
+      "security_definer": true,
+      "calls_identity_guard": false
+    },
+    {
+      "name": "il_player_image_cleanup_candidates_v1",
+      "arguments": "",
+      "body_hash": "ba17e71deaf44db5eeec29d695909697",
+      "service_execute": false,
+      "security_definer": true,
+      "calls_identity_guard": false
+    },
+    {
+      "name": "il_player_image_cleanup_claim_v3",
+      "arguments": "p_attempt uuid, p_operation uuid, p_user uuid, p_discord text, p_attestation text",
+      "body_hash": "8a991be66f7bcad6508ad75332ae9e1b",
+      "service_execute": true,
+      "security_definer": true,
+      "calls_identity_guard": false
+    },
+    {
+      "name": "il_player_image_cleanup_finish_v3",
+      "arguments": "p_attempt uuid, p_outcome text, p_user uuid, p_discord text, p_attestation text",
+      "body_hash": "2f54d670e8b21690369d37b0d43d5a1a",
+      "service_execute": true,
+      "security_definer": true,
+      "calls_identity_guard": false
+    },
+    {
+      "name": "il_player_image_cleanup_target_v3",
+      "arguments": "p_operation uuid, p_user uuid, p_discord text",
+      "body_hash": "f132244a6b59078dbc4f942247a52ce6",
+      "service_execute": false,
+      "security_definer": false,
+      "calls_identity_guard": true
+    },
+    {
+      "name": "il_player_image_intent_consume_v4",
+      "arguments": "p_id uuid, p_kind text, p_user uuid, p_discord text",
+      "body_hash": "46f1abb7dc0565817b6e845f2d3c1fab",
+      "service_execute": true,
+      "security_definer": true,
+      "calls_identity_guard": false
+    },
+    {
+      "name": "il_player_image_intent_inspect_v4",
+      "arguments": "p_id uuid, p_kind text, p_user uuid, p_discord text, p_cancel boolean",
+      "body_hash": "72eb70e305901a17272d2976aa21501e",
+      "service_execute": true,
+      "security_definer": true,
+      "calls_identity_guard": false
+    },
+    {
+      "name": "il_player_image_intent_issue_v4",
+      "arguments": "p_id uuid, p_player text, p_slot text, p_action text, p_kind text, p_user uuid, p_discord text, p_expected text",
+      "body_hash": "40ca377499617f0c46e5433b3ad0f014",
+      "service_execute": true,
+      "security_definer": true,
+      "calls_identity_guard": false
+    },
+    {
+      "name": "il_player_image_intent_linked_v4",
+      "arguments": "p_id uuid",
+      "body_hash": "9f3019383ae55bc86c234ed34bca389b",
+      "service_execute": false,
+      "security_definer": false,
+      "calls_identity_guard": false
+    },
+    {
+      "name": "il_player_image_intent_resolve_v4",
+      "arguments": "p_id uuid, p_resolution text, p_kind text, p_user uuid, p_discord text",
+      "body_hash": "2e0817d904050e88d170165129ebcde5",
+      "service_execute": true,
+      "security_definer": true,
+      "calls_identity_guard": false
+    },
+    {
+      "name": "il_player_image_intent_snapshot_v4",
+      "arguments": "p_player text, p_slot text, p_kind text, p_user uuid, p_discord text",
+      "body_hash": "ab3a4269ff69f5964e74316cac83ccfa",
+      "service_execute": true,
+      "security_definer": true,
+      "calls_identity_guard": true
+    },
+    {
+      "name": "il_player_image_resolve_audited_v2",
+      "arguments": "p_id uuid, p_resolution text, p_kind text, p_user uuid, p_discord text",
+      "body_hash": "d4cc1ffa38b23cb486ccb7035f205086",
+      "service_execute": false,
+      "security_definer": true,
+      "calls_identity_guard": true
+    },
+    {
+      "name": "il_player_image_resolve_v1",
+      "arguments": "p_id uuid, p_resolution text, p_kind text, p_user uuid, p_discord text",
+      "body_hash": "e5a26a4e0a50807754000fbad46dae37",
+      "service_execute": false,
+      "security_definer": true,
+      "calls_identity_guard": true
+    },
+    {
+      "name": "il_public_manual_abandon_v1",
+      "arguments": "p_id uuid, p_user uuid, p_discord text, p_drain_confirmed boolean, p_absent_confirmed boolean",
+      "body_hash": "0b6ee002d732e9c76912901508169416",
+      "service_execute": false,
+      "security_definer": true,
+      "calls_identity_guard": true
+    },
+    {
+      "name": "il_public_manual_finalize_v1",
+      "arguments": "p_id uuid, p_user uuid, p_discord text",
+      "body_hash": "5f61df60558df31651a127bd0bc30b4a",
+      "service_execute": true,
+      "security_definer": true,
+      "calls_identity_guard": true
+    },
+    {
+      "name": "il_public_manual_inspect_v1",
+      "arguments": "p_id uuid, p_user uuid, p_discord text",
+      "body_hash": "4585216b97fd0d4dee0eea260bc66639",
+      "service_execute": true,
+      "security_definer": true,
+      "calls_identity_guard": true
+    },
+    {
+      "name": "il_public_manual_list_v1",
+      "arguments": "p_scope text, p_query text, p_after text, p_user uuid, p_discord text",
+      "body_hash": "f60e16a110e0f43178fa40942f194b49",
+      "service_execute": true,
+      "security_definer": true,
+      "calls_identity_guard": true
+    },
+    {
+      "name": "il_public_manual_projection_v1",
+      "arguments": "b il_public_result_bindings, t jsonb, p_created boolean",
+      "body_hash": "7acf93f4f4261f75717843dbc4fb8502",
+      "service_execute": false,
+      "security_definer": false,
+      "calls_identity_guard": false
+    },
+    {
+      "name": "il_public_manual_reserve_v1",
+      "arguments": "p_id uuid, p_user uuid, p_discord text, p_card jsonb, p_generation text, p_hash text, p_bytes integer",
+      "body_hash": "419d232fa898506c6022c9f4cfe32b97",
+      "service_execute": true,
+      "security_definer": true,
+      "calls_identity_guard": true
+    },
+    {
+      "name": "il_public_manual_snapshot_v1",
+      "arguments": "p_key text, p_user uuid, p_discord text",
+      "body_hash": "bb773cde9e4b23c8a50d5d9e14bf88dd",
+      "service_execute": true,
+      "security_definer": true,
+      "calls_identity_guard": true
+    },
+    {
+      "name": "il_public_result_decide_v1",
+      "arguments": "p_id uuid, p_action text, p_reason text, p_user uuid, p_discord text, p_slug text, p_expected_revision integer, p_expected_snapshot jsonb, p_plan jsonb",
+      "body_hash": "ef7d3220c6a826d5fba2e9c3ee0768b5",
+      "service_execute": true,
+      "security_definer": true,
+      "calls_identity_guard": false
+    },
+    {
+      "name": "il_result_request_decide_v2",
+      "arguments": "p_id uuid, p_action text, p_reason text, p_user uuid, p_discord text, p_slug text, p_expected_revision integer, p_expected_snapshot jsonb, p_plan jsonb",
+      "body_hash": "297c01ed1c5e8d6454787c8d617811c2",
+      "service_execute": false,
+      "security_definer": true,
+      "calls_identity_guard": true
+    },
+    {
+      "name": "il_result_request_finalize_v2",
+      "arguments": "p_id uuid, p_player text, p_user uuid, p_discord text",
+      "body_hash": "4b684654e74b6c881099b99646ea8148",
+      "service_execute": true,
+      "security_definer": true,
+      "calls_identity_guard": true
+    },
+    {
+      "name": "il_result_request_inspect_v2",
+      "arguments": "p_id uuid, p_player text, p_user uuid, p_discord text, p_cancel boolean",
+      "body_hash": "b329c3e493b6fb418ead3880305f945b",
+      "service_execute": true,
+      "security_definer": true,
+      "calls_identity_guard": true
+    },
+    {
+      "name": "il_result_request_read_v2",
+      "arguments": "p_scope text, p_player text, p_user uuid, p_discord text, p_id uuid, p_filter text",
+      "body_hash": "a3f8dd5e6c1139b7d2c37656800eb6db",
+      "service_execute": true,
+      "security_definer": true,
+      "calls_identity_guard": true
+    },
+    {
+      "name": "il_result_request_reserve_v2",
+      "arguments": "p_id uuid, p_player text, p_user uuid, p_discord text, p_key text, p_generation text, p_a text, p_b text, p_ga integer, p_gb integer, p_previous uuid, p_hash text, p_bytes integer, p_reason text",
+      "body_hash": "0f785bf4058f8cc7d939413c4cb009d5",
+      "service_execute": true,
+      "security_definer": true,
+      "calls_identity_guard": true
+    },
+    {
+      "name": "il_result_request_reserve_v3",
+      "arguments": "p_id uuid, p_player text, p_user uuid, p_discord text, p_key text, p_generation text, p_a text, p_b text, p_ga integer, p_gb integer, p_previous uuid, p_hash text, p_bytes integer, p_reason text, p_comment text",
+      "body_hash": "19f2e36d1b298bd5e6c22dc33fe16def",
+      "service_execute": true,
+      "security_definer": true,
+      "calls_identity_guard": true
+    },
+    {
+      "name": "il_result_request_snapshot_v2",
+      "arguments": "p_player text, p_user uuid, p_discord text, p_key text",
+      "body_hash": "f24637856461cdd3ffe535a80b21e534",
+      "service_execute": true,
+      "security_definer": true,
+      "calls_identity_guard": true
+    },
+    {
+      "name": "il_verified_request_discord_v53",
+      "arguments": "p_user uuid, p_expected text",
+      "body_hash": "952d41380c7a9a241979d1c695bfac08",
+      "service_execute": false,
+      "security_definer": false,
+      "calls_identity_guard": false
+    }
+  ],
+  "interseason_audit_keys": [
+    {
+      "key": "format",
+      "row_count": 1,
+      "event_kind": "draw_published"
+    },
+    {
+      "key": "initial_games",
+      "row_count": 1,
+      "event_kind": "draw_published"
+    },
+    {
+      "key": "phase",
+      "row_count": 1,
+      "event_kind": "draw_published"
+    },
+    {
+      "key": "actor_discord_id",
+      "row_count": 51,
+      "event_kind": "game_approved"
+    },
+    {
+      "key": "completion",
+      "row_count": 51,
+      "event_kind": "game_approved"
+    },
+    {
+      "key": "game",
+      "row_count": 51,
+      "event_kind": "game_approved"
+    },
+    {
+      "key": "new_games",
+      "row_count": 51,
+      "event_kind": "game_approved"
+    },
+    {
+      "key": "revision_after",
+      "row_count": 51,
+      "event_kind": "game_approved"
+    },
+    {
+      "key": "revision_before",
+      "row_count": 51,
+      "event_kind": "game_approved"
+    },
+    {
+      "key": "actor_discord_id",
+      "row_count": 3,
+      "event_kind": "game_reverted"
+    },
+    {
+      "key": "changed_ties",
+      "row_count": 3,
+      "event_kind": "game_reverted"
+    },
+    {
+      "key": "previous_game",
+      "row_count": 3,
+      "event_kind": "game_reverted"
+    },
+    {
+      "key": "previous_tie_break_winner",
+      "row_count": 3,
+      "event_kind": "game_reverted"
+    },
+    {
+      "key": "reason",
+      "row_count": 3,
+      "event_kind": "game_reverted"
+    },
+    {
+      "key": "removed_games",
+      "row_count": 3,
+      "event_kind": "game_reverted"
+    },
+    {
+      "key": "revision_after",
+      "row_count": 3,
+      "event_kind": "game_reverted"
+    },
+    {
+      "key": "revision_before",
+      "row_count": 3,
+      "event_kind": "game_reverted"
+    }
+  ]
+}

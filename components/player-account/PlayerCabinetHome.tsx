@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import PublicDiscordSignOut from './PublicDiscordSignOut';
 import PlayerCabinetMatches from './PlayerCabinetMatches';
 import PlayerCabinetTeams from './PlayerCabinetTeams';
@@ -47,8 +48,8 @@ function InterseasonCards({items}:{items:CabinetEvent[]}) {
 }
 
 /** Owner-verified workspace; reuse loaded data, real actions and existing feature gates. */
-export default function PlayerCabinetHome({ nickname, profileHref, interseason, seasonal, teams, playerId, images, history, preview=false, resultsEnabled=false, interseasonSubmissionEnabled=false, resultEmblems }: {
-  nickname: string; profileHref: string; interseason: CabinetInterseason; seasonal: CabinetSeason; teams: CabinetTeams; playerId:string; images:CabinetImages; history?:CabinetHistory; preview?:boolean; resultsEnabled?:boolean; interseasonSubmissionEnabled?:boolean; resultEmblems?:Readonly<Record<string,string>>;
+export default function PlayerCabinetHome({ nickname, profileHref, interseason, seasonal, teams, playerId, images, history, preview=false, resultsEnabled=false, interseasonSubmissionEnabled=false, resultEmblems, erasureSettings }: {
+  nickname: string; profileHref: string; interseason: CabinetInterseason; seasonal: CabinetSeason; teams: CabinetTeams; playerId:string; images:CabinetImages; history?:CabinetHistory; preview?:boolean; resultsEnabled?:boolean; interseasonSubmissionEnabled?:boolean; resultEmblems?:Readonly<Record<string,string>>; erasureSettings?:ReactNode;
 }) {
   // A visual preview cannot mount any private actions even if a caller passes a true flag.
   if(preview){resultsEnabled=false;interseasonSubmissionEnabled=false;}
@@ -126,6 +127,6 @@ export default function PlayerCabinetHome({ nickname, profileHref, interseason, 
       <section className="space-y-2 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5"><h3 className="text-lg font-bold">{nickname}</h3><p className="text-sm text-emerald-300">{preview?'Локальний перегляд':'Профіль підтверджено'}</p><Link href={profileHref} className="inline-flex min-h-11 items-center text-sm font-semibold text-blue-300">Відкрити публічний профіль →</Link></section>
       {preview?<section className="rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5 text-sm text-white/70">У локальному перегляді редагування зображень недоступне.</section>:images.kind==='not-ready'?<section className="rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5"><p className="text-sm text-white/70">Редагування емблеми, ігрового профілю та основного складу ще не підключено.</p></section>:<PlayerCabinetImages key={playerId} playerId={playerId} images={images} />}
     </>,
-    settings:<section className="space-y-3 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5"><h3 className="text-lg font-bold">Стан акаунта</h3><p className="text-sm text-emerald-300">{preview?'Локальний перегляд без авторизації.':'Discord і прив’язку профілю підтверджено.'}</p><p className="text-sm text-white/70">{preview?'Профіль для перегляду:':'Підтверджений профіль:'} {nickname}</p>{!preview&&<PublicDiscordSignOut />}</section>,
+    settings:<><section className="space-y-3 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5"><h3 className="text-lg font-bold">Стан акаунта</h3><p className="text-sm text-emerald-300">{preview?'Локальний перегляд без авторизації.':'Discord і прив’язку профілю підтверджено.'}</p><p className="text-sm text-white/70">{preview?'Профіль для перегляду:':'Підтверджений профіль:'} {nickname}</p>{!preview&&<PublicDiscordSignOut />}</section>{!preview&&erasureSettings}</>,
   }}/>;
 }

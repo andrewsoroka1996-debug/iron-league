@@ -14,6 +14,8 @@ import { profileApplicationsEnabled } from "../../lib/player-profile-request-ser
 import { publicDiscordAuthEnabled } from "../../lib/player-public-oauth-policy";
 import { resolvePublicPlayer } from "../../lib/dynamic-player-profiles-server";
 import { playerCabinetEnabled } from "../../lib/player-cabinet-interseason.mjs";
+import { accountErasureDeploymentReady } from "../../lib/account-erasure-deployment";
+import AccountErasureSettings from "../../components/player-account/AccountErasureSettings";
 import PlayerCabinetHome from "../../components/player-account/PlayerCabinetHome";
 
 export const dynamic = "force-dynamic";
@@ -115,7 +117,7 @@ export default async function PlayerAccountHomePage() {
         resultEmblems = Object.fromEntries([...ids].filter(id => Object.hasOwn(publicUrls,id) && typeof publicUrls[id] === 'string').map(id => [id,publicUrls[id]]));
       } catch { /* Initials are the fallback. No result state depends on emblems. */ }
     }
-    return <PlayerCabinetHome resultEmblems={resultEmblems} nickname={state.nickname} profileHref={state.href} interseason={interseason} seasonal={seasonal} teams={teams} playerId={state.playerId} images={images} history={history} resultsEnabled={resultV2Enabled(process.env)} interseasonSubmissionEnabled={interseasonResultsEnabled(process.env)} />;
+    return <PlayerCabinetHome erasureSettings={accountErasureDeploymentReady()?<AccountErasureSettings/>:null} resultEmblems={resultEmblems} nickname={state.nickname} profileHref={state.href} interseason={interseason} seasonal={seasonal} teams={teams} playerId={state.playerId} images={images} history={history} resultsEnabled={resultV2Enabled(process.env)} interseasonSubmissionEnabled={interseasonResultsEnabled(process.env)} />;
   }
   const newApplicationsAvailable = profileApplicationsEnabled();
   const existingApplicationsAvailable = existingPlayerApplicationsEnabled(

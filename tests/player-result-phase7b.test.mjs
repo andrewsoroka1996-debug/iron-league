@@ -128,3 +128,16 @@ test('14C.1A removed author is never accepted by owner reads, even after re-regi
  assert.equal((await unavailable.mod.dispatchAdminResultV2(admin,{mode:'evidence',id})).status,'unavailable');
  assert.ok(!unavailable.calls.some(c=>c[0]==='sign'));
 });
+
+// Review-only 14C extension: erasure is not exposed by this reader.
+test('14C archived scrubbed result retains score, never signs removed evidence or exposes notes',async()=>{
+ const row={...baseRow,state:'rejected',author_removed:true,auth_user_id:null,discord_id:null,evidence_path:null,evidence_sha256:null,evidence_bytes:null,evidence_ready:false,no_evidence_reason:null,match_comment:null,decision_reason:null};
+ const f=serverHarness({row});const h=await f.mod.dispatchAdminResultV2(admin,{mode:'list',filter:'history'});
+ assert.equal(h.items[0].goalsA,row.goals_a);assert.equal(h.items[0].goalsB,row.goals_b);assert.equal(h.items[0].evidenceConfirmed,false);assert.equal(h.items[0].reason,null);
+ assert.equal((await f.mod.dispatchAdminResultV2(admin,{mode:'evidence',id})).status,'unavailable');assert.ok(!f.calls.some(c=>c[0]==='sign'));
+ assert.equal(service.projectOwnResultReceipt(row,actor),null);
+ for(const change of [{state:'pending'},{author_removed:false},{auth_user_id:actor.userId},{no_evidence_reason:'private text'},{match_comment:'private text'},{decision_reason:'private text'},{evidence_ready:true},{evidence_sha256:'a'.repeat(64)},{evidence_bytes:100},{evidence_path:`v2/${id}.webp`}])assert.equal(service.projectAdminResultReceipt({...row,...change}),null,JSON.stringify(change));
+ const retained={...row,state:'approved',evidence_path:`v2/${id}.webp`,evidence_sha256:'a'.repeat(64),evidence_bytes:100,evidence_ready:true};
+ const r=serverHarness({row:retained});assert.equal((await r.mod.dispatchAdminResultV2(admin,{mode:'evidence',id})).status,'evidence');
+ assert.equal(service.projectAdminResultReceipt({...baseRow,author_removed:true}),null);
+});
