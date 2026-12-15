@@ -28,6 +28,7 @@ export function parseResultDraft(raw:unknown):ResultDraft|null;
 export function parseResultV2Form(form:FormData):Promise<ResultInput|null>;
 export function optimizeResultEvidence(factory:typeof sharp,bytes:Uint8Array,mime:string):Promise<Uint8Array>;
 export function projectOwnResultReceipt(row:unknown,actor:ResultActor):ResultReceipt|null;
+export function projectAdminResultReceipt(row:unknown):ResultReceipt|null;
 export function parseResultTargetSnapshot(row:unknown,actor:ResultActor,key:string):ResultSnapshot|null;
 export function readResultV2Snapshot(actor:ResultActor,key:string,deps:Pick<ResultV2Deps,'snapshot'>):Promise<{status:'invalid'|'unavailable'}|{status:'ready';target:ResultSnapshot}>;
 export function readResultV2Receipt(actor:ResultActor,id:string,cancel:boolean,deps:Pick<ResultV2Deps,'readReceipt'>):Promise<{status:'invalid'|'unavailable'}|{status:'ready';receipt:ResultReceipt}>;

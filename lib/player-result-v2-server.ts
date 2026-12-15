@@ -1,8 +1,8 @@
 import 'server-only';
 import sharp from 'sharp';
 import {supabaseAdmin} from './supabase-admin';
-import {createResultV2Adapters,optimizeResultEvidence,readResultV2Snapshot,readResultV2Receipt,submitResultV2,projectOwnResultReceipt,RESULT_EVIDENCE_BUCKET,type ResultActor,type ResultInput} from './player-result-request-v2.mjs';
-import {parseResultTargetKey,resultUuid,resultPlayerId,type OwnerResultCommand,type AdminResultCommand} from './player-result-v2-contract.mjs';
+import {createResultV2Adapters,optimizeResultEvidence,readResultV2Snapshot,readResultV2Receipt,submitResultV2,projectOwnResultReceipt,projectAdminResultReceipt,RESULT_EVIDENCE_BUCKET,type ResultActor,type ResultInput} from './player-result-request-v2.mjs';
+import {parseResultTargetKey,resultPlayerId,type OwnerResultCommand,type AdminResultCommand} from './player-result-v2-contract.mjs';
 import {resultTargetEnabled} from './player-result-v2-gate';
 import {planOfficialInterseasonResult,OFFICIAL_DRAW_ERROR,type InterseasonResultSnapshot} from './interseason-result-plan.mjs';
 import type {VerifiedAdminActor} from './player-account-admin-access-server';
@@ -19,9 +19,10 @@ type Scope=ReturnType<typeof ownerScope>|ReturnType<typeof adminScope>;
 function projected(row:unknown,scope:Scope){
  if(!row||typeof row!=='object'||Array.isArray(row))return null;
  const r=row as Record<string,unknown>;
- if(!resultUuid(r.auth_user_id)||!resultPlayerId(r.player_id)||typeof r.discord_id!=='string'||!/^\d{17,20}$/.test(r.discord_id)||typeof r.created_at!=='string'||!Number.isFinite(Date.parse(r.created_at)))return null;
- const actor=scope.p_scope==='player'?{playerId:scope.p_player as string,userId:scope.p_user,discordId:scope.p_discord}:{playerId:r.player_id,userId:r.auth_user_id,discordId:r.discord_id};
- const receipt=projectOwnResultReceipt(r,actor);
+ if(!resultPlayerId(r.player_id)||typeof r.created_at!=='string'||!Number.isFinite(Date.parse(r.created_at)))return null;
+ const receipt=scope.p_scope==='player'
+  ?projectOwnResultReceipt(r,{playerId:scope.p_player as string,userId:scope.p_user,discordId:scope.p_discord})
+  :projectAdminResultReceipt(r);
  const display=(name:unknown,fallback:string)=>typeof name==='string'&&name.trim()&&name.length<=128?name:fallback;
  return receipt?{...receipt,authorPlayerId:r.player_id,createdAt:r.created_at,nameA:display(r.name_a,receipt.playerA),nameB:display(r.name_b,receipt.playerB),matchLabel:typeof r.match_label==='string'&&r.match_label.length<=400?r.match_label:null}:null;
 }

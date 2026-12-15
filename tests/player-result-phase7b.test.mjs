@@ -97,3 +97,34 @@ test('7B new private forms are mounted only behind verified server gate and admi
  const account=read('app/account/page.tsx'),home=read('components/player-account/PlayerCabinetHome.tsx'),match=read('components/player-account/PlayerCabinetMatches.tsx'),ui=read('components/player-account/PlayerResultV2.tsx'),adminPage=read('app/admin/player-result-submissions/page.tsx'),adminMenu=read('components/admin/AdminWorkspace.tsx');assert.ok(account.indexOf('state.kind === "linked" && playerCabinetEnabled')<account.indexOf('resultsEnabled={resultV2Enabled'));assert.match(home,/resultsEnabled\?<><PlayerResultHistoryV2/);assert.match(match,/!resultsOnly&&resultPlayerId&&nickname/);assert.match(match,/g.source==='season'\|\|interseasonSubmissionEnabled/);assert.match(ui,/for\(const game of eligible\)\{if\(!await send\(game,editors\[resultCardKey\(game\)!\]\)\)break/);assert.doesNotMatch(ui,/localStorage|sessionStorage|\.rpc\(|supabaseAdmin/);assert.match(adminPage,/await requireAdminPage\(true, "\/admin\/player-result-submissions"\)/);assert.match(adminMenu,/results: resultV2Enabled\(process\.env\)/);assert.match(read('components/admin/admin-navigation.ts'),/id: 'results', href: '\/admin\/player-result-submissions'/);
  for(const file of ['app/api/admin/match/route.ts','app/api/admin/result/route.ts','app/api/admin/interseason-results/route.ts'])assert.doesNotMatch(read(file),/il_result_request_decide_v2/);
 });
+
+test('14C.1A admin historical read accepts explicitly removed author pair, not active or malformed identities',async()=>{
+ const archived={...baseRow,state:'approved',auth_user_id:null,discord_id:null};
+ for(const state of ['approved','rejected','amended','superseded','cancelled']){
+  const row={...archived,state};const f=serverHarness({row});
+  const h=await f.mod.dispatchAdminResultV2(admin,{mode:'list',filter:'history'});
+  assert.equal(h.status,'history');assert.equal(h.items[0].state,state);assert.equal(h.items[0].authorPlayerId,actor.playerId);
+  assert.ok(!JSON.stringify(h).includes('auth_user_id')&&!JSON.stringify(h).includes('discord_id'));
+  const inspect=await f.mod.dispatchAdminResultV2(admin,{mode:'inspect',id});assert.equal(inspect.status,'ready');
+  const write=await f.mod.dispatchAdminResultV2(admin,{mode:'approve',id});assert.equal(write.status,'conflict');
+  assert.ok(!f.calls.some(c=>c[0]==='il_public_result_decide_v1'));
+ }
+ for(const change of [{state:'pending'},{state:'reserved'},{auth_user_id:actor.userId},{discord_id:actor.discordId},{auth_user_id:undefined},{discord_id:undefined},{player_id:'p-3'},{goals_a:100},{evidence_path:'wrong'},{state:'unknown'},{created_at:'invalid'}]){
+  const f=serverHarness({row:{...archived,...change}});await assert.rejects(f.mod.dispatchAdminResultV2(admin,{mode:'inspect',id}));assert.ok(!f.calls.some(c=>c[0]==='il_public_result_decide_v1'));
+ }
+ const mixed=serverHarness({returnedRows:[{...baseRow,state:'approved'}, {...archived,id:'00000000-0000-4000-8000-000000000003'}]});
+ assert.equal((await mixed.mod.dispatchAdminResultV2(admin,{mode:'list',filter:'history'})).items.length,2);
+});
+test('14C.1A removed author is never accepted by owner reads, even after re-registration; approved evidence stays exact',async()=>{
+ const row={...baseRow,state:'approved',auth_user_id:null,discord_id:null,evidence_path:`v2/${id}.webp`,no_evidence_reason:null,evidence_ready:true};
+ const f=serverHarness({row});
+ await assert.rejects(f.mod.dispatchOwnerResultV2(actor,{mode:'history'}));
+ await assert.rejects(f.mod.dispatchOwnerResultV2({...actor,userId:admin.userId},{mode:'evidence',id}));
+ assert.ok(!f.calls.some(c=>c[0]==='sign'));
+ assert.equal(service.projectOwnResultReceipt(row,{playerId:actor.playerId,userId:null,discordId:null}),null);
+ assert.equal((await f.mod.dispatchAdminResultV2(admin,{mode:'evidence',id})).status,'evidence');
+ assert.deepEqual(f.calls.at(-1),['sign',service.RESULT_EVIDENCE_BUCKET,`v2/${id}.webp`,120]);
+ const unavailable=serverHarness({row:{...row,evidence_ready:false}});
+ assert.equal((await unavailable.mod.dispatchAdminResultV2(admin,{mode:'evidence',id})).status,'unavailable');
+ assert.ok(!unavailable.calls.some(c=>c[0]==='sign'));
+});
