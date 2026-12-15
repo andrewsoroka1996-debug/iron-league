@@ -1,10 +1,13 @@
 import 'server-only';
 import { erasureOAuthPilotEnabled } from './account-erasure-oauth-review.mjs';
-/** Deliberate source interlock. A deployment flag alone cannot enable erasure.
- * Do not remove until SQL, RLS, all writer/reader fences and OAuth are validated.
+import { erasureReviewEnabled } from './account-erasure-entry-review.mjs';
+/** One-account pilot ONLY. The SQL pilot-access RPC and the restricted SQL
+ * confirmation routine are independently required. No general activation path.
  */
 export function accountErasureDeploymentReady(): boolean {
-  return false;
+  return process.env.IRON_LEAGUE_ACCOUNT_ERASURE_AGASSI_PILOT_ENABLED === 'true' &&
+    process.env.IRON_LEAGUE_ACCOUNT_ERASURE_OAUTH_PILOT_ENABLED !== 'true' &&
+    erasureReviewEnabled(process.env);
 }
 
 /** Pilot can only open OAuth start/callback, never confirm. */

@@ -1,4 +1,4 @@
-// Live erasure remains source-disabled. Admin-only OAuth pilot is non-destructive.
+// Live mode is the single-account SQL-scoped Agassi pilot only; the older admin OAuth pilot is non-destructive.
 import 'server-only';
 import { accountErasureDeploymentReady, accountErasureOAuthPilotReady } from './account-erasure-deployment';
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
@@ -41,7 +41,7 @@ async function actorOf(client:ReturnType<typeof createServerClient>,jwt?:string,
  const discordId=identities.length===1?getDiscordProviderId(identities[0]):null;
  const a={userId:u.data.user.id,discordId:discordId??'',sessionId:typeof claims?.session_id==='string'?claims.session_id:''};
  if(c.error||claims?.sub!==a.userId||!erasureOAuthActorAllowed(process.env,a,mode))return null;
- if(mode==='live'){const access=await client.rpc('il_account_erasure_self_access_v1');if(access.error||access.data!==true)return null;}
+ if(mode==='live'){const access=await client.rpc('il_account_erasure_self_access_v1');if(access.error||access.data!==true)return null;const scope=await client.rpc('il_account_erasure_pilot_access_v1');if(scope.error||scope.data!==true)return null;}
  return a;
 }
 export async function startErasure(request:NextRequest){

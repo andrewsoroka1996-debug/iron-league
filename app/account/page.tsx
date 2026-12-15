@@ -29,7 +29,7 @@ type HubState =
   | { kind: "discord-required" }
   | { kind: "unlinked" }
   | { kind: "erasure-blocked" }
-  | { kind: "linked"; href: string; nickname: string; playerId: string; discordId: string }
+  | { kind: "linked"; href: string; nickname: string; playerId: string; discordId: string; erasurePilotEligible: boolean }
   | { kind: "profile-unavailable" }
   | { kind: "unavailable" };
 
@@ -84,8 +84,17 @@ async function loadHubState(): Promise<HubState> {
     if (!profile || profile.id !== link.player_id) {
       return { kind: "profile-unavailable" };
     }
+    // Failure of this optional check hides the pilot, not the ordinary cabinet.
+    let erasurePilotEligible = false;
+    if (accountErasureDeploymentReady() && profile.id === 'il-6b1cf33bd477424c98d5927b863024b3') {
+      try {
+        const scope = await client.rpc('il_account_erasure_pilot_access_v1');
+        erasurePilotEligible = !scope.error && scope.data === true;
+      } catch { /* Fail closed for pilot access only. */ }
+    }
     return {
       kind: "linked",
+      erasurePilotEligible,
       playerId: profile.id,
       href: `/players/${encodeURIComponent(profile.id)}`,
       nickname: profile.nickname,
@@ -126,7 +135,7 @@ export default async function PlayerAccountHomePage() {
         resultEmblems = Object.fromEntries([...ids].filter(id => Object.hasOwn(publicUrls,id) && typeof publicUrls[id] === 'string').map(id => [id,publicUrls[id]]));
       } catch { /* Initials are the fallback. No result state depends on emblems. */ }
     }
-    return <PlayerCabinetHome erasureSettings={accountErasureDeploymentReady()?<AccountErasureSettings/>:accountErasureOAuthPilotReady()&&erasureOAuthPilotDiscordAllowed(process.env,state.discordId)?<AccountErasureOAuthPilot/>:null} resultEmblems={resultEmblems} nickname={state.nickname} profileHref={state.href} interseason={interseason} seasonal={seasonal} teams={teams} playerId={state.playerId} images={images} history={history} resultsEnabled={resultV2Enabled(process.env)} interseasonSubmissionEnabled={interseasonResultsEnabled(process.env)} />;
+    return <PlayerCabinetHome erasureSettings={accountErasureDeploymentReady()&&state.erasurePilotEligible?<AccountErasureSettings/>:accountErasureOAuthPilotReady()&&erasureOAuthPilotDiscordAllowed(process.env,state.discordId)?<AccountErasureOAuthPilot/>:null} resultEmblems={resultEmblems} nickname={state.nickname} profileHref={state.href} interseason={interseason} seasonal={seasonal} teams={teams} playerId={state.playerId} images={images} history={history} resultsEnabled={resultV2Enabled(process.env)} interseasonSubmissionEnabled={interseasonResultsEnabled(process.env)} />;
   }
   const newApplicationsAvailable = profileApplicationsEnabled();
   const existingApplicationsAvailable = existingPlayerApplicationsEnabled(
