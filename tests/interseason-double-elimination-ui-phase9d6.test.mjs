@@ -30,15 +30,16 @@ function fixture(count,scenario='partial'){
 function harness(view,evidenceByTie={},preview=false){
   let i=0;const states=[],refs=[],effects=[];let refIndex=0,opened=0;
   const dialog={open:false,showModal(){this.open=true;opened++},close(){this.open=false}};
-  const root={querySelectorAll:()=>[]};
-  const react={useState(v){const k=i++;if(!(k in states))states[k]=v;return [states[k],x=>{states[k]=x}]},useRef:()=>refs[refIndex++]??(refs[refIndex-1]={current:refIndex===1?dialog:root}),useId:()=>':test:',useEffect(f){effects.push(f)}};
+  const root={querySelectorAll:()=>[]},button={focused:0,focus(){this.focused++}};
+  const react={useState(v){const k=i++;if(!(k in states))states[k]=v;return [states[k],x=>{states[k]=x}]},useRef:v=>refs[refIndex++]??(refs[refIndex-1]={current:refIndex===1?dialog:refIndex===2?root:refIndex===3?button:v}),useId:()=>':test:',useEffect(f){effects.push(f)}};
   const Component=compile('components/InterseasonDoubleEliminationBracket.tsx',{'react':react,'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:'fragment'},'next/link':'Link','./PlayerTableEmblem':'Emblem','./PublicMatchEvidence':'Proof'});
-  return {dialog,opened:()=>opened,render(){i=0;refIndex=0;effects.length=0;return expand(Component({...view,emblems:{'p-1':'emblem'},evidenceByTie,preview}));}};
+  return {dialog,root,button,effects,opened:()=>opened,render(){i=0;refIndex=0;effects.length=0;return expand(Component({...view,emblems:{'p-1':'emblem'},evidenceByTie,preview}));}};
 }
 const cards=n=>attr(n,'data-tie');const mobile=n=>attr(n,'data-mobile-bracket')[0];const desktops=n=>attr(n,'data-desktop-bracket');const allDesktop=n=>desktops(n).flatMap(cards);const modal=n=>by(n,'dialog')[0];
-function open(h,tree,id){allDesktop(tree).find(x=>x.props['data-tie']===id).props.onClick();return h.render();}
+function choose(h,tree,b){by(attr(tree,'aria-label','Вигляд сітки на ПК')[0],'button').find(x=>text(x)===({U:'Верхня сітка',L:'Нижня сітка',G:'Гранд-фінал'})[b]).props.onClick();return h.render();}
+function open(h,tree,id){if(!allDesktop(tree).some(x=>x.props['data-tie']===id))tree=choose(h,tree,id[0]);allDesktop(tree).find(x=>x.props['data-tie']===id).props.onClick();return h.render();}
 test('9D6D both modes render all 127 real engine nodes and every internal connection, preserving BYE and actual crossover sources',()=>{
-  for(const count of [48,64]){const v=fixture(count),tree=harness(v).render();assert.equal(allDesktop(tree).length,127);assert.equal(new Set(allDesktop(tree).map(c=>c.props['data-tie'])).size,127);
+  for(const count of [48,64]){const v=fixture(count),h=harness(v),initial=h.render();const tree=count===48?initial:['U','L','G'].map(b=>choose(h,h.render(),b));assert.equal(allDesktop(tree).length,127);assert.equal(new Set(allDesktop(tree).map(c=>c.props['data-tie'])).size,127);
     const expected=[];for(const n of v.nodes)for(const s of [n.sourceA,n.sourceB])if(s.tieId&&v.nodes.find(x=>x.id===s.tieId).bracket===n.bracket&&!expected.includes(`${s.tieId}>${n.id}`))expected.push(`${s.tieId}>${n.id}`);
     assert.deepEqual(desktops(tree).flatMap(d=>by(d,'path').map(p=>`${p.props['data-from']}>${p.props['data-to']}`)).sort(),expected.sort());
     for(const n of v.nodes){const c=allDesktop(tree).find(x=>x.props['data-tie']===n.id);assert.ok(c);if(n.status==='bye')assert.match(text(c),/Автопрохід/);if(n.id==='L2-1')assert.match(text(c),/Програв U2-2/);if(n.status==='conditional')assert.match(text(c),/За потреби/);}
@@ -46,7 +47,7 @@ test('9D6D both modes render all 127 real engine nodes and every internal connec
 });
 test('9D6D desktop and mobile switches expose exact rounds and final/reset without horizontal mobile bracket',()=>{
   const v=fixture(64),h=harness(v);let tree=h.render();for(const b of ['U','L','G']){attr(tree,'data-mobile-tab',b)[0].props.onClick();tree=h.render();for(let r=1;r<=({U:6,L:10,G:2})[b];r++){by(mobile(tree),'select')[0].props.onChange({target:{value:String(r)}});tree=h.render();assert.deepEqual(cards(mobile(tree)).map(c=>c.props['data-tie']),v.nodes.filter(n=>n.bracket===b&&n.round===r).map(n=>n.id));}}
-  const group=attr(tree,'aria-label','Вигляд сітки на ПК')[0];by(group,'button')[2].props.onClick();tree=h.render();assert.deepEqual(desktops(tree).map(d=>d.props['data-desktop-bracket']),['L']);assert.equal(allDesktop(tree).length,62);
+  tree=choose(h,tree,'L');assert.deepEqual(desktops(tree).map(d=>d.props['data-desktop-bracket']),['L']);assert.equal(allDesktop(tree).length,62);
 });
 test('9D6D search uses real participant identity, highlights and jumps to exact bracket and round',()=>{
   const h=harness(fixture(64));let t=h.render();by(t,'input')[0].props.onChange({target:{value:'PLAYER P-1'}});t=h.render();const hits=attr(t,'data-search-tie');assert.ok(hits.some(x=>x.props['data-search-tie']==='U1-1'));assert.ok(hits.some(x=>x.props['data-search-tie']==='U2-1'));hits.find(x=>x.props['data-search-tie']==='U2-1').props.onClick();t=h.render();assert.equal(mobile(t).props['data-mobile-bracket'],'U');assert.equal(by(mobile(t),'select')[0].props.value,2);assert.match(cards(mobile(t)).find(x=>x.props['data-tie']==='U2-1').props.className,/ring-amber/);
@@ -64,4 +65,69 @@ test('9D6D actual local fixture is closed in production, on Vercel, without opt-
   const old={...process.env};let host='127.0.0.1:3000',forward=null;const stop=()=>{throw new Error('not-found')};const Component=compile('app/interseason-preview/page.tsx',{'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:'fragment'},'next/headers':{headers:async()=>({get:k=>k==='host'?host:k==='x-forwarded-host'?forward:null})},'next/navigation':{notFound:stop},'../../components/InterseasonDoubleEliminationBracket':'LiveBracket','../../lib/interseason-double-elimination.mjs':{buildInterseasonBracket},'../../lib/interseason-public-bracket.mjs':{preparePublishedInterseasonView}});
   try{delete process.env.VERCEL;delete process.env.VERCEL_ENV;process.env.NODE_ENV='production';process.env.IRON_LEAGUE_INTERSEASON_UI_PREVIEW='true';const call=format=>Component({searchParams:Promise.resolve({format})});await assert.rejects(call('64'),/not-found/);process.env.NODE_ENV='development';process.env.VERCEL_ENV='preview';await assert.rejects(call('64'),/not-found/);delete process.env.VERCEL_ENV;delete process.env.IRON_LEAGUE_INTERSEASON_UI_PREVIEW;await assert.rejects(call('64'),/not-found/);process.env.IRON_LEAGUE_INTERSEASON_UI_PREVIEW='true';host='ironleague.com.ua';await assert.rejects(call('64'),/not-found/);host='127.0.0.1:3000';forward='ironleague.com.ua';await assert.rejects(call('64'),/not-found/);forward=null;for(const format of ['48','64']){const t=await call(format),p=by(t,'LiveBracket')[0].props;assert.equal(p.nodes.length,127);assert.equal(Object.keys(p.names).length,Number(format));assert.equal(Object.getPrototypeOf(p.names),Object.prototype);assert.deepEqual(p.evidenceByTie,{});assert.equal(p.preview,true);assert.ok(p.nodes.some(n=>n.status==='in-progress'));}}
   finally{for(const k of Object.keys(process.env))if(!(k in old))delete process.env[k];Object.assign(process.env,old);}
+});
+
+// Native fullscreen is modeled explicitly; the rendered bracket still uses the real tournament data.
+async function fullscreenHarness(h,run){
+  const oldDocument=globalThis.document,oldWindow=globalThis.window,events=new Map(),restored=[];
+  const doc={fullscreenEnabled:true,fullscreenElement:null,addEventListener(k,f){events.set(k,f)},removeEventListener(k,f){if(events.get(k)===f)events.delete(k)},async exitFullscreen(){this.fullscreenElement=null;events.get('fullscreenchange')?.()}};
+  globalThis.document=doc;globalThis.window={scrollX:13,scrollY:570,scrollTo(x,y){restored.push([x,y])}};
+  h.root.requestFullscreen=async()=>{doc.fullscreenElement=h.root;events.get('fullscreenchange')?.()};
+  try{
+    const tree=h.render(),cleanup=h.effects[0]();h.effects[1]();
+    await run({tree,doc,events,restored});cleanup();assert.equal(events.size,0);
+  }finally{if(oldDocument===undefined)delete globalThis.document;else globalThis.document=oldDocument;if(oldWindow===undefined)delete globalThis.window;else globalThis.window=oldWindow;}
+}
+const toggle=tree=>attr(tree,'data-fullscreen-toggle')[0];
+const settle=()=>new Promise(resolve=>setImmediate(resolve));
+test('12D.3 fullscreen uses one real desktop bracket, sticky opaque headings, keeps search and details, restores page and focus on explicit exit',async()=>{
+  const h=harness(fixture(64));await fullscreenHarness(h,async({tree,doc,restored})=>{
+    assert.equal(allDesktop(tree).length,63);assert.match(toggle(tree).props.className,/hidden lg:inline-flex/);assert.match(text(toggle(tree)),/Розгорнути сітку/);
+    toggle(tree).props.onClick();await settle();let t=h.render();h.effects[1]();assert.equal(doc.fullscreenElement,h.root);assert.equal(t.props['data-bracket-fullscreen'],'active');assert.match(t.props.className,/overflow-hidden/);assert.equal(attr(t,'data-bracket-scroll').length,1);assert.equal(allDesktop(t).length,63);assert.equal(attr(t,'data-round-headings').length,1);assert.match(attr(t,'data-round-headings')[0].props.className,/sticky.*bg-\[#07101d\]/);assert.match(attr(t,'data-bracket-scroll')[0].props.className,/min-h-0 flex-1 overscroll-contain/);assert.doesNotMatch(attr(t,'data-bracket-scroll')[0].props.className,/max-h-/);assert.match(text(toggle(t)),/Esc/);assert.equal(mobile(t).props.className,'hidden');
+    const group=()=>attr(t,'aria-label','Вигляд сітки на ПК')[0];assert.equal(by(group(),'button').length,3);by(group(),'button')[1].props.onClick();t=h.render();assert.equal(allDesktop(t).length,62);assert.equal(attr(t,'data-bracket-scroll','L').length,1);by(group(),'button')[2].props.onClick();t=h.render();assert.equal(allDesktop(t).length,2);
+    by(t,'input')[0].props.onChange({target:{value:'PLAYER P-1'}});t=h.render();attr(t,'data-search-tie','U2-1')[0].props.onClick();t=h.render();assert.equal(attr(t,'data-bracket-scroll','U').length,1);assert.match(allDesktop(t).find(c=>c.props['data-tie']==='U2-1').props.className,/ring-amber/);
+    t=open(h,t,'U1-1');assert.equal(h.dialog.open,true);assert.equal(attr(modal(t),'data-game').length,2);by(modal(t),'button')[0].props.onClick();modal(t).props.onClose();t=h.render();
+    toggle(t).props.onClick();await settle();t=h.render();h.effects[1]();assert.equal(doc.fullscreenElement,null);assert.equal(t.props['data-bracket-fullscreen'],'inactive');assert.equal(by(t,'input')[0].props.value,'PLAYER P-1');assert.equal(attr(t,'data-bracket-scroll','U').length,1);assert.match(attr(t,'data-bracket-scroll')[0].props.className,/h-\[min/);assert.deepEqual(restored,[[13,570]]);assert.equal(h.button.focused,1);
+  });
+});
+test('12D.3 external fullscreen exit restores all original brackets when no selection changed, for both 48 and 64',async()=>{
+  for(const count of [48,64]){const h=harness(fixture(count));await fullscreenHarness(h,async({tree,doc,events,restored})=>{
+    toggle(tree).props.onClick();await settle();let t=h.render();h.effects[1]();assert.equal(allDesktop(t).length,63);doc.fullscreenElement=null;events.get('fullscreenchange')();t=h.render();h.effects[1]();assert.equal(allDesktop(t).length,count===48?127:63);assert.equal(t.props['data-bracket-fullscreen'],'inactive');assert.deepEqual(restored,[[13,570]]);assert.equal(h.button.focused,1);
+  });}
+});
+test('12D.3 unavailable or rejected browser fullscreen leaves regular bracket usable, no fake active state',async()=>{
+  const h=harness(fixture(64));await fullscreenHarness(h,async({tree,doc,restored})=>{
+    doc.fullscreenEnabled=false;toggle(tree).props.onClick();await settle();let t=h.render();assert.equal(t.props['data-bracket-fullscreen'],'inactive');assert.equal(allDesktop(t).length,63);assert.match(text(attr(t,'role','status')[0]),/Не вдалося/);
+    doc.fullscreenEnabled=true;h.root.requestFullscreen=async()=>{throw new Error('denied')};toggle(t).props.onClick();await settle();t=h.render();assert.equal(t.props['data-bracket-fullscreen'],'inactive');assert.equal(toggle(t).props.disabled,false);assert.deepEqual(restored,[]);
+    const dialogTree=open(h,t,'U1-1');assert.equal(attr(modal(dialogTree),'data-game').length,2);
+  });
+});
+
+function pickHalf(h,t,side){attr(t,'data-bracket-half',side)[0].props.onClick();return h.render();}
+const getPositions=t=>attr(t,'data-panorama-card').map(c=>({id:c.props['data-panorama-card'],...c.props.style}));
+test('12D.3 R2 both mirrored halves have exact nodes, real directed links and nonoverlapping cards, central finals shared',()=>{
+ const v=fixture(64),h=harness(v);let t=h.render();
+ for(const b of ['U','L']){t=choose(h,t,b);const nodes=v.nodes.filter(n=>n.bracket===b),central=b==='U'?6:9;const expectedEdges=nodes.flatMap(n=>[...new Set([n.sourceA.tieId,n.sourceB.tieId])].filter(id=>nodes.some(x=>x.id===id)).map(id=>`${id}>${n.id}`));
+ for(const side of ['all','left','right']){t=pickHalf(h,t,side);const visible=nodes.filter(n=>side==='all'||n.round>=central||(n.index<=nodes.filter(x=>x.round===n.round).length/2)===(side==='left'));const ids=new Set(visible.map(n=>n.id));const positions=getPositions(t);assert.deepEqual(positions.map(p=>p.id).sort(),[...ids].sort());assert.equal(positions.length,new Set(positions.map(p=>p.id)).size);assert.deepEqual(by(desktops(t)[0],'path').map(p=>`${p.props['data-from']}>${p.props['data-to']}`).sort(),expectedEdges.filter(e=>e.split('>').every(x=>ids.has(x))).sort());
+ for(const a of positions)for(const c of positions)if(a.id!==c.id)assert.ok(a.left+a.width<=c.left||c.left+c.width<=a.left||a.top+a.height<=c.top||c.top+c.height<=a.top,`${a.id} overlaps ${c.id}`);
+ const final=positions.find(p=>p.id===`${b}${b==='U'?6:10}-1`);assert.ok(final);if(side==='all'){const left=positions.find(p=>p.id===`${b}1-1`),right=positions.find(p=>p.id===`${b}1-${b==='U'?32:16}`);assert.ok(left.left<final.left&&final.left<right.left);}if(b==='L'&&side==='all')assert.equal(positions.find(p=>p.id==='L9-1').left,final.left);
+ }
+ }
+});
+test('12D.3 R2 lower all has 100% and no zoom; halves and normal upper support zoom, ordinary layout and final shortcut',()=>{
+ const h=harness(fixture(64));let t=choose(h,h.render(),'L');assert.equal(attr(t,'data-scroll-only')[0].props['data-scroll-only'],'true');assert.equal(attr(t,'data-panorama')[0].props.style.zoom,1);assert.equal(attr(t,'aria-label','Збільшити масштаб').length,0);
+ t=pickHalf(h,t,'right');assert.equal(attr(t,'data-scroll-only')[0].props['data-scroll-only'],'false');attr(t,'aria-label','Збільшити масштаб')[0].props.onClick();t=h.render();assert.ok(attr(t,'data-panorama')[0].props.style.zoom>1);t=pickHalf(h,t,'all');assert.equal(attr(t,'data-panorama')[0].props.style.zoom,1);
+ attr(t,'data-bracket-layout')[0].props.onClick();t=h.render();assert.equal(attr(t,'data-bracket-half').length,0);assert.equal(getPositions(t).length,62);assert.equal(attr(t,'data-round-headings')[0].props.children.length,10);assert.equal(attr(t,'data-scroll-only')[0].props['data-scroll-only'],'true');
+ t=choose(h,t,'U');assert.equal(attr(t,'data-scroll-only')[0].props['data-scroll-only'],'false');by(t,'button').find(b=>text(b)==='До фіналу').props.onClick();t=h.render();assert.ok(allDesktop(t).some(c=>c.props['data-tie']==='U6-1'));
+});
+test('12D.3 R2 search selects real right half, central search exposes both; 48 keeps previous geometry and mobile round view',()=>{
+ const h=harness(fixture(64));let t=h.render();by(t,'input')[0].props.onChange({target:{value:'Player p-64'}});t=h.render();attr(t,'data-search-tie','U1-32')[0].props.onClick();t=h.render();assert.equal(attr(t,'data-bracket-half','right')[0].props['aria-pressed'],true);assert.equal(allDesktop(t).length,32);assert.ok(allDesktop(t).some(x=>x.props['data-tie']==='U1-32'&&x.props.className.includes('ring-amber')));assert.equal(by(mobile(t),'select')[0].props.value,1);
+ const old=harness(fixture(48)).render();assert.equal(attr(old,'data-panorama').length,0);assert.equal(attr(old,'data-bracket-half').length,0);assert.equal(allDesktop(old).length,127);
+});
+test('12D.3 R2 dragging only free mouse background uses pointer capture and stops after release',()=>{
+ const h=harness(fixture(64)),t=h.render(),s=attr(t,'data-bracket-scroll','U')[0].props;let captured=0,prevented=0;
+ const viewport={clientWidth:600,clientHeight:400,scrollLeft:150,scrollTop:100,getBoundingClientRect:()=>({left:0,top:0}),setPointerCapture:id=>{captured=id}};
+ const start={button:0,pointerType:'mouse',pointerId:7,clientX:300,clientY:200,currentTarget:viewport,target:{closest:()=>null},preventDefault:()=>prevented++};
+ s.onPointerDown({...start,target:{closest:()=>({})}});assert.equal(captured,0);s.onPointerDown({...start,clientX:610});assert.equal(captured,0);s.onPointerDown(start);assert.equal(captured,7);assert.equal(prevented,1);
+ s.onPointerMove({pointerId:7,clientX:250,clientY:160,currentTarget:viewport});assert.equal(viewport.scrollLeft,200);assert.equal(viewport.scrollTop,140);s.onPointerUp();s.onPointerMove({pointerId:7,clientX:100,clientY:100,currentTarget:viewport});assert.equal(viewport.scrollLeft,200);assert.equal(viewport.scrollTop,140);
 });
