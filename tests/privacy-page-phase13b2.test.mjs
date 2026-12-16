@@ -46,11 +46,12 @@ test('13B2 public policy renders without auth, database or request dependencies;
   assert.doesNotMatch(read('app/privacy/page.tsx'), /['"]use client['"]|\bnotFound\(|\bredirect\(|process\.env|\bfetch\(/);
 });
 
-test('13B2 all 14 policy sections have unique reachable anchors and labeled headings', () => {
+test('18E8 all 13 policy sections have unique reachable anchors and labeled headings', () => {
   const all = nodes(policy().default());
   const sections = all.filter(n => n.type === 'section');
   const ids = sections.map(n => n.props.id);
-  assert.equal(ids.length, 14);
+  assert.equal(ids.length, 13);
+  assert.ok(!ids.includes('email'));
   assert.equal(new Set(ids).size, ids.length);
   assert.deepEqual(all.filter(n => n.type === 'a' && n.props.href.startsWith('#')).map(n => n.props.href.slice(1)), ids);
   for (const section of sections) {
@@ -61,7 +62,7 @@ test('13B2 all 14 policy sections have unique reachable anchors and labeled head
 
 test('13B2 policy contains confirmed scope, minors, backup caveat and individual deletion requests', () => {
   const body = text(policy().default());
-  for (const pattern of [/електронну адресу/, /eu-central-1/, /Vercel Web Analytics/, /приблизно за сім днів/, /від 13 років/, /до 18 років/, /згодою батьків/, /самостійно видалити обліковий запис через налаштування особистого кабінету/, /Редакція 1\.1/, /адміністративними повноваженнями/, /Дані, отримані від Discord, підлягають оперативному видаленню/, /Збереження спортивної історії саме по собі не є підставою/]) assert.match(body, pattern);
+  for (const pattern of [/Електронна адреса не потрібна/, /тимчасово надходити від Discord/, /видаляється з активних записів авторизації/, /службових облікових записів адміністрації електронні адреси можуть зберігатися/, /раніше виданих токенах/, /eu-central-1/, /Vercel Web Analytics/, /приблизно за сім днів/, /від 13 років/, /до 18 років/, /згодою батьків/, /самостійно видалити обліковий запис через налаштування особистого кабінету/, /Редакція 1\.2/, /адміністративними повноваженнями/, /Дані, отримані від Discord, підлягають оперативному видаленню/, /Збереження спортивної історії саме по собі не є підставою/]) assert.match(body, pattern);
 });
 
 test('13B2 shared footer link is rendered outside responsive-hidden navigation', () => {
@@ -92,7 +93,13 @@ test('13B2 login notice precedes OAuth button for player and admin without invok
     assert.ok(index >= 0 && index < all.findIndex(n => n.type === 'button'));
     const termsIndex = all.findIndex(n => n.props.href === '/terms');
     assert.ok(termsIndex >= 0 && termsIndex < all.findIndex(n => n.type === 'button'));
-    assert.match(text(tree), /електронну адресу/);
+    if (props.adminReturnTo) {
+      assert.match(text(tree), /Для службових акаунтів/);
+      assert.doesNotMatch(text(tree), /Авторизація без запиту email/);
+    } else {
+      assert.match(text(tree), /Авторизація без запиту email/);
+      assert.match(text(tree), /система запропонує оновити дозволи Discord/);
+    }
     assert.match(text(tree), /до 18 років потрібна згода/);
     assert.equal(all.filter(n => n.type === 'input').length, 0);
     assert.equal(all.find(n => n.type === 'button').props.disabled, false);
@@ -116,7 +123,7 @@ test('16B terms are public and self-contained, with canonical metadata and share
   assert.equal(mod.metadata.alternates.canonical, '/terms');
   for (const type of ['main', 'h1', 'Header', 'Footer']) assert.equal(all.filter(n => n.type === type).length, 1);
   assert.doesNotMatch(read('app/terms/page.tsx'), /['"]use client['"]|\bnotFound\(|\bredirect\(|process\.env|\bfetch\(/);
-  assert.match(text(mod.default()), /Редакція 1\.0/);
+  assert.match(text(mod.default()), /Редакція 1\.1/);
   assert.ok(all.some(n => n.props.href === '/privacy'));
   assert.ok(all.some(n => n.props.href === 'https://t.me/andrew_sm_ef'));
 });
@@ -142,4 +149,59 @@ test('16B privacy no longer claims self-service deletion is unavailable and pres
   const body = text(policy().default());
   assert.doesNotMatch(body, /автоматичного видалення через особистий кабінет наразі немає/);
   for (const pattern of [/після додаткового підтвердження особи через Discord/, /адміністративними повноваженнями/, /зображення ігрового профілю та складу команди/, /Ігровий нікнейм, емблема, спортивна історія/, /приблизно за сім днів/, /Збереження спортивної історії саме по собі не є підставою/]) assert.match(body, pattern);
+});
+
+test('18E8 terms describe permission renewal without changing player binding and without email-specific language', () => {
+  const body = text(termsPage().default());
+  assert.match(body, /Для оновлення дозволів Discord може знадобитися повторний вхід/);
+  assert.match(body, /не потребує повторної прив’язки ігрового профілю/);
+  assert.doesNotMatch(body, /email|електронн[а-яієї’]+ (?:адрес|пошт)/i);
+});
+
+test('18E8 renewal is displayed as status, errors remain alerts, admin route does not show player renewal', () => {
+  const originalWindow = globalThis.window;
+  try {
+    for (const [query, props, expectedRole] of [
+      ['?oauth=renew', {}, 'status'],
+      ['?oauth=error', {}, 'alert'],
+      ['?oauth=renew', {adminReturnTo: '/admin'}, null],
+      ['', {}, null],
+    ]) {
+      globalThis.window = {location: {search: query}};
+      let state = '';
+      let effects = [];
+      let count = 0;
+      const render = load('app/auth/discord/PublicDiscordLogin.tsx', {
+        ...common, 'react/jsx-runtime': {...common['react/jsx-runtime'], Fragment: 'Fragment'},
+        react: {
+          useState(initial) {
+            const index = count++;
+            return index === 0 ? [initial, () => {}] : [state, value => {state=value;}];
+          },
+          useEffect(effect) {effects.push(effect);},
+        },
+        '@supabase/ssr': {createBrowserClient: () => {throw Error('unexpected auth');}},
+        '../../../lib/player-public-oauth-policy': {},
+        '../../../lib/admin-login-return': {},
+      }).default;
+      render(props);
+      effects.forEach(effect => effect());
+      count = 0;
+      effects = [];
+      const tree = render(props);
+      const notice = nodes(tree).find(n => n.props.role === 'status' || n.props.role === 'alert');
+      assert.equal(notice?.props.role ?? null, expectedRole);
+      if (expectedRole === 'status') {
+        assert.match(text(notice), /Попередній дозвіл успішно відкликано/);
+        assert.match(notice.props.className, /emerald/);
+        assert.match(text(notice), /ще раз/);
+      } else if (expectedRole === 'alert') {
+        assert.match(notice.props.className, /rose/);
+        assert.match(text(notice), /Не вдалося завершити Discord-вхід/);
+      }
+    }
+  } finally {
+    if (originalWindow === undefined) delete globalThis.window;
+    else globalThis.window = originalWindow;
+  }
 });

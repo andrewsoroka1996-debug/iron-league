@@ -33,7 +33,8 @@ const sections = [
     "paragraphs": [
       "Користувач зобов’язаний використовувати власний обліковий запис Discord та надавати достовірну інформацію під час прив’язки або створення ігрового профілю.",
       "Заборонено видавати себе за іншого учасника, використовувати чужі облікові записи без дозволу або отримувати несанкціонований доступ до функцій платформи.",
-      "Користувач повинен дбати про безпеку свого облікового запису Discord."
+      "Користувач повинен дбати про безпеку свого облікового запису Discord.",
+      "Для оновлення дозволів Discord може знадобитися повторний вхід. Така процедура не потребує повторної прив’язки ігрового профілю та не передбачає видалення спортивної історії."
     ]
   },
   {
@@ -139,7 +140,7 @@ export default function TermsPage() {
         <header className="mt-3 rounded-2xl border border-il-border bg-il-surface p-5 sm:p-8">
           <p className="text-xs font-bold uppercase tracking-widest text-il-gold">Iron League · Документи</p>
           <h1 className="mt-3 break-words text-2xl font-black leading-tight sm:text-4xl">Умови користування Iron League</h1>
-          <p className="mt-3 text-sm leading-6 text-il-secondary">Редакція 1.0 · чинна з моменту першої публікації</p>
+          <p className="mt-3 text-sm leading-6 text-il-secondary">Редакція 1.1 · чинна з моменту публікації цієї редакції</p>
           <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-200 sm:text-base">Загальні правила користування платформою, права та обов’язки учасників і повноваження адміністрації.</p>
         </header>
         <nav aria-label="Зміст умов користування" className="mt-4 rounded-2xl border border-il-border bg-il-surface p-5 sm:p-6">

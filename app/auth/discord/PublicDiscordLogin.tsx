@@ -9,6 +9,8 @@ import {
 
 import { adminReturnCookieHeader, adminLoginPath, type AdminReturnPath } from "../../../lib/admin-login-return";
 
+const RENEW_MESSAGE = "Натисніть «Продовжити з Discord» ще раз, щоб завершити вхід без доступу до email.";
+
 /** No privileged key or admin credentials are ever used in the browser. */
 function browserClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -32,7 +34,7 @@ export default function PublicDiscordLogin({ adminReturnTo, adminState }: {
     if (state === "error") {
       setMessage("Не вдалося завершити Discord-вхід. Спробуйте ще раз.");
     } else if (state === "renew" && !adminReturnTo) {
-      setMessage("Попередній дозвіл Discord відкликано. Натисніть «Продовжити з Discord» ще раз, щоб увійти без дозволу на email.");
+      setMessage(RENEW_MESSAGE);
     }
   }, [adminReturnTo]);
 
@@ -67,20 +69,32 @@ export default function PublicDiscordLogin({ adminReturnTo, adminState }: {
         <p className="mt-3 text-sm text-white/70">
           {adminReturnTo
             ? "Увійдіть через дозволений Discord-акаунт. Для адміністративних дій, як і раніше, потрібен пароль."
-            : "Авторизація підтверджує лише Discord-акаунт. Доступ до профілю Iron League надається після окремого схвалення адміністратора."}
+            : "Увійдіть через Discord, щоб отримати доступ до свого кабінету гравця. Прив’язку ігрового профілю схвалює адміністрація."}
         </p>
         {adminState === 'denied' && <p role="alert" className="mt-4 rounded-xl border border-amber-300/25 bg-amber-300/10 p-3 text-sm text-amber-100">Цей Discord-акаунт не має прав адміністратора. Якщо це не ваш адміністративний акаунт, змініть акаунт у Discord та повторіть вхід.</p>}
         {adminState === 'unavailable' && adminReturnTo && <p role="alert" className="mt-4 text-sm text-amber-100">Не вдалося перевірити сесію. <a className="underline" href={adminLoginPath(adminReturnTo)}>Повторити перевірку</a>.</p>}
         {adminReturnTo && <p className="mt-4 text-xs leading-relaxed text-white/60">На iPhone відкривайте сайт і завершуйте вхід в одному браузері Safari, не вбудованому браузері Discord.</p>}
         <div className="mt-5 space-y-2 rounded-xl border border-white/10 bg-white/[0.04] p-3 text-left text-xs leading-5 text-white/80">
-          <p>Під час входу Iron League запитує доступ до даних профілю Discord, а не до електронної пошти. Якщо ви раніше надавали дозвіл на електронну адресу, Discord може продовжувати передавати її до оновлення дозволів. Раніше отримані адреси можуть зберігатися в системі авторизації; вони не відображаються публічно та не використовуються для рекламних розсилок.</p>
+          {adminReturnTo ? (
+            <p>Для службових акаунтів порядок обробки даних описано в політиці конфіденційності.</p>
+          ) : (
+            <>
+              <p className="font-semibold text-emerald-200">Авторизація без запиту email</p>
+              <p>Для входу достатньо вашого Discord-акаунта. За необхідності система запропонує оновити дозволи Discord.</p>
+            </>
+          )}
           <p>Перед входом ознайомтеся з <a href="/terms" className="font-semibold text-blue-200 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2">умовами користування</a> та <a href="/privacy" className="font-semibold text-blue-200 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2">політикою конфіденційності</a>. Реєстрація — від 13 років з урахуванням вимог Discord і законодавства; до 18 років потрібна згода батьків або законних представників.</p>
         </div>
         <button type="button" disabled={busy} onClick={() => void login()}
           className="mt-6 w-full rounded-xl bg-blue-600 px-4 py-3 font-bold text-white disabled:opacity-50">
           {busy ? "Переходимо до Discord…" : adminReturnTo ? "Увійти через Discord" : "Продовжити з Discord"}
         </button>
-        {message && <p role="alert" className="mt-4 text-sm text-rose-300">{message}</p>}
+        {message === RENEW_MESSAGE ? (
+          <div role="status" className="mt-4 space-y-1 rounded-xl border border-emerald-400/25 bg-emerald-500/10 p-3 text-sm text-emerald-100">
+            <p className="font-semibold">Попередній дозвіл успішно відкликано</p>
+            <p>{message}</p>
+          </div>
+        ) : message && <p role="alert" className="mt-4 text-sm text-rose-300">{message}</p>}
         <a href="/" className="mt-5 inline-block text-sm text-blue-300 underline">На головну Iron League</a>
       </section>
     </main>
