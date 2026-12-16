@@ -36,7 +36,7 @@ function getRounds(nodes:PublishedNode[],bracket:Bracket){
   return Array.from({length:ROUND_COUNTS[bracket]},(_,i)=>nodes.filter(n=>n.bracket===bracket&&n.round===i+1).sort((a,b)=>a.index-b.index));
 }
 const center=(n:PublishedNode,rounds:PublishedNode[][])=>(n.index-.5)*SLOT*rounds[0].length/rounds[n.round-1].length;
-const control=(active:boolean)=>`rounded-md border px-2 py-1.5 text-xs font-bold focus-visible:outline-2 focus-visible:outline-sky-400 ${active?'border-sky-500/60 bg-sky-900/30 text-sky-200':'border-white/10 bg-white/[0.025] text-slate-400'}`;
+const control=(active:boolean)=>`rounded-lg border px-2.5 py-2 lg:rounded-md lg:px-2 lg:py-1.5 text-xs font-bold focus-visible:outline-2 focus-visible:outline-sky-400 ${active?'border-sky-500/60 bg-sky-900/30 text-sky-200':'border-white/10 bg-white/[0.025] text-slate-400'}`;
 function TieCard({node,names,emblems,highlight,open,desktop=false}:{node:PublishedNode;names:Names;emblems:Names;highlight:boolean;open:(id:string)=>void;desktop?:boolean}){
   const noGame=['bye','empty','conditional','not-needed'].includes(node.status);
   return <button type="button" data-tie={node.id} aria-label={`Деталі ${node.id}: ${playerLabel(node,'A',names)} — ${playerLabel(node,'B',names)}`} onClick={()=>open(node.id)}
@@ -168,21 +168,21 @@ function PanoramicBracket({bracket,nodes,names,emblems,matches,open,expanded,hal
 export default function InterseasonDoubleEliminationBracket({nodes,names,emblems,games,evidenceByTie,preview=false}:Props){
   const panorama=nodes.filter(n=>n.bracket==='U'&&n.round===1&&n.sourceA.kind==='seed'&&n.sourceB.kind==='seed').length===32;
   const [views,setViews]=useState<Record<'U'|'L',PanoramaSettings>>({U:{...defaultView},L:{...defaultView}});
-  const [mobileRounds,setMobileRounds]=useState<Record<Bracket,number>>({U:1,L:1,G:1});
+  const [mobile,setMobile]=useState<Bracket>('U');
+  const [round,setRound]=useState(1);
   const [expanded,setExpanded]=useState(false),[fullError,setFullError]=useState(''),[fullBusy,setFullBusy]=useState(false);
   const [query,setQuery]=useState(''),[selectedId,setSelectedId]=useState<string|null>(null),[jump,setJump]=useState<string|null>(null);
   const dialog=useRef<HTMLDialogElement>(null),root=useRef<HTMLDivElement>(null),titleId=useId(),searchId=useId();
   const fullButton=useRef<HTMLButtonElement>(null),returnPosition=useRef<{x:number;y:number}|null>(null);
   function updateView(b:'U'|'L',patch:Partial<PanoramaSettings>){setViews(previous=>({...previous,[b]:{...previous[b],...patch}}));}
-  function updateRound(b:Bracket,r:number){setMobileRounds(previous=>({...previous,[b]:r}));}
-  const selected=nodes.find(n=>n.id===selectedId);
+  const selected=nodes.find(n=>n.id===selectedId),mobileRounds=getRounds(nodes,mobile);
   const term=query.trim().normalize('NFC').toLocaleLowerCase();
   const hits=term?nodes.filter(n=>[n.playerA,n.playerB].some(id=>id&&(id.toLocaleLowerCase().includes(term)||(names[id]??id).normalize('NFC').toLocaleLowerCase().includes(term)))):[];
   const matches=new Set(hits.map(n=>n.id));
   const selectedGames=selected?games.filter(g=>g.tie_key===selected.id).sort((a,b)=>a.leg_number-b.leg_number):[];
   function open(id:string){if(!dialog.current||dialog.current.open)return;setSelectedId(id);dialog.current.showModal();}
   function locate(n:PublishedNode){
-    updateRound(n.bracket,n.round);setJump(n.id);
+    setMobile(n.bracket);setRound(n.round);setJump(n.id);
     if(panorama&&n.bracket!=='G'){
       const {mirror,zoom}=views[n.bracket],half=mirror?nodeHalf(n,getRounds(nodes,n.bracket)):'all';
       updateView(n.bracket,{half,zoom:n.bracket==='L'&&(!mirror||half==='all')?1:Math.max(.85,zoom??.85)});
@@ -220,12 +220,13 @@ export default function InterseasonDoubleEliminationBracket({nodes,names,emblems
     }finally{setFullBusy(false);}
   }
   useEffect(()=>{if(!jump)return;const target=Array.from(root.current?.querySelectorAll<HTMLButtonElement>('button[data-tie]')??[]).find(el=>el.dataset.tie===jump&&el.getClientRects().length>0);if(target&&!target.closest('[data-panorama-viewport]')){target.scrollIntoView({block:'nearest',inline:'center'});target.focus({preventScroll:true});}setJump(null);},[jump]);
-  return <div ref={root} data-bracket-fullscreen={expanded?'active':'inactive'} className={`${expanded?'h-[100dvh] w-full space-y-2 overflow-x-hidden overflow-y-auto scroll-pt-12 p-2 text-slate-50':'space-y-2 rounded-xl border border-white/10 p-3 sm:p-4'} min-w-0 bg-[#07101d]`}>
+  return <div ref={root} data-bracket-fullscreen={expanded?'active':'inactive'} className={`${expanded?'h-[100dvh] w-full space-y-2 overflow-x-hidden overflow-y-auto scroll-pt-12 p-2 text-slate-50':'space-y-4 lg:space-y-2 rounded-xl border border-white/10 p-3 sm:p-5 lg:p-4'} min-w-0 bg-[#07101d]`}>
     <div className={`flex flex-wrap items-center gap-2 ${expanded?'sticky top-0 z-20 bg-[#07101d] py-1':''}`} data-bracket-header>
       <h2 className="mr-auto text-xl font-black">Турнірна сітка</h2>
-      <div className="flex w-full min-w-0 gap-1 sm:w-72" data-bracket-search>
-        <label htmlFor={searchId} className="sr-only">Знайти гравця в сітці</label>
-        <input id={searchId} type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Пошук: нікнейм або ID" className="min-w-0 flex-1 rounded-md border border-white/15 bg-[#0a182b] px-2.5 py-1.5 text-sm text-white"/>
+      {!expanded&&<p className="w-full text-xs text-slate-400 lg:hidden">На картках — сума підтверджених голів. Відкрийте пару для рахунків окремих матчів. Автопрохід не є зіграним матчем.</p>}
+      <div className={expanded?"flex w-full min-w-0 gap-1 sm:w-72":"flex w-full min-w-0 flex-wrap gap-2 lg:w-72 lg:flex-nowrap lg:gap-1"} data-bracket-search>
+        <label htmlFor={searchId} className={expanded?"sr-only":"block w-full text-xs font-bold text-slate-300 lg:sr-only"}>Знайти гравця в сітці</label>
+        <input id={searchId} type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Нікнейм або ID" className={expanded?"min-w-0 flex-1 rounded-md border border-white/15 bg-[#0a182b] px-2.5 py-1.5 text-sm text-white":"min-w-0 flex-1 rounded-lg border border-white/15 bg-[#0a182b] px-3 py-2 text-sm text-white lg:rounded-md lg:px-2.5 lg:py-1.5"}/>
         {query&&<button type="button" onClick={()=>setQuery('')} className={control(false)}>Очистити</button>}
       </div>
       <button ref={fullButton} type="button" data-fullscreen-toggle aria-pressed={expanded} disabled={fullBusy} onClick={()=>void toggleFullscreen()} className={`${expanded?'inline-flex':'hidden lg:inline-flex'} shrink-0 items-center gap-1.5 rounded-md border border-sky-500/70 bg-sky-900/40 px-2.5 py-1.5 text-xs font-bold text-sky-100 hover:border-sky-300 focus-visible:outline-2 focus-visible:outline-sky-400 disabled:opacity-50`}>
@@ -234,8 +235,8 @@ export default function InterseasonDoubleEliminationBracket({nodes,names,emblems
       </button>
     </div>
     {fullError&&<p role="status" className="text-xs text-amber-200">{fullError}</p>}
-    <p className="text-xs text-slate-400">Сума підтверджених голів · натисніть пару для деталей · BYE — автопрохід, не зіграний матч.</p>
-    {term&&<div className="space-y-1" aria-live="polite"><p className="text-xs text-slate-400">Знайдено пар: {hits.length}</p><div className="flex max-h-24 flex-wrap gap-1 overflow-y-auto overscroll-contain">{hits.map(n=><button key={n.id} type="button" data-search-tie={n.id} onClick={()=>locate(n)} className={control(false)}>{n.id} · {playerLabel(n,'A',names)} — {playerLabel(n,'B',names)}</button>)}</div></div>}
+    <p className={expanded?"text-xs text-slate-400":"hidden text-xs text-slate-400 lg:block"}>Сума підтверджених голів · натисніть пару для деталей · BYE — автопрохід, не зіграний матч.</p>
+    {term&&<div className="space-y-1" aria-live="polite"><p className="text-xs text-slate-400">Знайдено пар: {hits.length}</p><div className={expanded?"flex max-h-24 flex-wrap gap-1 overflow-y-auto overscroll-contain":"flex max-h-32 flex-wrap gap-1.5 overflow-y-auto overscroll-contain lg:max-h-24 lg:gap-1"}>{hits.map(n=><button key={n.id} type="button" data-search-tie={n.id} onClick={()=>locate(n)} className={control(false)}>{n.id} · {playerLabel(n,'A',names)} — {playerLabel(n,'B',names)}</button>)}</div></div>}
     <div className={expanded?"min-w-0 space-y-4":"hidden min-w-0 space-y-4 lg:block"} data-desktop-stack>
       {panorama&&<p className="text-xs text-slate-400">Перетягуйте фон або використовуйте стрілки · Ctrl+коліщатко — масштаб (де доступний) · Shift+коліщатко — горизонтальний рух.</p>}
       {BRACKETS.map(b=>{
@@ -246,15 +247,11 @@ export default function InterseasonDoubleEliminationBracket({nodes,names,emblems
         return <DesktopBracket key={b} bracket={b} {...{nodes,names,emblems,matches,open,expanded}}/>;
       })}
     </div>
-    <div className={expanded?"hidden":"min-w-0 space-y-5 lg:hidden"} data-mobile-stack>
-      {BRACKETS.map(b=>{
-        const rounds=getRounds(nodes,b),round=mobileRounds[b];
-        return <section key={b} data-mobile-bracket={b} className="min-w-0 space-y-2">
-          <div className="flex items-center justify-between gap-2"><h3 className="text-base font-black">{HEADINGS[b]}</h3><span className="text-xs text-slate-400">Пар: {rounds[round-1].length}</span></div>
-          <div className="flex items-center gap-1"><button type="button" aria-label="Попередній раунд" disabled={round===1} onClick={()=>updateRound(b,round-1)} className={`${control(false)} disabled:opacity-30`}>‹</button><select aria-label="Раунд" value={round} onChange={e=>updateRound(b,Number(e.target.value))} className="min-w-0 flex-1 rounded-md border border-white/15 bg-[#0a182b] p-1.5 text-xs font-bold text-sky-200">{rounds.map((_,i)=><option key={i} value={i+1}>{roundLabel(b,i+1)}</option>)}</select><button type="button" aria-label="Наступний раунд" disabled={round===rounds.length} onClick={()=>updateRound(b,round+1)} className={`${control(false)} disabled:opacity-30`}>›</button></div>
-          <div className="grid gap-2">{rounds[round-1].map(node=><TieCard key={node.id} {...{node,names,emblems,open}} highlight={matches.has(node.id)}/>)}</div>
-        </section>;
-      })}
+    <div className={expanded?"hidden":"min-w-0 space-y-3 lg:hidden"} data-mobile-bracket={mobile}>
+      <div className="grid grid-cols-2 gap-1.5" role="group" aria-label="Вибір сітки">{BRACKETS.map(b=><button key={b} type="button" data-mobile-tab={b} aria-pressed={mobile===b} onClick={()=>{setMobile(b);setRound(1)}} className={`${control(mobile===b)} ${b==='G'?'col-span-2':''}`}>{HEADINGS[b]}</button>)}</div>
+      <div className="flex items-center gap-2"><button type="button" aria-label="Попередній раунд" disabled={round===1} onClick={()=>setRound(round-1)} className={`${control(false)} disabled:opacity-30`}>‹</button><select aria-label="Раунд" value={round} onChange={e=>setRound(Number(e.target.value))} className="min-w-0 flex-1 rounded-lg border border-white/15 bg-[#0a182b] p-2 text-xs font-bold text-sky-200">{mobileRounds.map((_,i)=><option key={i} value={i+1}>{roundLabel(mobile,i+1)}</option>)}</select><button type="button" aria-label="Наступний раунд" disabled={round===mobileRounds.length} onClick={()=>setRound(round+1)} className={`${control(false)} disabled:opacity-30`}>›</button></div>
+      <p className="text-xs text-slate-400">Пар: {mobileRounds[round-1].length}</p>
+      <div className="grid gap-2">{mobileRounds[round-1].map(node=><TieCard key={node.id} {...{node,names,emblems,open}} highlight={matches.has(node.id)}/>)}</div>
     </div>
     <dialog ref={dialog} aria-labelledby={titleId} onClose={()=>setSelectedId(null)} className="m-auto max-h-[90dvh] w-[calc(100%_-_1.5rem)] max-w-lg overflow-y-auto rounded-xl border border-sky-800/70 bg-[#0a182b] p-3 text-slate-50 shadow-2xl backdrop:bg-black/75 sm:p-5">
       <div className="flex items-center justify-between gap-2"><h3 id={titleId} className="text-lg font-black">Деталі протистояння</h3><button type="button" onClick={()=>dialog.current?.close()} className={control(false)}>Закрити</button></div>

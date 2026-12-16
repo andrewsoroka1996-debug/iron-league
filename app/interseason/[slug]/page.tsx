@@ -73,14 +73,20 @@ export default async function InterseasonTournamentPage({ params }: Params) {
           </div>}
         </header>
         <InterseasonDoubleEliminationBracket nodes={view.nodes} names={{...view.names}} emblems={emblems} games={games} evidenceByTie={Object.fromEntries(view.nodes.map(node=>[node.id,evidenceByTie.get(node.id)??[]]))}/>
-        <section className="rounded-2xl border border-white/10 bg-[#07101d] p-4 sm:p-6">
-          <h2 className="text-lg font-black">Учасники ({data.participants.length})</h2>
+        <details data-participant-list className="group rounded-2xl border border-white/10 bg-[#07101d] p-4 sm:p-6">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-md text-lg font-black focus-visible:outline-2 focus-visible:outline-sky-400 [&::-webkit-details-marker]:hidden">
+            <span>Учасники ({data.participants.length})</span>
+            <span className="flex shrink-0 items-center gap-2 text-xs font-bold text-sky-300">
+              <span className="group-open:hidden">Розгорнути</span><span className="hidden group-open:inline">Згорнути</span>
+              <span aria-hidden="true" className="transition-transform group-open:rotate-180">⌄</span>
+            </span>
+          </summary>
           <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {data.participants.map((p) => (
               <Link key={p.player_id} href={`/players/${p.player_id}`} className="break-words rounded-lg border border-white/10 bg-[#0b1729] px-3 py-2 text-sm hover:text-sky-300" title={view.names[p.player_id] ?? p.player_id}>{view.names[p.player_id] ?? p.player_id}</Link>
             ))}
           </div>
-        </section>
+        </details>
         <p className="text-xs text-slate-500">У сітці відображаються лише підтверджені результати. BYE не вважається зіграним матчем.</p>
       </div>
       <SiteFooter />
