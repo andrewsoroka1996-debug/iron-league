@@ -36,7 +36,7 @@ function getRounds(nodes:PublishedNode[],bracket:Bracket){
   return Array.from({length:ROUND_COUNTS[bracket]},(_,i)=>nodes.filter(n=>n.bracket===bracket&&n.round===i+1).sort((a,b)=>a.index-b.index));
 }
 const center=(n:PublishedNode,rounds:PublishedNode[][])=>(n.index-.5)*SLOT*rounds[0].length/rounds[n.round-1].length;
-const control=(active:boolean)=>`rounded-lg border px-2.5 py-2 text-xs font-bold focus-visible:outline-2 focus-visible:outline-sky-400 ${active?'border-sky-500/60 bg-sky-900/30 text-sky-200':'border-white/10 bg-white/[0.025] text-slate-400'}`;
+const control=(active:boolean)=>`rounded-md border px-2 py-1.5 text-xs font-bold focus-visible:outline-2 focus-visible:outline-sky-400 ${active?'border-sky-500/60 bg-sky-900/30 text-sky-200':'border-white/10 bg-white/[0.025] text-slate-400'}`;
 function TieCard({node,names,emblems,highlight,open,desktop=false}:{node:PublishedNode;names:Names;emblems:Names;highlight:boolean;open:(id:string)=>void;desktop?:boolean}){
   const noGame=['bye','empty','conditional','not-needed'].includes(node.status);
   return <button type="button" data-tie={node.id} aria-label={`Деталі ${node.id}: ${playerLabel(node,'A',names)} — ${playerLabel(node,'B',names)}`} onClick={()=>open(node.id)}
@@ -54,10 +54,10 @@ function TieCard({node,names,emblems,highlight,open,desktop=false}:{node:Publish
 function DesktopBracket({bracket,nodes,names,emblems,matches,open,expanded}:{bracket:Bracket;nodes:PublishedNode[];names:Names;emblems:Names;matches:Set<string>;open:(id:string)=>void;expanded:boolean}){
   const rounds=getRounds(nodes,bracket),height=rounds[0].length*SLOT;
   const gridTemplateColumns=`repeat(${rounds.length},minmax(${COL}px,1fr))`;
-  return <section className={expanded?"flex min-h-0 min-w-0 flex-1 flex-col gap-2":"min-w-0 space-y-2"} data-desktop-bracket={bracket}>
-    <h3 className={expanded?"sr-only":"text-lg font-black"}>{HEADINGS[bracket]}</h3>
+  return <section className="min-w-0 space-y-1.5" data-desktop-bracket={bracket}>
+    <h3 className="text-base font-black">{HEADINGS[bracket]}</h3>
     {bracket==='L'&&<p className="text-xs text-slate-400">Програвші з верхньої сітки входять у пари за номерами U. Джерело кожного місця — у деталях.</p>}
-    <div data-bracket-scroll={bracket} className={`${expanded?'min-h-0 flex-1 overscroll-contain':'max-h-[min(72dvh,760px)]'} min-w-0 overflow-auto scroll-pt-12 rounded-xl border border-white/10 bg-[#07101d] p-2`} tabIndex={0} aria-label={`${HEADINGS[bracket]} — прокручування сітки`}>
+    <div data-bracket-scroll={bracket} className={`${expanded?'max-h-[calc(100dvh-7rem)]':'max-h-[min(72dvh,760px)]'} min-w-0 overflow-auto scroll-pt-12 rounded-xl border border-white/10 bg-[#07101d] p-2`} tabIndex={0} aria-label={`${HEADINGS[bracket]} — прокручування сітки`}>
       <div className="grid" style={{gridTemplateColumns,columnGap:GUTTER,minWidth:rounds.length*COL+(rounds.length-1)*GUTTER}}>
         <div className="sticky top-0 z-10 col-span-full grid bg-[#07101d] pb-2" style={{gridTemplateColumns,columnGap:GUTTER}} data-round-headings>
           {rounds.map((_,i)=><h4 key={i} className="rounded-md bg-[#102638] px-2 py-2 text-center text-xs font-bold text-sky-200">{roundLabel(bracket,i+1)}</h4>)}
@@ -75,13 +75,15 @@ function DesktopBracket({bracket,nodes,names,emblems,matches,open,expanded}:{bra
   </section>;
 }
 type Half = 'all'|'left'|'right';
+type PanoramaSettings = {half:Half;mirror:boolean;zoom:number|null};
+const defaultView:PanoramaSettings={half:'all',mirror:true,zoom:null};
 const halfLabel:Record<Half,string>={all:'Уся сітка',left:'Ліва частина',right:'Права частина'};
 function nodeHalf(n:PublishedNode,rounds:PublishedNode[][]):Half{
   if(n.bracket==='G'||n.round>=(n.bracket==='U'?6:9))return 'all';
   return n.index<=rounds[n.round-1].length/2?'left':'right';
 }
-function PanoramicBracket({bracket,nodes,names,emblems,matches,open,expanded,half,mirror,zoom,onZoom,jump,onJump}: {
-  bracket:'U'|'L';nodes:PublishedNode[];names:Names;emblems:Names;matches:Set<string>;open:(id:string)=>void;expanded:boolean;half:Half;mirror:boolean;zoom:number|null;onZoom:(z:number|null)=>void;jump:string|null;onJump:(id:string)=>void;
+function PanoramicBracket({bracket,nodes,names,emblems,matches,open,expanded,half,mirror,zoom,onView,onZoom,jump,onJump}: {
+  bracket:'U'|'L';nodes:PublishedNode[];names:Names;emblems:Names;matches:Set<string>;open:(id:string)=>void;expanded:boolean;half:Half;mirror:boolean;zoom:number|null;onView:(patch:Partial<PanoramaSettings>)=>void;onZoom:(z:number|null)=>void;jump:string|null;onJump:(id:string)=>void;
 }){
   const rounds=getRounds(nodes,bracket),mid=bracket==='U'?5:8,first=mirror&&half==='right'?mid:0,last=mirror?(half==='left'?mid:2*mid):rounds.length-1;
   const width=(last-first+1)*COL+(last-first)*GUTTER;
@@ -108,14 +110,17 @@ function PanoramicBracket({bracket,nodes,names,emblems,matches,open,expanded,hal
     const el=vp.current;if(!el)return;
     const wheel=(e:WheelEvent)=>{
       if(e.ctrlKey){if(scrollOnly)return;e.preventDefault();if(e.deltaY!==0)onZoom(clamp(scale*(e.deltaY<0?1.12:1/1.12)));return;}
-      if(!expanded)return; // Regular wheel belongs to the page, not the clipped canvas.
+      // Both layouts are scrollable stacks. A regular vertical wheel must reach
+      // the next bracket, including when the pointer is over the canvas.
+      if(!e.shiftKey)return;
+      const unit=e.deltaMode===1?16:e.deltaMode===2?el.clientWidth:1;
+      const delta=(e.deltaX||e.deltaY)*unit;
+      if(!delta)return;
       e.preventDefault();
-      const unit=e.deltaMode===1?16:e.deltaMode===2?el.clientHeight:1;
-      el.scrollLeft+=(e.deltaX+(e.shiftKey?e.deltaY:0))*unit;
-      if(!e.shiftKey)el.scrollTop+=e.deltaY*unit;
+      el.scrollLeft+=delta;
     };
     el.addEventListener('wheel',wheel,{passive:false});return()=>el.removeEventListener('wheel',wheel);
-  },[scrollOnly,expanded,scale,onZoom]);
+  },[scrollOnly,scale,onZoom]);
   useEffect(()=>{
     const canvas=vp.current;if(!jump||!positions.has(jump)||!canvas||!canvas.clientWidth||!canvas.clientHeight)return;
     const el=Array.from(canvas.querySelectorAll<HTMLButtonElement>('button[data-tie]')).find(b=>b.dataset.tie===jump);
@@ -123,21 +128,26 @@ function PanoramicBracket({bracket,nodes,names,emblems,matches,open,expanded,hal
       const outer=canvas.getBoundingClientRect(),card=el.getBoundingClientRect();
       canvas.scrollLeft+=card.left+card.width/2-outer.left-canvas.clientWidth/2;
       canvas.scrollTop+=card.top+card.height/2-outer.top-canvas.clientHeight/2;
-      if(!expanded)canvas.scrollIntoView({block:'nearest',inline:'nearest'});
+      canvas.scrollIntoView({block:'nearest',inline:'nearest'});
       el.focus({preventScroll:true});
     }
   },[jump,half,mirror,scale,expanded]);
   const heading=(col:number)=>mirror&&col===mid&&bracket==='L'?'L9 → L10 · Фінал':roundLabel(bracket,mirror&&col>mid?2*mid-col+1:col+1);
-  return <section data-desktop-bracket={bracket} className={expanded?'flex min-h-0 min-w-0 flex-1 flex-col gap-2':'min-w-0 space-y-2'}>
-    <h3 className={expanded?'sr-only':'text-lg font-black'}>{HEADINGS[bracket]}</h3>
-    <div className="flex shrink-0 flex-wrap items-center gap-1.5" aria-label="Масштаб і переміщення">
-      {!scrollOnly&&<><button type="button" aria-label="Зменшити масштаб" onClick={()=>onZoom(clamp(scale/1.15))} className={control(false)}>−</button><button type="button" aria-label="Масштаб 100%" onClick={()=>onZoom(1)} className={control(false)}>{Math.round(scale*100)}%</button><button type="button" aria-label="Збільшити масштаб" onClick={()=>onZoom(clamp(scale*1.15))} className={control(false)}>+</button><button type="button" onClick={()=>onZoom(null)} className={control(false)}>За шириною</button><button type="button" onClick={()=>onZoom(clamp(Math.min(1,(size.w||width)/width,(size.h||height)/height)))} className={control(false)}>Вмістити на екрані</button></>}
-      <button type="button" className={control(false)} onClick={()=>onJump(`${bracket}${ROUND_COUNTS[bracket]}-1`)}>До фіналу</button>
-      <span className="text-xs text-slate-400">{scrollOnly?'Масштаб 100%':'Ctrl+коліщатко — масштаб'} · {expanded?'Коліщатко — рух сітки':'Коліщатко — прокрутка сторінки'} · перетягуйте вільний фон мишею або використовуйте стрілки клавіатури (фокус на сітці).</span>
+  return <section data-desktop-bracket={bracket} className="min-w-0 space-y-1.5">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5" data-bracket-toolbar={bracket}>
+      <h3 className="mr-auto text-base font-black">{HEADINGS[bracket]}</h3>
+      <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Частини сітки">
+        {mirror&&(['left','all','right'] as const).map(h=><button key={h} type="button" data-bracket-half={h} aria-pressed={half===h} onClick={()=>onView({half:h,zoom:null})} className={control(half===h)}>{halfLabel[h]}</button>)}
+        <button type="button" data-bracket-layout aria-pressed={mirror} onClick={()=>onView({mirror:!mirror,half:'all',zoom:null})} className={control(false)}>{mirror?'Звичайний вигляд':'Дзеркальний вигляд'}</button>
+      </div>
+      <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Масштаб і переміщення">
+        {!scrollOnly&&<><button type="button" aria-label="Зменшити масштаб" onClick={()=>onZoom(clamp(scale/1.15))} className={control(false)}>−</button><button type="button" aria-label="Масштаб 100%" onClick={()=>onZoom(1)} className={control(false)}>{Math.round(scale*100)}%</button><button type="button" aria-label="Збільшити масштаб" onClick={()=>onZoom(clamp(scale*1.15))} className={control(false)}>+</button><button type="button" onClick={()=>onZoom(null)} className={control(false)}>За шириною</button><button type="button" onClick={()=>onZoom(clamp(Math.min(1,(size.w||width)/width,(size.h||height)/height)))} className={control(false)}>Вмістити</button></>}
+        <button type="button" className={control(false)} onClick={()=>onJump(`${bracket}${ROUND_COUNTS[bracket]}-1`)}>До фіналу</button>
+      </div>
     </div>
-    {bracket==='L'&&<p className="shrink-0 text-xs text-slate-400">Програвші з верхньої сітки входять за номерами U. L9 та L10 — спільні для обох частин.</p>}
+    {bracket==='L'&&<p className="text-xs text-slate-400">Вхід за номерами U; L9 та L10 — спільні для обох частин.</p>}
     <div ref={vp} data-bracket-scroll={bracket} data-panorama-viewport data-scroll-only={scrollOnly?'true':'false'} tabIndex={0} role="region" aria-label={`${HEADINGS[bracket]} — інтерактивне полотно`}
-      className={`${expanded?'min-h-0 flex-1 overscroll-contain':'h-[min(72dvh,760px)]'} min-w-0 cursor-grab overflow-hidden rounded-xl border border-white/10 bg-[#07101d] p-2 focus-visible:outline-2 focus-visible:outline-sky-400`}
+      className={`${expanded?'h-[calc(100dvh-7rem)]':'h-[min(72dvh,760px)]'} min-w-0 cursor-grab overflow-hidden rounded-xl border border-white/10 bg-[#07101d] p-2 focus-visible:outline-2 focus-visible:outline-sky-400`}
       style={{overflow:'hidden',scrollbarWidth:'none'}}
       onKeyDown={e=>{if(e.target!==e.currentTarget||e.ctrlKey||e.altKey||e.metaKey)return;const step=e.shiftKey?320:80;const el=e.currentTarget;switch(e.key){case 'ArrowLeft':el.scrollLeft-=step;break;case 'ArrowRight':el.scrollLeft+=step;break;case 'ArrowUp':el.scrollTop-=step;break;case 'ArrowDown':el.scrollTop+=step;break;default:return;}e.preventDefault();}}
       onPointerDown={e=>{if(e.button!==0||e.pointerType!=='mouse'||(e.target as Element).closest('button,a,input,select')||e.clientX>=e.currentTarget.getBoundingClientRect().left+e.currentTarget.clientWidth||e.clientY>=e.currentTarget.getBoundingClientRect().top+e.currentTarget.clientHeight)return;drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,left:e.currentTarget.scrollLeft,top:e.currentTarget.scrollTop};e.currentTarget.setPointerCapture(e.pointerId);e.currentTarget.focus({preventScroll:true});e.preventDefault();}}
@@ -157,22 +167,27 @@ function PanoramicBracket({bracket,nodes,names,emblems,matches,open,expanded,hal
 }
 export default function InterseasonDoubleEliminationBracket({nodes,names,emblems,games,evidenceByTie,preview=false}:Props){
   const panorama=nodes.filter(n=>n.bracket==='U'&&n.round===1&&n.sourceA.kind==='seed'&&n.sourceB.kind==='seed').length===32;
-  const [desktop,setDesktop]=useState<'all'|Bracket>(panorama?'U':'all');
-  const [mobile,setMobile]=useState<Bracket>('U');
+  const [views,setViews]=useState<Record<'U'|'L',PanoramaSettings>>({U:{...defaultView},L:{...defaultView}});
+  const [mobileRounds,setMobileRounds]=useState<Record<Bracket,number>>({U:1,L:1,G:1});
   const [expanded,setExpanded]=useState(false),[fullError,setFullError]=useState(''),[fullBusy,setFullBusy]=useState(false);
-  const [round,setRound]=useState(1),[query,setQuery]=useState(''),[selectedId,setSelectedId]=useState<string|null>(null),[jump,setJump]=useState<string|null>(null);
+  const [query,setQuery]=useState(''),[selectedId,setSelectedId]=useState<string|null>(null),[jump,setJump]=useState<string|null>(null);
   const dialog=useRef<HTMLDialogElement>(null),root=useRef<HTMLDivElement>(null),titleId=useId(),searchId=useId();
   const fullButton=useRef<HTMLButtonElement>(null),returnPosition=useRef<{x:number;y:number}|null>(null);
-  const [half,setHalf]=useState<Half>('all'),[mirror,setMirror]=useState(true),[zoom,setZoom]=useState<number|null>(null);
-  const shownDesktop=expanded&&desktop==='all'?'U':desktop;
-  function switchDesktop(b:'all'|Bracket){setDesktop(b);setHalf('all');setZoom(null);}
-  const selected=nodes.find(n=>n.id===selectedId),mobileRounds=getRounds(nodes,mobile);
+  function updateView(b:'U'|'L',patch:Partial<PanoramaSettings>){setViews(previous=>({...previous,[b]:{...previous[b],...patch}}));}
+  function updateRound(b:Bracket,r:number){setMobileRounds(previous=>({...previous,[b]:r}));}
+  const selected=nodes.find(n=>n.id===selectedId);
   const term=query.trim().normalize('NFC').toLocaleLowerCase();
   const hits=term?nodes.filter(n=>[n.playerA,n.playerB].some(id=>id&&(id.toLocaleLowerCase().includes(term)||(names[id]??id).normalize('NFC').toLocaleLowerCase().includes(term)))):[];
   const matches=new Set(hits.map(n=>n.id));
   const selectedGames=selected?games.filter(g=>g.tie_key===selected.id).sort((a,b)=>a.leg_number-b.leg_number):[];
   function open(id:string){if(!dialog.current||dialog.current.open)return;setSelectedId(id);dialog.current.showModal();}
-  function locate(n:PublishedNode){setDesktop(n.bracket);setMobile(n.bracket);setRound(n.round);setJump(n.id);if(panorama&&n.bracket!=='G'){setHalf(mirror?nodeHalf(n,getRounds(nodes,n.bracket)):'all');setZoom(n.bracket==='L'&&(!mirror||nodeHalf(n,getRounds(nodes,n.bracket))==='all')?1:Math.max(.85,zoom??.85));}}
+  function locate(n:PublishedNode){
+    updateRound(n.bracket,n.round);setJump(n.id);
+    if(panorama&&n.bracket!=='G'){
+      const {mirror,zoom}=views[n.bracket],half=mirror?nodeHalf(n,getRounds(nodes,n.bracket)):'all';
+      updateView(n.bracket,{half,zoom:n.bracket==='L'&&(!mirror||half==='all')?1:Math.max(.85,zoom??.85)});
+    }
+  }
   // Keep the existing bracket and evidence dialogs in the browser's fullscreen subtree.
   useEffect(()=>{
     const sync=()=>setExpanded(Boolean(root.current&&document.fullscreenElement===root.current));
@@ -205,34 +220,41 @@ export default function InterseasonDoubleEliminationBracket({nodes,names,emblems
     }finally{setFullBusy(false);}
   }
   useEffect(()=>{if(!jump)return;const target=Array.from(root.current?.querySelectorAll<HTMLButtonElement>('button[data-tie]')??[]).find(el=>el.dataset.tie===jump&&el.getClientRects().length>0);if(target&&!target.closest('[data-panorama-viewport]')){target.scrollIntoView({block:'nearest',inline:'center'});target.focus({preventScroll:true});}setJump(null);},[jump]);
-  return <div ref={root} data-bracket-fullscreen={expanded?'active':'inactive'} className={`${expanded?'flex h-[100dvh] w-full flex-col gap-3 overflow-hidden p-3 text-slate-50':'space-y-4 rounded-xl border border-white/10 p-3 sm:p-5'} min-w-0 bg-[#07101d]`}>
-    <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
-      <h2 className="text-xl font-black">Турнірна сітка</h2>
-      <button ref={fullButton} type="button" data-fullscreen-toggle aria-pressed={expanded} disabled={fullBusy} onClick={()=>void toggleFullscreen()} className={`${expanded?'inline-flex':'hidden lg:inline-flex'} shrink-0 items-center gap-2 rounded-lg border border-sky-500/70 bg-sky-900/40 px-3 py-2 text-sm font-bold text-sky-100 hover:border-sky-300 focus-visible:outline-2 focus-visible:outline-sky-400 disabled:opacity-50`}>
-        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={expanded?'M9 3v6H3 M15 3v6h6 M3 15h6v6 M21 15h-6v6':'M9 3H3v6 M15 3h6v6 M3 15v6h6 M21 15v6h-6'}/></svg>
-        {expanded?'Вийти з повноекранного режиму (Esc)':'Розгорнути сітку'}
+  return <div ref={root} data-bracket-fullscreen={expanded?'active':'inactive'} className={`${expanded?'h-[100dvh] w-full space-y-2 overflow-x-hidden overflow-y-auto scroll-pt-12 p-2 text-slate-50':'space-y-2 rounded-xl border border-white/10 p-3 sm:p-4'} min-w-0 bg-[#07101d]`}>
+    <div className={`flex flex-wrap items-center gap-2 ${expanded?'sticky top-0 z-20 bg-[#07101d] py-1':''}`} data-bracket-header>
+      <h2 className="mr-auto text-xl font-black">Турнірна сітка</h2>
+      <div className="flex w-full min-w-0 gap-1 sm:w-72" data-bracket-search>
+        <label htmlFor={searchId} className="sr-only">Знайти гравця в сітці</label>
+        <input id={searchId} type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Пошук: нікнейм або ID" className="min-w-0 flex-1 rounded-md border border-white/15 bg-[#0a182b] px-2.5 py-1.5 text-sm text-white"/>
+        {query&&<button type="button" onClick={()=>setQuery('')} className={control(false)}>Очистити</button>}
+      </div>
+      <button ref={fullButton} type="button" data-fullscreen-toggle aria-pressed={expanded} disabled={fullBusy} onClick={()=>void toggleFullscreen()} className={`${expanded?'inline-flex':'hidden lg:inline-flex'} shrink-0 items-center gap-1.5 rounded-md border border-sky-500/70 bg-sky-900/40 px-2.5 py-1.5 text-xs font-bold text-sky-100 hover:border-sky-300 focus-visible:outline-2 focus-visible:outline-sky-400 disabled:opacity-50`}>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={expanded?'M9 3v6H3 M15 3v6h6 M3 15h6v6 M21 15h-6v6':'M9 3H3v6 M15 3h6v6 M3 15v6h6 M21 15v6h-6'}/></svg>
+        {expanded?'Вийти (Esc)':'Розгорнути сітку'}
       </button>
     </div>
     {fullError&&<p role="status" className="text-xs text-amber-200">{fullError}</p>}
-    {expanded?<p className="text-xs text-slate-400">Оберіть сітку. {panorama?'Переміщуйте полотно мишею або коліщатком.':'Прокручуйте сітку коліщатком або горизонтальною смугою.'} Натисніть пару для деталей.</p>:<p className="text-xs text-slate-400">На картках — сума підтверджених голів. Відкрийте пару для рахунків окремих матчів. Автопрохід не є зіграним матчем.</p>}
-    <div className="shrink-0 space-y-2">
-      <label htmlFor={searchId} className="block text-xs font-bold text-slate-300">Знайти гравця в сітці</label>
-      <div className="flex gap-2"><input id={searchId} type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Нікнейм або ID" className="min-w-0 flex-1 rounded-lg border border-white/15 bg-[#0a182b] px-3 py-2 text-sm text-white"/>{query&&<button type="button" onClick={()=>setQuery('')} className={control(false)}>Очистити</button>}</div>
-      {term&&<div className="space-y-1" aria-live="polite"><p className="text-xs text-slate-400">Знайдено пар: {hits.length}</p><div className={`flex ${expanded?'max-h-[min(16dvh,8rem)]':'max-h-32'} flex-wrap gap-1.5 overflow-y-auto overscroll-contain`}>{hits.map(n=><button key={n.id} type="button" data-search-tie={n.id} onClick={()=>locate(n)} className={control(false)}>{n.id} · {playerLabel(n,'A',names)} — {playerLabel(n,'B',names)}</button>)}</div></div>}
+    <p className="text-xs text-slate-400">Сума підтверджених голів · натисніть пару для деталей · BYE — автопрохід, не зіграний матч.</p>
+    {term&&<div className="space-y-1" aria-live="polite"><p className="text-xs text-slate-400">Знайдено пар: {hits.length}</p><div className="flex max-h-24 flex-wrap gap-1 overflow-y-auto overscroll-contain">{hits.map(n=><button key={n.id} type="button" data-search-tie={n.id} onClick={()=>locate(n)} className={control(false)}>{n.id} · {playerLabel(n,'A',names)} — {playerLabel(n,'B',names)}</button>)}</div></div>}
+    <div className={expanded?"min-w-0 space-y-4":"hidden min-w-0 space-y-4 lg:block"} data-desktop-stack>
+      {panorama&&<p className="text-xs text-slate-400">Перетягуйте фон або використовуйте стрілки · Ctrl+коліщатко — масштаб (де доступний) · Shift+коліщатко — горизонтальний рух.</p>}
+      {BRACKETS.map(b=>{
+        if(panorama&&b!=='G'){
+          const {half,mirror,zoom}=views[b];
+          return <PanoramicBracket key={`${b}:${half}:${mirror}`} bracket={b} {...{nodes,names,emblems,matches,open,expanded,half,mirror,zoom}} onView={patch=>updateView(b,patch)} onZoom={z=>updateView(b,{zoom:z})} jump={jump} onJump={id=>{if(b!=='L'||(mirror&&half!=='all'))updateView(b,{zoom:Math.max(.85,zoom??.85)});setJump(id);}}/>;
+        }
+        return <DesktopBracket key={b} bracket={b} {...{nodes,names,emblems,matches,open,expanded}}/>;
+      })}
     </div>
-    <div className={expanded?"flex min-h-0 flex-1 flex-col gap-2":"hidden space-y-4 lg:block"}>
-      <div className="flex shrink-0 flex-wrap gap-2" role="group" aria-label="Вигляд сітки на ПК">{(['all',...BRACKETS] as const).filter(b=>(!expanded&&!panorama)||b!=='all').map(b=><button key={b} type="button" aria-pressed={shownDesktop===b} onClick={()=>switchDesktop(b)} className={control(shownDesktop===b)}>{b==='all'?'Обидві сітки':HEADINGS[b]}</button>)}</div>
-      {panorama&&shownDesktop!=='G'&&<div className="flex shrink-0 flex-wrap gap-1.5" role="group" aria-label="Частини сітки">
-        {mirror&&(['left','all','right'] as const).map(h=><button key={h} type="button" data-bracket-half={h} aria-pressed={half===h} onClick={()=>{setHalf(h);setZoom(null);}} className={control(half===h)}>{halfLabel[h]}</button>)}
-        <button type="button" data-bracket-layout aria-pressed={mirror} onClick={()=>{setMirror(!mirror);setHalf('all');setZoom(null);}} className={control(false)}>{mirror?'Звичайний вигляд':'Дзеркальний вигляд'}</button>
-      </div>}
-      {BRACKETS.filter(b=>shownDesktop==='all'||shownDesktop===b).map(b=>panorama&&b!=='G'?<PanoramicBracket key={`${b}:${half}:${mirror}`} bracket={b} {...{nodes,names,emblems,matches,open,expanded,half,mirror,zoom}} onZoom={setZoom} jump={jump} onJump={id=>{if(b!=='L'||(mirror&&half!=='all'))setZoom(Math.max(.85,zoom??.85));setJump(id);}}/>:<DesktopBracket key={b} bracket={b} {...{nodes,names,emblems,matches,open,expanded}}/>)}
-    </div>
-    <div className={expanded?"hidden":"min-w-0 space-y-3 lg:hidden"} data-mobile-bracket={mobile}>
-      <div className="grid grid-cols-2 gap-1.5" role="group" aria-label="Вибір сітки">{BRACKETS.map(b=><button key={b} type="button" data-mobile-tab={b} aria-pressed={mobile===b} onClick={()=>{setMobile(b);setRound(1)}} className={`${control(mobile===b)} ${b==='G'?'col-span-2':''}`}>{HEADINGS[b]}</button>)}</div>
-      <div className="flex items-center gap-2"><button type="button" aria-label="Попередній раунд" disabled={round===1} onClick={()=>setRound(round-1)} className={`${control(false)} disabled:opacity-30`}>‹</button><select aria-label="Раунд" value={round} onChange={e=>setRound(Number(e.target.value))} className="min-w-0 flex-1 rounded-lg border border-white/15 bg-[#0a182b] p-2 text-xs font-bold text-sky-200">{mobileRounds.map((_,i)=><option key={i} value={i+1}>{roundLabel(mobile,i+1)}</option>)}</select><button type="button" aria-label="Наступний раунд" disabled={round===mobileRounds.length} onClick={()=>setRound(round+1)} className={`${control(false)} disabled:opacity-30`}>›</button></div>
-      <p className="text-xs text-slate-400">Пар: {mobileRounds[round-1].length}</p>
-      <div className="grid gap-2">{mobileRounds[round-1].map(node=><TieCard key={node.id} {...{node,names,emblems,open}} highlight={matches.has(node.id)}/>)}</div>
+    <div className={expanded?"hidden":"min-w-0 space-y-5 lg:hidden"} data-mobile-stack>
+      {BRACKETS.map(b=>{
+        const rounds=getRounds(nodes,b),round=mobileRounds[b];
+        return <section key={b} data-mobile-bracket={b} className="min-w-0 space-y-2">
+          <div className="flex items-center justify-between gap-2"><h3 className="text-base font-black">{HEADINGS[b]}</h3><span className="text-xs text-slate-400">Пар: {rounds[round-1].length}</span></div>
+          <div className="flex items-center gap-1"><button type="button" aria-label="Попередній раунд" disabled={round===1} onClick={()=>updateRound(b,round-1)} className={`${control(false)} disabled:opacity-30`}>‹</button><select aria-label="Раунд" value={round} onChange={e=>updateRound(b,Number(e.target.value))} className="min-w-0 flex-1 rounded-md border border-white/15 bg-[#0a182b] p-1.5 text-xs font-bold text-sky-200">{rounds.map((_,i)=><option key={i} value={i+1}>{roundLabel(b,i+1)}</option>)}</select><button type="button" aria-label="Наступний раунд" disabled={round===rounds.length} onClick={()=>updateRound(b,round+1)} className={`${control(false)} disabled:opacity-30`}>›</button></div>
+          <div className="grid gap-2">{rounds[round-1].map(node=><TieCard key={node.id} {...{node,names,emblems,open}} highlight={matches.has(node.id)}/>)}</div>
+        </section>;
+      })}
     </div>
     <dialog ref={dialog} aria-labelledby={titleId} onClose={()=>setSelectedId(null)} className="m-auto max-h-[90dvh] w-[calc(100%_-_1.5rem)] max-w-lg overflow-y-auto rounded-xl border border-sky-800/70 bg-[#0a182b] p-3 text-slate-50 shadow-2xl backdrop:bg-black/75 sm:p-5">
       <div className="flex items-center justify-between gap-2"><h3 id={titleId} className="text-lg font-black">Деталі протистояння</h3><button type="button" onClick={()=>dialog.current?.close()} className={control(false)}>Закрити</button></div>
