@@ -71,7 +71,7 @@ export default function PublicDiscordLogin({ adminReturnTo, adminState }: {
         {adminReturnTo && <p className="mt-4 text-xs leading-relaxed text-white/60">На iPhone відкривайте сайт і завершуйте вхід в одному браузері Safari, не вбудованому браузері Discord.</p>}
         <div className="mt-5 space-y-2 rounded-xl border border-white/10 bg-white/[0.04] p-3 text-left text-xs leading-5 text-white/80">
           <p>Під час входу Iron League отримує дані профілю Discord та може автоматично отримати електронну адресу. Вона не відображається публічно та не використовується для рекламних розсилок.</p>
-          <p>Перед входом ознайомтеся з <a href="/privacy" className="font-semibold text-blue-200 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2">політикою конфіденційності</a>. Реєстрація — від 13 років з урахуванням вимог Discord і законодавства; до 18 років потрібна згода батьків або законних представників.</p>
+          <p>Перед входом ознайомтеся з <a href="/terms" className="font-semibold text-blue-200 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2">умовами користування</a> та <a href="/privacy" className="font-semibold text-blue-200 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2">політикою конфіденційності</a>. Реєстрація — від 13 років з урахуванням вимог Discord і законодавства; до 18 років потрібна згода батьків або законних представників.</p>
         </div>
         <button type="button" disabled={busy} onClick={() => void login()}
           className="mt-6 w-full rounded-xl bg-blue-600 px-4 py-3 font-bold text-white disabled:opacity-50">

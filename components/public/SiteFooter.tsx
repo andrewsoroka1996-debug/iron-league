@@ -77,9 +77,14 @@ export default function SiteFooter() {
 
         {/* COPYRIGHT */}
         <div className="mt-3 border-t border-white/10 pt-3 sm:mt-6 sm:pt-5">
-          <Link href="/privacy" className="mb-2 inline-flex min-h-10 items-center text-xs font-medium text-blue-300 underline underline-offset-4 hover:text-blue-200 focus-visible:outline-2 focus-visible:outline-offset-2 sm:text-sm">
-            Політика конфіденційності
-          </Link>
+          <div className="mb-2 flex flex-wrap gap-x-5 gap-y-1">
+            <Link href="/terms" className="inline-flex min-h-10 items-center text-xs font-medium text-blue-300 underline underline-offset-4 hover:text-blue-200 focus-visible:outline-2 focus-visible:outline-offset-2 sm:text-sm">
+              Умови користування
+            </Link>
+            <Link href="/privacy" className="inline-flex min-h-10 items-center text-xs font-medium text-blue-300 underline underline-offset-4 hover:text-blue-200 focus-visible:outline-2 focus-visible:outline-offset-2 sm:text-sm">
+              Політика конфіденційності
+            </Link>
+          </div>
           <p className="text-[11px] text-white/70 sm:text-xs">
             © {new Date().getFullYear()} Iron League.
             All rights reserved.

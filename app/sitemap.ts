@@ -18,6 +18,7 @@ const SITE_URL = "https://ironleague.com.ua";
 const staticRoutes = [
   "/",
   "/privacy",
+  "/terms",
 
   // Дивізіони
   "/divisions",

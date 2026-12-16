@@ -61,13 +61,18 @@ test('13B2 all 14 policy sections have unique reachable anchors and labeled head
 
 test('13B2 policy contains confirmed scope, minors, backup caveat and individual deletion requests', () => {
   const body = text(policy().default());
-  for (const pattern of [/електронну адресу/, /eu-central-1/, /Vercel Web Analytics/, /приблизно за сім днів/, /від 13 років/, /до 18 років/, /згодою батьків/, /автоматичного видалення через особистий кабінет наразі немає/, /Збереження спортивної історії саме по собі не є підставою/]) assert.match(body, pattern);
+  for (const pattern of [/електронну адресу/, /eu-central-1/, /Vercel Web Analytics/, /приблизно за сім днів/, /від 13 років/, /до 18 років/, /згодою батьків/, /самостійно видалити обліковий запис через налаштування особистого кабінету/, /Редакція 1\.1/, /адміністративними повноваженнями/, /Дані, отримані від Discord, підлягають оперативному видаленню/, /Збереження спортивної історії саме по собі не є підставою/]) assert.match(body, pattern);
 });
 
 test('13B2 shared footer link is rendered outside responsive-hidden navigation', () => {
   const footer = load('components/public/SiteFooter.tsx', {...common, 'next/image': 'Image'}).default();
   const all = nodes(footer), links = all.filter(n => n.props.href === '/privacy');
   assert.equal(links.length, 1);
+  const terms = all.filter(n => n.props.href === '/terms');
+  assert.equal(terms.length, 1);
+  assert.equal(text(terms[0]), 'Умови користування');
+  assert.doesNotMatch(terms[0].props.className, /\bhidden\b/);
+  assert.ok(!nodes(all.find(n => n.type === 'nav')).includes(terms[0]));
   assert.equal(text(links[0]), 'Політика конфіденційності');
   assert.doesNotMatch(links[0].props.className, /\bhidden\b/);
   assert.ok(!nodes(all.find(n => n.type === 'nav')).includes(links[0]));
@@ -85,6 +90,8 @@ test('13B2 login notice precedes OAuth button for player and admin without invok
     const tree = client(props), all = nodes(tree);
     const index = all.findIndex(n => n.props.href === '/privacy');
     assert.ok(index >= 0 && index < all.findIndex(n => n.type === 'button'));
+    const termsIndex = all.findIndex(n => n.props.href === '/terms');
+    assert.ok(termsIndex >= 0 && termsIndex < all.findIndex(n => n.type === 'button'));
     assert.match(text(tree), /електронну адресу/);
     assert.match(text(tree), /до 18 років потрібна згода/);
     assert.equal(all.filter(n => n.type === 'input').length, 0);
@@ -95,5 +102,44 @@ test('13B2 login notice precedes OAuth button for player and admin without invok
 
 test('13B2 public policy is discoverable in sitemap and outside private proxy matcher', () => {
   assert.match(read('app/sitemap.ts'), /const staticRoutes = \[[\s\S]*?"\/privacy"/);
+  assert.match(read('app/sitemap.ts'), /const staticRoutes = \[[\s\S]*?"\/terms"/);
   assert.match(read('proxy.ts'), /matcher: \['\/account', '\/admin\/:path\*'\]/);
+});
+
+
+const termsPage = () => load('app/terms/page.tsx', {...common,
+  '../../components/public/SiteHeader': 'Header', '../../components/public/SiteFooter': 'Footer',
+});
+
+test('16B terms are public and self-contained, with canonical metadata and shared layout', () => {
+  const mod = termsPage(), all = nodes(mod.default());
+  assert.equal(mod.metadata.alternates.canonical, '/terms');
+  for (const type of ['main', 'h1', 'Header', 'Footer']) assert.equal(all.filter(n => n.type === type).length, 1);
+  assert.doesNotMatch(read('app/terms/page.tsx'), /['"]use client['"]|\bnotFound\(|\bredirect\(|process\.env|\bfetch\(/);
+  assert.match(text(mod.default()), /Редакція 1\.0/);
+  assert.ok(all.some(n => n.props.href === '/privacy'));
+  assert.ok(all.some(n => n.props.href === 'https://t.me/andrew_sm_ef'));
+});
+
+test('16B all ten approved terms sections have unique reachable anchors and accessible headings', () => {
+  const all = nodes(termsPage().default());
+  const sections = all.filter(n => n.type === 'section');
+  const ids = sections.map(n => n.props.id);
+  assert.deepEqual(ids, ['general', 'use', 'account', 'competitions', 'results', 'materials', 'administration', 'deletion', 'availability', 'final']);
+  assert.deepEqual(all.filter(n => n.type === 'a' && n.props.href.startsWith('#')).map(n => n.props.href.slice(1)), ids);
+  for (const section of sections) {
+    assert.ok(nodes(section).some(n => n.type === 'h2' && n.props.id === section.props['aria-labelledby']));
+    assert.match(section.props.className, /scroll-mt-28/);
+  }
+});
+
+test('16B terms retain agreed sports, minors, integrity, access and erasure rules', () => {
+  const body = text(termsPage().default());
+  for (const pattern of [/від 13 років/, /до 18 років/, /згодою батьків/, /не є офіційним представником KONAMI/, /регламентом відповідного змагання/, /фальсифікувати результати/, /перегляду відповідного рішення/, /не означає автоматичного припинення участі/, /не призводить до видалення облікового запису Discord/]) assert.match(body, pattern);
+});
+
+test('16B privacy no longer claims self-service deletion is unavailable and preserves history and backups', () => {
+  const body = text(policy().default());
+  assert.doesNotMatch(body, /автоматичного видалення через особистий кабінет наразі немає/);
+  for (const pattern of [/після додаткового підтвердження особи через Discord/, /адміністративними повноваженнями/, /зображення ігрового профілю та складу команди/, /Ігровий нікнейм, емблема, спортивна історія/, /приблизно за сім днів/, /Збереження спортивної історії саме по собі не є підставою/]) assert.match(body, pattern);
 });
