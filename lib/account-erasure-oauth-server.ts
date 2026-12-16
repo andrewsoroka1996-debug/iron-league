@@ -88,6 +88,16 @@ export async function callbackErasure(request:NextRequest){
    const response=redirect('verified','pilot');clearIsolated(request,response);original.applyAuthCookies(response);return response;
   }
   if(!verified)return fail();
+  // Same-account, independently verified LIVE erasure re-authentication.
+  // Never deliver this isolated session with a legacy email grant. If renewal
+  // is needed, the original cabinet session survives and erasure can restart.
+  if(mode==='live'&&process.env.VERCEL_ENV==='production'&&process.env.IRON_LEAGUE_PHASE18_ORDINARY_ENABLED==='true'){
+   const authUser=await client.client.auth.getUser(exchange.data.session.access_token);
+   if(authUser.error||!authUser.data.user||authUser.data.user.id!==before.userId)return fail();
+   const {runPhase18OrdinaryTransition}=await import('./phase18-ordinary-transition-server');
+   const transition=await runPhase18OrdinaryTransition(client.client,authUser.data.user,exchange.data.session,before.discordId);
+   if(transition==='renew')return fail();
+  }
   const response=redirect('verified');original.applyAuthCookies(response);client.apply(response);
   response.cookies.set(erasureCookie,verified,{...opts,maxAge:Math.max(0,Math.floor((state.issuedAt+300000-Date.now())/1000))});return response;
  }catch{return fail();}

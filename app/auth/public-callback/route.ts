@@ -75,8 +75,21 @@ export async function GET(request: NextRequest) {
     // Do not deliver newly issued cookies for a blocked or unverifiable account.
     const access = await client.rpc("il_account_erasure_self_access_v1");
     if (access.error || access.data !== true) return failure;
+    // General and Agassi flags are independent. A real administrator never
+    // enters the general transition, regardless of the requested return path.
+    if (process.env.VERCEL_ENV === "production" && process.env.IRON_LEAGUE_PHASE18_ORDINARY_ENABLED === "true") {
+      if (!adminDiscordIdentityAllowed(discordId, process.env.IRON_LEAGUE_PLAYER_ADMIN_DISCORD_IDS)) {
+        const { runPhase18OrdinaryTransition } = await import("../../../lib/phase18-ordinary-transition-server");
+        const transition = await runPhase18OrdinaryTransition(client, user, exchange?.session, discordId);
+        if (transition === "renew") {
+          // A non-admin cannot use an admin return hint to bypass minimization.
+          failure.headers.set("Location", `${PUBLIC_ORIGIN}/auth/discord?oauth=renew`);
+          failure.headers.set("Referrer-Policy", "no-referrer");
+          return failure;
+        }
+      }
     // Independent, default-off, exact Agassi pilot. Never intercept admin routing.
-    if (!adminTarget && process.env.VERCEL_ENV === "production" && process.env.IRON_LEAGUE_PHASE18_AGASSI_ENABLED === "true") {
+    } else if (!adminTarget && process.env.VERCEL_ENV === "production" && process.env.IRON_LEAGUE_PHASE18_AGASSI_ENABLED === "true") {
       const { runPhase18AgassiTransition } = await import("../../../lib/phase18-agassi-transition-server");
       const transition = await runPhase18AgassiTransition(client, user, exchange?.session, discordId);
       if (transition === "renew") {
