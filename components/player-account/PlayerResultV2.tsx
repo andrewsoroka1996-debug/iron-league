@@ -1,11 +1,11 @@
 'use client';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useRef,useState,type ClipboardEvent} from 'react';
 import PlayerEmblem from '../PlayerEmblem';
 import type {CabinetGame} from '../../lib/player-cabinet-season.mjs';
 import type {ResultDraft,ResultReceipt,ResultSnapshot} from '../../lib/player-result-request-v2.mjs';
 import {parseResultDraft,resultCardKey,resultSnapshotMatches,validResultReason,RESULT_COMMENT_MAX_LENGTH,resultUuid,RESULT_STATE_LABELS,type OwnerResultCommand} from '../../lib/player-result-v2-contract.mjs';
 
-import {prepareResultEvidenceFile as prepareFile} from '../../lib/result-evidence-browser';
+import {prepareResultEvidenceFile as prepareFile,readResultEvidencePaste} from '../../lib/result-evidence-browser';
 const button='min-h-11 rounded-md border border-blue-400/40 px-3 py-2 text-sm font-semibold text-blue-200 disabled:opacity-50';
 const field='block w-full min-w-0 rounded-md border border-white/15 bg-[#0a1a2b] p-2 text-white';
 const primary='inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-blue-400/50 bg-blue-600 px-3 py-2 text-sm font-bold text-white transition hover:bg-blue-500 disabled:border-white/10 disabled:bg-white/5 disabled:text-slate-400 disabled:opacity-70';
@@ -54,6 +54,32 @@ export default function PlayerResultV2({games,playerId,nickname,emblems}:{games:
  }
  const update=(key:string,patch:Partial<Editor>)=>setEditors(old=>({...old,[key]:{...(old[key]??blank()),...patch}}));
  async function locked(run:()=>Promise<void>){if(active.current)return;active.current=true;setBusy(true);try{await run();}finally{active.current=false;setBusy(false);}}
+ function canChooseEvidence(key:string){
+  const e=editors[key],t=e?.target;
+  return opened&&visibleKey===key&&!busy&&!active.current&&!!t&&!t.busy&&(!t.pending||!!t.previousId)&&!e.without;
+ }
+ function chooseEvidence(key:string,file:File){
+  if(!canChooseEvidence(key))return;
+  void locked(async()=>{
+   update(key,{file:null,note:'Готуємо скриншот…'});
+   try{
+    const ready=await prepareFile(file);
+    update(key,{file:ready,note:`Підготовлено ${(ready.size/1024).toFixed(0)} КіБ${ready!==file?' · локально оптимізовано':''}. Переконайтеся, що рахунок на зображенні читабельний.`});
+   }catch(error){update(key,{file:null,note:error instanceof Error?error.message:'Не вдалося підготувати файл.'});}
+  });
+ }
+ function pasteEvidence(ev:ClipboardEvent<HTMLDialogElement>){
+  const key=visibleKey;
+  if(!key||!canChooseEvidence(key)||ev.defaultPrevented)return;
+  // Preserve ordinary text paste, including rich clipboard content in text fields.
+  if((ev.target as Element).closest?.('textarea, input:not([type="file"]):not([type="checkbox"]), [contenteditable="true"]')&&ev.clipboardData.types.includes('text/plain'))return;
+  const pasted=readResultEvidencePaste(ev.clipboardData);
+  if(pasted.kind==='none')return;
+  ev.preventDefault();
+  if(pasted.kind==='multiple'){update(key,{note:'Вставляйте один скриншот за раз.'});return;}
+  if(pasted.kind==='unavailable'){update(key,{note:'Не вдалося прочитати скриншот. Оберіть файл вручну.'});return;}
+  chooseEvidence(key,pasted.file);
+ }
  async function load(game:CabinetGame){
   const key=resultCardKey(game);if(!key)return;
   update(key,{...blank(),note:'Перевіряємо стан матчу…'});
@@ -82,7 +108,7 @@ export default function PlayerResultV2({games,playerId,nickname,emblems}:{games:
  if(!eligible.length)return null;
  return <div className="w-full min-w-0 space-y-2">
   <button ref={triggerRef} type="button" className={`${button} w-full text-left sm:w-auto`} aria-haspopup="dialog" aria-expanded={opened} disabled={busy} onClick={()=>{if(opened)return;setSelectedKey(resultCardKey(eligible[0]));setOpened(true);void locked(async()=>{for(const game of eligible)await load(game);});}}>{eligible.length===2?'Подати результати / перевірити статус':'Подати результат / перевірити статус'} <span aria-hidden="true" className="ml-1">↗</span></button>
-  {opened&&<dialog ref={dialogRef} aria-label="Подання результатів" onCancel={ev=>{ev.preventDefault();close();}} className="fixed inset-0 m-0 h-dvh max-h-dvh w-full max-w-none overflow-y-auto overscroll-contain border-0 bg-[#0a1525] p-0 text-white backdrop:bg-black/75 sm:m-auto sm:h-auto sm:max-h-[90dvh] sm:w-[calc(100%_-_2rem)] sm:max-w-[34rem] sm:rounded-2xl sm:border sm:border-blue-400/30">
+  {opened&&<dialog ref={dialogRef} aria-label="Подання результатів" onPaste={pasteEvidence} onCancel={ev=>{ev.preventDefault();close();}} className="fixed inset-0 m-0 h-dvh max-h-dvh w-full max-w-none overflow-y-auto overscroll-contain border-0 bg-[#0a1525] p-0 text-white backdrop:bg-black/75 sm:m-auto sm:h-auto sm:max-h-[90dvh] sm:w-[calc(100%_-_2rem)] sm:max-w-[34rem] sm:rounded-2xl sm:border sm:border-blue-400/30">
    <div className="sticky top-0 z-10 space-y-2 border-b border-white/10 bg-[#0a1525] p-3 sm:p-4">
     <div className="flex items-center justify-between gap-2"><h4 className="text-lg font-bold text-white">Подання результатів</h4><button type="button" className={button} disabled={busy} onClick={close}>Закрити</button></div>
     <p className="break-words text-xs text-blue-200">{eligible[0].competitionLabel}{eligible[0].tieLabel?` · ${eligible[0].tieLabel}`:''}</p>
@@ -117,8 +143,8 @@ export default function PlayerResultV2({games,playerId,nickname,emblems}:{games:
       {e.without?<label className="block min-w-0 space-y-1 text-sm"><span className="font-semibold">Причина відсутності доказу</span><textarea className={`${field} text-base sm:text-sm`} maxLength={1000} rows={3} value={e.reason} disabled={busy} onChange={ev=>update(key,{reason:ev.target.value})}/></label>:<div className="min-w-0 space-y-2">
        <label className="relative flex min-h-16 min-w-0 items-center justify-center gap-2 rounded-lg border border-dashed border-blue-400/40 bg-blue-400/5 p-3 text-center text-blue-200 focus-within:ring-2 focus-within:ring-blue-300 hover:bg-blue-400/10">
         <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" className="shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 17 5-5 4 4 4-5 5 6"/></svg>
-        <span className="min-w-0"><span className="block text-sm font-bold">{e.file?'Замінити скриншот':'Додати скриншот'}</span><span className="mt-1 block text-xs text-slate-400">PNG, JPG, WebP · до 20 МіБ</span></span>
-        <input aria-label={e.file?'Замінити скриншот':'Вибрати скриншот'} type="file" className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={ev=>{const file=ev.target.files?.[0];ev.target.value='';update(key,{file:null});if(file)void locked(async()=>{try{const ready=await prepareFile(file);update(key,{file:ready,note:`Підготовлено ${(ready.size/1024).toFixed(0)} КіБ${ready!==file?' · локально оптимізовано':''}. Переконайтеся, що рахунок на зображенні читабельний.`});}catch(error){update(key,{file:null,note:error instanceof Error?error.message:'Не вдалося підготувати файл.'});}});}}/>
+        <span className="min-w-0"><span className="block text-sm font-bold">{e.file?'Замінити скриншот':'Додати скриншот'}</span><span className="mt-1 block text-xs text-slate-400">PNG, JPG, WebP · до 20 МіБ</span><span className="mt-1 block text-xs text-blue-200">Або вставте скриншот: Ctrl+V / ⌘V</span></span>
+        <input aria-label={e.file?'Замінити скриншот':'Вибрати скриншот'} type="file" className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={ev=>{const file=ev.target.files?.[0];ev.target.value='';if(file)chooseEvidence(key,file);}}/>
        </label>
        <p className="text-[11px] text-slate-400">Файл понад 3 МіБ готується локально перед поданням.</p>
        {e.file&&<PreparedEvidence file={e.file}/>}

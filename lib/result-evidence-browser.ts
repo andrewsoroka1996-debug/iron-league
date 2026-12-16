@@ -15,3 +15,15 @@ export async function prepareResultEvidenceFile(file:File){
   return new File([blob],'result.webp',{type:'image/webp'});
  }finally{image.close();}
 }
+
+// Use only the browser's user-initiated paste event, never read the clipboard in the background.
+export type ResultEvidencePaste = {kind:'image';file:File}|{kind:'none'}|{kind:'multiple'}|{kind:'unavailable'};
+export function readResultEvidencePaste(data:Pick<DataTransfer,'items'|'files'>):ResultEvidencePaste {
+ const items=Array.from(data.items).filter(item=>item.kind==='file'&&item.type.startsWith('image/'));
+ const files=Array.from(data.files).filter(file=>file.type.startsWith('image/'));
+ // The same image can be present in both lists; do not count it twice.
+ if(items.length>1||files.length>1)return {kind:'multiple'};
+ const file=items[0]?.getAsFile()??files[0];
+ if(file)return {kind:'image',file};
+ return {kind:items.length?'unavailable':'none'};
+}
