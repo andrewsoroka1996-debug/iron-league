@@ -111,6 +111,7 @@ export default function AuthTestClient() {
         provider: "discord",
         options: {
           redirectTo: `${LOCAL_ORIGIN}/auth/callback`,
+          queryParams: { scope: "identify" },
         },
       });
 

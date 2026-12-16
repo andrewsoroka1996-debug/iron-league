@@ -32,7 +32,7 @@ export default function DiscordPilotClient({ verifiedName }: { verifiedName: str
     try {
       const { error } = await client().auth.signInWithOAuth({
         provider: "discord",
-        options: { redirectTo: `${ORIGIN}/auth/callback`, scopes: "identify email" },
+        options: { redirectTo: `${ORIGIN}/auth/callback`, queryParams: { scope: "identify" } },
       });
       if (error) throw error;
     } catch {

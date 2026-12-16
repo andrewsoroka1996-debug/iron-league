@@ -53,7 +53,7 @@ export async function startErasure(request:NextRequest){
   const actor=await actorOf(original.client,undefined,mode);const now=Date.now();
   const start=beginErasureOAuth(process.env,actor,proofKey(mode),now,mode);if(!start)return json(403,{status:'denied'});
   const client=isolated(request,start.storageKey,now);
-  const oauth=await client.client.auth.signInWithOAuth({provider:'discord',options:{redirectTo:start.redirectTo,scopes:'identify',queryParams:{prompt:'consent'},skipBrowserRedirect:true}});
+  const oauth=await client.client.auth.signInWithOAuth({provider:'discord',options:{redirectTo:start.redirectTo,queryParams:{scope:'identify',prompt:'consent'},skipBrowserRedirect:true}});
   const url=!oauth.error&&erasureAuthorizeUrl(oauth.data.url);if(!url)return json(503,{status:'unavailable'});
   const response=json(200,{status:'redirect',url});clearIsolated(request,response);
   original.applyAuthCookies(response);client.apply(response);response.cookies.set(erasureCookie,start.cookie,{...opts,maxAge:300});return response;
