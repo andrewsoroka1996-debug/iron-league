@@ -65,7 +65,7 @@ export async function GET(request: NextRequest) {
     },
   });
   try {
-    const { error } = await client.auth.exchangeCodeForSession(code);
+    const { data: exchange, error } = await client.auth.exchangeCodeForSession(code);
     if (error) return failure;
     const { data: { user }, error: userError } = await client.auth.getUser();
     if (userError || !user) return failure;
@@ -75,6 +75,17 @@ export async function GET(request: NextRequest) {
     // Do not deliver newly issued cookies for a blocked or unverifiable account.
     const access = await client.rpc("il_account_erasure_self_access_v1");
     if (access.error || access.data !== true) return failure;
+    // Independent, default-off, exact Agassi pilot. Never intercept admin routing.
+    if (!adminTarget && process.env.VERCEL_ENV === "production" && process.env.IRON_LEAGUE_PHASE18_AGASSI_ENABLED === "true") {
+      const { runPhase18AgassiTransition } = await import("../../../lib/phase18-agassi-transition-server");
+      const transition = await runPhase18AgassiTransition(client, user, exchange?.session, discordId);
+      if (transition === "renew") {
+        // Do not forward any cookies from the discarded exchange.
+        failure.headers.set("Location", `${PUBLIC_ORIGIN}/auth/discord?oauth=renew`);
+        failure.headers.set("Referrer-Policy", "no-referrer");
+        return failure;
+      }
+    }
     if (adminTarget) {
       // Re-check allowlist here for routing only; the destination independently authorizes.
       const destination = adminDiscordIdentityAllowed(discordId, process.env.IRON_LEAGUE_PLAYER_ADMIN_DISCORD_IDS)

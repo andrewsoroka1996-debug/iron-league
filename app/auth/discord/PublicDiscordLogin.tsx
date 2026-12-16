@@ -28,10 +28,13 @@ export default function PublicDiscordLogin({ adminReturnTo, adminState }: {
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("oauth") === "error") {
+    const state = new URLSearchParams(window.location.search).get("oauth");
+    if (state === "error") {
       setMessage("Не вдалося завершити Discord-вхід. Спробуйте ще раз.");
+    } else if (state === "renew" && !adminReturnTo) {
+      setMessage("Попередній дозвіл Discord відкликано. Натисніть «Продовжити з Discord» ще раз, щоб увійти без дозволу на email.");
     }
-  }, []);
+  }, [adminReturnTo]);
 
   async function login() {
     if (busy) return;
