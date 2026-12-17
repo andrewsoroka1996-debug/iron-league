@@ -89,6 +89,7 @@ const routes = [
     "GET",
     "public-read"
   ],
+  ["interseason-dq", "POST", "discord-password"],
   [
     "interseason-publish",
     "POST",
@@ -258,7 +259,7 @@ test('old 512 and 1024 limits remain; legacy limit 4096 fails closed', () => {
   }
   for (const bad of [0,-1,NaN,Infinity,1.5]) assert.equal(compareAdminPassword('a','a',bad),false);
 });
-test('all 47 admin routes retain 70 exported methods and use only the shared password verifier', () => {
+test('all 48 admin routes retain 71 exported methods and use only the shared password verifier', () => {
   assert.deepEqual(readdirSync('app/api/admin').filter(name=>existsSync(`app/api/admin/${name}/route.ts`)).sort(),routes.map(r=>r[0]));
   let total=0;
   for(const [name,methods,kind] of routes){
@@ -270,7 +271,7 @@ test('all 47 admin routes retain 70 exported methods and use only the shared pas
     if(kind==='password'||kind==='discord-password') assert.match(s,/adminPasswordMatches/,name);
     if(kind==='public-read') assert.deepEqual(actual,['GET'],name);
   }
-  assert.equal(total,70);
+  assert.equal(total,71);
 });
 test('server-only wrapper owns secret access, account handlers delegate with existing cap', () => {
   const wrapper=read('lib/admin-password-server.ts');assert.match(wrapper,/import "server-only"/);assert.match(wrapper,/compareAdminPassword\(candidate, process\.env\.ADMIN_PASSWORD, maxLength\)/);

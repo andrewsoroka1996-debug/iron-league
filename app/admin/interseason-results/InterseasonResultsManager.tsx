@@ -3,6 +3,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import PlayerEmblem from '../../../components/PlayerEmblem';
 import { canApproveInterseasonGame, filterInterseasonAdminNodes, makeInterseasonAdminCommand, type AdminNode, type AdminView } from '../../../lib/interseason-admin-view.mjs';
+import DQControl from './DQControl';
+import type { DQRequest } from '../../../lib/interseason-disqualification-plan.mjs';
 import InterseasonRevertControl, { type RevertApply } from './InterseasonRevertControl';
 import InterseasonReplacementControl from './InterseasonReplacementControl';
 import type { ReplacementRequest } from '../../../lib/interseason-replacement-plan.mjs';
@@ -16,7 +18,7 @@ type ReadResponse = {events:EventItem[]; view:AdminView|null; emblems:Record<str
 type ResultRequest = ReturnType<typeof makeInterseasonAdminCommand>;
 const control = 'min-w-0 rounded-xl border border-white/15 bg-[#0b1729] px-3 py-2 text-sm text-white disabled:opacity-50';
 const button = 'rounded-xl border border-blue-400/30 bg-blue-500/10 px-4 py-2 text-sm font-bold text-blue-200 hover:bg-blue-500/20 disabled:cursor-not-allowed disabled:opacity-40';
-const labels:Record<string,string> = {ready:'Доступне', 'in-progress':'Частково зіграно', complete:'Завершено', waiting:'Очікує суперників', bye:'Автопрохід', empty:'Без матчу', 'tie-break-required':'Потрібне виправлення рахунку', conditional:'За потреби', 'not-needed':'Не проводиться'};
+const labels:Record<string,string> = {disqualified:'Дискваліфіковано',ready:'Доступне', 'in-progress':'Частково зіграно', complete:'Завершено', waiting:'Очікує суперників', bye:'Автопрохід', empty:'Без матчу', 'tie-break-required':'Потрібне виправлення рахунку', conditional:'За потреби', 'not-needed':'Не проводиться'};
 const nameOf = (view:AdminView,id:string|null) => id ? view.names[id] ?? id : '—';
 async function fetchView(slug:string,signal?:AbortSignal):Promise<ReadResponse> {
   const url = '/api/admin/interseason-results-view' + (slug ? `?slug=${encodeURIComponent(slug)}` : '');
@@ -68,7 +70,7 @@ function ScoreEditor({view,node,busy,onSave}:{view:AdminView;node:AdminNode;busy
     <p className="text-xs text-slate-400">Офіційний рахунок останнього матчу включає золотий гол, якщо він знадобився. Окремий матч не додається.</p>
   </fieldset>;
 }
-function TieCard({view,node,emblems,busy,editorEpoch,onSave,onRevert}:{view:AdminView;node:AdminNode;emblems:Record<string,string>;busy:boolean;editorEpoch:number;onSave:ScoreSave;onRevert?:RevertApply}) {
+function TieCard({view,node,emblems,busy,editorEpoch,onSave,onRevert,onDQ}:{onDQ?:(body:DQRequest,password:string)=>Promise<void>;view:AdminView;node:AdminNode;emblems:Record<string,string>;busy:boolean;editorEpoch:number;onSave:ScoreSave;onRevert?:RevertApply}) {
   const [expanded,setExpanded]=useState(false);
   const editable=node.matches.some(g=>canApproveInterseasonGame(view,node,g));
   return <article data-il-tie={node.id} className="min-w-0 space-y-3 self-start rounded-2xl border border-blue-400/20 bg-[#0b1729] p-3 sm:p-4">
@@ -79,11 +81,12 @@ function TieCard({view,node,emblems,busy,editorEpoch,onSave,onRevert}:{view:Admi
     {node.winnerId&&<p className="text-center text-xs font-bold text-emerald-300">{node.status==='bye'?'Автопрохід':'Переможець'}: {nameOf(view,node.winnerId)}</p>}
     {node.status==='tie-break-required'&&<p className="rounded-lg bg-amber-400/10 p-2 text-xs text-amber-200">Виявлено нічийний підсумок. Скасуйте результат останнього матчу і внесіть офіційний рахунок із золотим голом.</p>}
     {node.matches.map(g=><div key={g.leg_number} className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 rounded-lg bg-[#07101d] px-2 py-2 text-xs"><span className="min-w-0 break-all text-right">{nameOf(view,g.player_a_id)}</span><span className="text-center"><span className="block text-[10px] text-slate-400">Матч {g.leg_number}</span><b className={g.status==='approved'?'text-emerald-300':'text-slate-400'}>{g.goals_a??'–'} : {g.goals_b??'–'}</b></span><span className="min-w-0 break-all">{nameOf(view,g.player_b_id)}</span></div>)}
-    {node.matches.length>0&&(editable||onRevert&&node.matches.some(g=>g.status==='approved')&&view.status==='active')&&<button type="button" aria-expanded={expanded} disabled={busy} className={`${button} min-h-11 w-full`} onClick={()=>setExpanded(v=>!v)}>{expanded?'Згорнути':editable?'Внести результат':'Дії з результатами'}</button>}
-    {expanded&&<div key={`${view.revision}:${editorEpoch}`} className="space-y-2"><ScoreEditor view={view} node={node} busy={busy} onSave={onSave}/>{onRevert&&node.matches.filter(g=>g.status==='approved').map(g=><div key={g.leg_number} className="rounded-lg border border-white/10 p-2"><p className="text-xs text-slate-300">Матч {g.leg_number}: {g.goals_a}:{g.goals_b}</p><InterseasonRevertControl view={view} game={g} busy={busy} onApply={onRevert}/></div>)}</div>}
+    {onDQ&&<DQControl key={view.revision} view={view} node={node} busy={busy} onApply={onDQ}/>}
+    {node.status!=='disqualified'&&node.matches.length>0&&(editable||onRevert&&node.matches.some(g=>g.status==='approved')&&view.status==='active')&&<button type="button" aria-expanded={expanded} disabled={busy} className={`${button} min-h-11 w-full`} onClick={()=>setExpanded(v=>!v)}>{expanded?'Згорнути':editable?'Внести результат':'Дії з результатами'}</button>}
+    {node.status!=='disqualified'&&expanded&&<div key={`${view.revision}:${editorEpoch}`} className="space-y-2"><ScoreEditor view={view} node={node} busy={busy} onSave={onSave}/>{onRevert&&node.matches.filter(g=>g.status==='approved').map(g=><div key={g.leg_number} className="rounded-lg border border-white/10 p-2"><p className="text-xs text-slate-300">Матч {g.leg_number}: {g.goals_a}:{g.goals_b}</p><InterseasonRevertControl view={view} game={g} busy={busy} onApply={onRevert}/></div>)}</div>}
   </article>;
 }
-export default function InterseasonResultsManager({revertEnabled,replacementEnabled}:{revertEnabled:boolean;replacementEnabled:boolean}) {
+export default function InterseasonResultsManager({dqAllowed,revertEnabled,replacementEnabled}:{dqAllowed:boolean;revertEnabled:boolean;replacementEnabled:boolean}) {
   const [data,setData]=useState<ReadResponse|null>(null); const [slug,setSlug]=useState('');
   const [editorEpoch,setEditorEpoch]=useState(0);
   const [busy,setBusy]=useState(true); const lock=useRef(true);
@@ -110,10 +113,11 @@ export default function InterseasonResultsManager({revertEnabled,replacementEnab
     setEditorEpoch(v=>v+1);accept(next);
   }
   useLayoutEffect(()=>{const saved=anchor.current;anchor.current=null;if(!saved)return;const el=Array.from(document.querySelectorAll<HTMLElement>('[data-il-tie]')).find(e=>e.dataset.ilTie===saved.id);if(el)window.scrollBy(0,el.getBoundingClientRect().top-saved.top);},[data]);
-  async function write(body:ResultRequest|RevertRequest|ReplacementRequest,password:string) {
+  async function write(body:ResultRequest|RevertRequest|ReplacementRequest|DQRequest,password:string) {
+    const dq=body.command.kind==='double-disqualify'||body.command.kind==='undo-double-disqualification';
     const reverting=body.command.kind==='revert-game';
     const replacing=body.command.kind==='replace-player';
-    const response=await fetch(replacing?'/api/admin/interseason-replace':reverting?'/api/admin/interseason-revert':'/api/admin/interseason-results',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,password})});
+    const response=await fetch(dq?'/api/admin/interseason-dq':replacing?'/api/admin/interseason-replace':reverting?'/api/admin/interseason-revert':'/api/admin/interseason-results',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,password})});
     const result=await response.json();
     if(!response.ok||result.success!==true)throw new Error(typeof result.error==='string'?result.error:'Не вдалося підтвердити результат');
     return result.revision;
@@ -123,13 +127,14 @@ export default function InterseasonResultsManager({revertEnabled,replacementEnab
     catch {setData(null);setError(confirmed?'Операцію підтверджено сервером, але стан не оновлено. Натисніть «Оновити».':'Не вдалося перевірити актуальний стан. Запис заблоковано до оновлення.');}
     finally{lock.current=false;setBusy(false);}
   }
-  async function save(body:ResultRequest|RevertRequest|ReplacementRequest,password:string) {
+  async function save(body:ResultRequest|RevertRequest|ReplacementRequest|DQRequest,password:string) {
+    const dq=body.command.kind==='double-disqualify'||body.command.kind==='undo-double-disqualification';
     const reverting=body.command.kind==='revert-game';
     const replacing=body.command.kind==='replace-player';
-    if(reverting&&!revertEnabled||replacing&&!replacementEnabled)return;
+    if(dq&&!dqAllowed||reverting&&!revertEnabled||replacing&&!replacementEnabled)return;
     if(lock.current)return;lock.current=true;setBusy(true);setError('');setMessage('');
     let confirmed=false;
-    try {await write(body,password);confirmed=true;setMessage(replacing?'Учасника замінено.':reverting?'Результат скасовано.':'Результат підтверджено.');}
+    try {await write(body,password);confirmed=true;setMessage(dq?'Зміни дискваліфікації збережено.':replacing?'Учасника замінено.':reverting?'Результат скасовано.':'Результат підтверджено.');}
     catch(e){setError(`${e instanceof Error?e.message:'Помилка запиту'}. Стан буде перевірено повторно; автоматичного повтору запису немає.`);}
     finally {await verifyAfterWrite(body.slug,confirmed);}
   }
@@ -154,13 +159,13 @@ export default function InterseasonResultsManager({revertEnabled,replacementEnab
       <div className="sticky top-0 z-10 space-y-1 bg-[#030711]" aria-live="polite">{busy&&<p role="status" className="rounded-lg bg-[#0b1729] p-2 text-sm text-blue-200">Обробка запиту…</p>}{(message||error)&&<div className="flex items-start gap-2 rounded-lg border border-white/10 bg-[#0b1729] p-2"><div className="min-w-0 flex-1 space-y-1">{message&&<p role="status" className="text-sm text-emerald-300">{message}</p>}{error&&<p role="alert" className="break-words text-sm text-amber-200">{error}</p>}</div><button type="button" aria-label="Закрити повідомлення" className="min-h-11 min-w-11 text-slate-300" disabled={busy} onClick={()=>{setMessage('');setError('');}}>×</button></div>}</div>
       {!busy&&data&&!data.events.length&&<p className="rounded-xl border border-white/10 p-4 text-slate-300">Опублікованих міжсезонних турнірів ще немає.</p>}
       {view&&<><div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-xl font-black">{view.title}</h2><span className="text-xs text-slate-400">Версія {view.revision} · {view.status==='completed'?'Завершено':'Триває'}</span></div>
-        {view.status==='completed'&&<p className="text-sm font-bold text-amber-300">Чемпіон: {nameOf(view,view.championId)} · Фіналіст: {nameOf(view,view.finalistId)}. Редагування заблоковано.</p>}
+        {view.status==='completed'&&<p className="text-sm font-bold text-amber-300">{view.championId?'Чемпіон — '+nameOf(view,view.championId)+(view.finalistId?' · Фіналіст — '+nameOf(view,view.finalistId):' · Без фіналіста'):'Без переможця'}. Внесення рахунків закрито.</p>}
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{[['Підтверджено матчів',view.counts.approved],['Доступно матчів',view.counts.scheduled],['Очікують пар',view.counts.waiting],['Потрібне виправлення',view.counts.unresolved]].map(([label,count])=><div key={label} className="rounded-xl border border-white/10 bg-[#0b1729] p-3"><p className="text-xs text-slate-400">{label}</p><p className="text-2xl font-black">{count}</p></div>)}</div>
         {replacementEnabled&&<div className="rounded-xl border border-white/10 p-2"><button type="button" className={`${button} min-h-11 w-full sm:w-auto`} aria-expanded={replacementOpen} disabled={busy} onClick={()=>setReplacementOpen(v=>!v)}>{replacementOpen?'Згорнути заміну':'Заміна учасника'}</button>{replacementOpen&&<InterseasonReplacementControl key={`${view.slug}:${view.revision}:${editorEpoch}`} view={view} busy={busy} onApply={save}/>}</div>}
         <fieldset disabled={busy} className="grid min-w-0 grid-cols-2 gap-2 lg:grid-cols-4"><label className="text-xs text-slate-300">Сітка<select className={`${control} mt-1 w-full`} value={bracket} onChange={e=>{setBracket(e.target.value);setRound('');}}><option value="">Усі сітки</option><option value="U">Верхня</option><option value="L">Нижня</option><option value="G">Гранд-фінал</option></select></label><label className="text-xs text-slate-300">Раунд<select className={`${control} mt-1 w-full`} value={round} onChange={e=>setRound(e.target.value)}><option value="">Усі раунди</option>{rounds.map(r=><option key={r} value={r}>{r}</option>)}</select></label><label className="text-xs text-slate-300">Статус<select className={`${control} mt-1 w-full`} value={status} onChange={e=>setStatus(e.target.value)}><option value="">Усі статуси</option><option value="open">Доступні та частково зіграні</option>{Object.entries(labels).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label><label className="col-span-2 text-xs text-slate-300 lg:col-span-1">Пошук гравця або пари<input className={`${control} mt-1 w-full`} value={query} maxLength={128} onChange={e=>setQuery(e.target.value)} placeholder="Нік або U1-2"/></label></fieldset>
         <p className="text-xs text-slate-400">Протистоянь: {nodes.length}. Порядок гравців у другому матчі зворотний; вводьте рахунок відповідно до підписів.</p>
         {!nodes.length&&<p className="text-sm text-slate-300">За вибраними фільтрами протистоянь немає.</p>}
-        <div className="grid items-start gap-3 xl:grid-cols-2" key={view.slug}>{nodes.map(node=><TieCard key={node.id} view={view} node={node} emblems={data?.emblems??{}} busy={busy} editorEpoch={editorEpoch} onSave={saveScores} onRevert={revertEnabled?save:undefined}/>)}</div>
+        <div className="grid items-start gap-3 xl:grid-cols-2" key={view.slug}>{nodes.map(node=><TieCard key={node.id} view={view} node={node} emblems={data?.emblems??{}} busy={busy} editorEpoch={editorEpoch} onDQ={dqAllowed&&view.slug==='iron-cup-ukraine'?save:undefined} onSave={saveScores} onRevert={revertEnabled?save:undefined}/>)}</div>
       </>}
     </section></main>;
 }

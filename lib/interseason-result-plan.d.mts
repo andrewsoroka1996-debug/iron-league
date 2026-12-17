@@ -17,7 +17,7 @@ export function planInterseasonResult(snapshot: InterseasonResultSnapshot, comma
   gameUpdate: InterseasonGame | null;
   tieUpdate: { tie_key: string; tie_break_winner_player_id: string } | null;
   newGames: InterseasonGame[];
-  completion: { champion_player_id: string; finalist_player_id: string } | null;
+  completion: { champion_player_id: string | null; finalist_player_id: string | null } | null;
 };
 
 export const OFFICIAL_DRAW_ERROR: string;

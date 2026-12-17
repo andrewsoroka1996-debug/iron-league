@@ -1,3 +1,4 @@
+import { dqEnabled } from '../../../lib/interseason-disqualification-plan.mjs';
 import AdminWorkspace from "../../../components/admin/AdminWorkspace";
 import { requireAdminPage } from "../../../lib/admin-access-page-server";
 import { notFound } from 'next/navigation';
@@ -14,5 +15,5 @@ export default async function InterseasonResultsPage() {
   // No local or preview bypass, no test data, no privileged reads before authorization.
   if (!interseasonResultsEnabled(process.env)) notFound();
   await requireAdminPage(true, "/admin/interseason-results");
-  return <AdminWorkspace current="interseason"><InterseasonResultsManager revertEnabled={interseasonRevertEnabled(process.env)} replacementEnabled={interseasonReplacementEnabled(process.env)} /></AdminWorkspace>;
+  return <AdminWorkspace current="interseason"><InterseasonResultsManager dqAllowed={dqEnabled(process.env)} revertEnabled={interseasonRevertEnabled(process.env)} replacementEnabled={interseasonReplacementEnabled(process.env)} /></AdminWorkspace>;
 }

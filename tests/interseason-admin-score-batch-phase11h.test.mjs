@@ -61,7 +61,7 @@ function renderHarness(){
  assert.equal(output.diagnostics?.filter(d=>d.category===ts.DiagnosticCategory.Error).length,0);
  const calls=[],states=[];let si=0;const jsx=(type,props,key)=>({type,props,key});
  const react={useState(initial){const i=si++;if(!(i in states))states[i]=typeof initial==='function'?initial():initial;return [states[i],v=>{states[i]=typeof v==='function'?v(states[i]):v;}];},useRef:v=>({current:v}),useEffect(){},useLayoutEffect(){}};
- const modules={'react':react,'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:'fragment'},'../../../components/PlayerEmblem':'Emblem','../../../lib/interseason-admin-view.mjs':adminView,'../../../lib/interseason-result-plan.mjs':resultPlan,'../../../lib/interseason-admin-score-batch.mjs':batch,'./InterseasonRevertControl':'Revert','./InterseasonReplacementControl':'Replace'};
+ const modules={'./DQControl':'DQ','react':react,'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:'fragment'},'../../../components/PlayerEmblem':'Emblem','../../../lib/interseason-admin-view.mjs':adminView,'../../../lib/interseason-result-plan.mjs':resultPlan,'../../../lib/interseason-admin-score-batch.mjs':batch,'./InterseasonRevertControl':'Revert','./InterseasonReplacementControl':'Replace'};
  const cjs={exports:{}};runInNewContext(output.outputText,{module:cjs,exports:cjs.exports,require:n=>{assert.ok(Object.hasOwn(modules,n),n);return modules[n];},window:{confirm:()=>true}});
  const props={view:h.view,node:h.node,busy:false,emblems:{},editorEpoch:0,onSave:async(...args)=>{calls.push(args);},onRevert:async()=>{}};
  const render=(component='ScoreEditor')=>{si=0;return cjs.exports[component](props);};

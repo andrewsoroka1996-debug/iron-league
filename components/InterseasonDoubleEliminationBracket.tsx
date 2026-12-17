@@ -14,12 +14,13 @@ const BRACKETS: Bracket[] = ['U','L','G'];
 const HEADINGS: Record<Bracket,string> = {U:'Верхня сітка',L:'Нижня сітка',G:'Гранд-фінал'};
 const ROUND_COUNTS = {U:6,L:10,G:2};
 const SLOT = 124, CARD = 108, GUTTER = 28, COL = 210;
-const statusLabels: Record<string,string> = {complete:'Завершено',ready:'Матч доступний',bye:'Автопрохід',empty:'Без матчу','in-progress':'В процесі','tie-break-required':'Рахунок потребує виправлення',conditional:'За потреби','not-needed':'Не проводиться',waiting:'Очікує суперників'};
+const statusLabels: Record<string,string> = {disqualified:'Дискваліфіковано',complete:'Завершено',ready:'Матч доступний',bye:'Автопрохід',empty:'Без матчу','in-progress':'В процесі','tie-break-required':'Рахунок потребує виправлення',conditional:'За потреби','not-needed':'Не проводиться',waiting:'Очікує суперників'};
 function roundLabel(b:Bracket,r:number){
   if(b==='G')return r===1?'Гранд-фінал':'Bracket Reset';
   return `${b}${r} · ${r===ROUND_COUNTS[b]?'Фінал':`Раунд ${r}`}`;
 }
 function sourceLabel(source:PublishedNode['sourceA']){
+  if(source.vacant)return 'Без учасника · '+source.tieId;
   if(source.kind==='seed')return 'Жеребкування';
   if(source.kind==='empty')return 'BYE';
   return `${source.kind==='loser'?'Програв':'Переможець'} ${source.tieId??'—'}`;
@@ -261,7 +262,8 @@ export default function InterseasonDoubleEliminationBracket({nodes,names,emblems
           {(['A','B'] as const).map(side=>{const id=side==='A'?selected.playerA:selected.playerB,source=side==='A'?selected.sourceA:selected.sourceB,score=side==='A'?selected.aggregateA:selected.aggregateB;return <div key={side} className="py-1"><div className={`flex items-center gap-2 ${id&&id===selected.winnerId?'font-black text-emerald-300':'text-slate-200'}`}>{id&&<PlayerTableEmblem size="compact" src={emblems[id]}/>}<div className="min-w-0 flex-1 break-words text-sm">{id&&!preview?<Link href={`/players/${id}`} className="hover:underline">{playerLabel(selected,side,names)}</Link>:playerLabel(selected,side,names)}</div><strong className="tabular-nums">{score??'—'}</strong></div><p className="text-[11px] text-slate-400">{sourceLabel(source)}</p></div>;})}
         </div>
         {selectedGames.map(g=>{const proof=(evidenceByTie[selected.id]??[]).find(e=>g.status==='approved'&&e.card.a===g.player_a_id&&e.card.b===g.player_b_id&&e.card.goalsA===g.goals_a&&e.card.goalsB===g.goals_b&&e.label===`Матч ${g.leg_number}`);return <div key={g.leg_number} data-game={`${g.tie_key}:${g.leg_number}`} className="space-y-2 rounded-lg border border-white/10 bg-white/[0.025] p-2.5"><p className="text-xs text-slate-400">Матч {g.leg_number} · {g.status==='approved'?'Завершено':'Заплановано'}</p><div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 text-xs sm:text-sm"><span className="break-words text-sky-200">{names[g.player_a_id]??g.player_a_id}</span><strong className="whitespace-nowrap tabular-nums">{g.status==='approved'?`${g.goals_a} : ${g.goals_b}`:'—'}</strong><span className="break-words text-right text-sky-200">{names[g.player_b_id]??g.player_b_id}</span></div>{proof&&!preview&&<PublicMatchEvidence {...proof}><span className="block rounded-lg border border-sky-900/70 px-2 py-2 text-xs font-semibold text-sky-300">Переглянути скриншот (за наявності) ↗</span></PublicMatchEvidence>}</div>;})}
-        {!selectedGames.length&&<p className="text-xs text-slate-400">{['bye','empty','not-needed'].includes(selected.status)?'Матчі не проводяться.':selected.status==='conditional'?'Повторний фінал лише в разі перемоги учасника нижньої сітки у першому гранд-фіналі.':selected.status==='ready'?'Результати ще не внесені.':'Ігри з’являться після визначення учасників.'}</p>}
+        {selected.status==='disqualified'&&<p className="text-xs text-red-200">Обох учасників дискваліфіковано. Затверджені результати збережено.</p>}
+        {selected.status!=='disqualified'&&!selectedGames.length&&<p className="text-xs text-slate-400">{['bye','empty','not-needed'].includes(selected.status)?'Матчі не проводяться.':selected.status==='conditional'?'Повторний фінал лише в разі перемоги учасника нижньої сітки у першому гранд-фіналі.':selected.status==='ready'?'Результати ще не внесені.':'Ігри з’являться після визначення учасників.'}</p>}
       </div>}
     </dialog>
   </div>;

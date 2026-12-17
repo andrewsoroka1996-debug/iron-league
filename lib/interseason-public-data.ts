@@ -7,7 +7,7 @@ export type PublicEvent = {
   id: string; slug: string; title: string; kind: string;
   participant_count: number | null; status: string;
   champion_player_id: string | null; finalist_player_id: string | null;
-  created_at: string; revision?: number;
+  created_at: string; revision?: number; dq_outcome?: boolean;
 };
 export type PublicParticipant = { player_id: string; display_name_snapshot: string | null };
 export type PublicTie = {
@@ -15,6 +15,7 @@ export type PublicTie = {
   legs_required: number; special: string | null;
   source_a_kind: string; source_a_player_id: string | null; source_a_tie_key: string | null;
   source_b_kind: string; source_b_player_id: string | null; source_b_tie_key: string | null;
+  disqualified_player_a_id?: string | null; disqualified_player_b_id?: string | null;
   tie_break_winner_player_id: string | null;
 };
 export type PublicGame = {

@@ -11,8 +11,8 @@ export type PublishedNode = {
   loserId: string | null;
   aggregateA: number | null;
   aggregateB: number | null;
-  sourceA: { kind: string; playerId?: string; tieId?: string };
-  sourceB: { kind: string; playerId?: string; tieId?: string };
+  sourceA: { kind: string; playerId?: string; tieId?: string; vacant?: boolean };
+  sourceB: { kind: string; playerId?: string; tieId?: string; vacant?: boolean };
   special: string | null;
 };
 export function preparePublishedInterseasonView(

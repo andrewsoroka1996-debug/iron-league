@@ -67,6 +67,7 @@ export default async function InterseasonTournamentPage({ params }: Params) {
             <span className="rounded-lg bg-white/10 px-3 py-2">{tournament.status === 'completed' ? 'Завершено' : 'Триває'}</span>
             <span className="rounded-lg bg-white/10 px-3 py-2">Два шанси до вибування</span>
           </div>
+          {view.finished && !view.finalistId && <p className="mt-4 font-bold text-amber-200">{view.championId ? 'Чемпіон — '+view.names[view.championId]+'. Фіналіста немає.' : 'Турнір завершено без переможця.'}</p>}
           {view.finished && view.championId && view.finalistId && <div className="mt-5 grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-4 text-amber-100"><p className="text-xs font-bold uppercase tracking-wider">🏆 Чемпіон</p><p className="mt-2 break-words text-xl font-black">{view.names[view.championId] ?? view.championId}</p></div>
             <div className="rounded-xl border border-slate-400/30 bg-slate-400/10 px-4 py-4 text-slate-100"><p className="text-xs font-bold uppercase tracking-wider">Фіналіст · 2 місце</p><p className="mt-2 break-words text-xl font-black">{view.names[view.finalistId] ?? view.finalistId}</p></div>

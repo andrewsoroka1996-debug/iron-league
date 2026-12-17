@@ -80,7 +80,7 @@ test('UI confirmation uses existing POST only, no optimistic writes or browser p
   const ui=src('app/admin/interseason-results/InterseasonResultsManager.tsx');
   assert.match(ui,/window.confirm/);assert.match(ui,/setPassword\(''\)/);assert.match(ui,/if\(lock.current\)return;lock.current=true/);
   assert.equal((ui.match(/method:'POST'/g)||[]).length,1);
-  assert.match(ui,/fetch\(replacing\?'\/api\/admin\/interseason-replace':reverting\?'\/api\/admin\/interseason-revert':'\/api\/admin\/interseason-results'/);assert.match(ui,/finally \{await verifyAfterWrite\(body.slug,confirmed\);\}/);assert.match(ui,/finally \{await verifyAfterWrite\(current.slug,confirmed>0\);\}/);assert.match(ui,/await fetchView\(slug\)[\s\S]*?catch \{setData\(null\)/);
+  assert.match(ui,/fetch\(dq\?'\/api\/admin\/interseason-dq':replacing\?'\/api\/admin\/interseason-replace':reverting\?'\/api\/admin\/interseason-revert':'\/api\/admin\/interseason-results'/);assert.match(ui,/finally \{await verifyAfterWrite\(body.slug,confirmed\);\}/);assert.match(ui,/finally \{await verifyAfterWrite\(current.slug,confirmed>0\);\}/);assert.match(ui,/await fetchView\(slug\)[\s\S]*?catch \{setData\(null\)/);
   assert.doesNotMatch(ui,/localStorage|sessionStorage|indexedDB|supabaseAdmin|resolve-tie/);
   assert.match(src('app/admin/interseason-draw-preview/page.tsx'),/interseasonResultsEnabled\(process.env\) &&/);
 });
