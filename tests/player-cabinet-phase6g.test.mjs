@@ -53,7 +53,7 @@ test('6G actual mobile disclosure exposes results and settings, selects section,
 const row=(o={})=>({id:'a',season:4,competition:'division',division:1,stage:null,group_name:null,round:1,leg:null,participant_type:'player',home_id:'p1',away_id:'p2',home_goals:null,away_goals:null,status:'scheduled',series_id:null,series_home_id:null,series_away_id:null,is_tiebreak:false,...o});
 const games=season.projectSeasonGames([row({status:'finished',home_goals:3,away_goals:1}),row({id:'b'}),row({id:'c',status:'closed_unplayed'})],'p1',4);
 const common={nickname:'Andrew_SM',profileHref:'/players/p1',playerId:'p1',interseason:{kind:'ready',events:[]},seasonal:{kind:'ready',season:4,games},teams:{coop:{kind:'ready',membership:null,games:[]},association:{kind:'ready',membership:null}},images:{kind:'not-ready'}};
-const stubs=['PlayerCabinetWorkspace','PlayerCabinetMatches','PlayerCabinetTeams','PlayerCabinetEvents','PlayerCabinetImages','PlayerCabinetProgress','PublicDiscordSignOut'];
+const stubs=['PlayerCabinetWorkspace','PlayerCabinetMatches','PlayerCabinetTeams','PlayerCabinetEvents','PlayerCabinetImages','PlayerCabinetProgress','PublicDiscordSignOut','UniversalCabinetRequests'];
 const home=component('PlayerCabinetHome',{'react/jsx-runtime':runtime,'next/link':'Link',...Object.fromEntries(stubs.map(n=>[n,n])),'player-cabinet-progress.mjs':progress,'player-cabinet-season.mjs':season,'player-cabinet-events.mjs':events,'PlayerResultV2':{PlayerResultHistoryV2:'PlayerResultHistoryV2'},'PlayerCabinetHistory':{HistoricalOverview:'HistoricalOverview',HistoryTabs:'HistoryTabs',HistoricalTournaments:'HistoricalTournaments'}});
 test('10B.7 overview derives real counts and results panel is separate from official games',()=>{
  const t=home(common);assert.equal(t.type,'PlayerCabinetWorkspace');const p=t.props.panels;assert.deepEqual(Object.keys(p),ids);assert.deepEqual(nodes(p.overview).filter(n=>n.type==='article').slice(0,4).map(n=>text(n)),['Заплановано 1','Зіграно 1','Закрито без гри 1','Прогрес 66,7%']);assert.equal(p.matches.props.games.length,3);assert.equal(nodes(p.results).filter(n=>n.type==='PlayerCabinetMatches'||n.type==='HistoryTabs'||n.type==='PlayerResultHistoryV2').length,0);assert.match(text(p.results),/Подання результатів наразі недоступне/);assert.equal(nodes(p.tournaments).filter(n=>n.type==='PlayerCabinetTeams').length,1);assert.equal(nodes(p.settings).filter(n=>n.type==='PublicDiscordSignOut').length,1);assert.equal(nodes(p.profile).filter(n=>n.type==='PlayerCabinetImages').length,0);
@@ -115,4 +115,15 @@ test('14I actual settings notify workspace only on successful completed response
   function render(){i=0;const tree=renderComponent();first=false;while(effects.length)effects.shift()();return tree;}
   render();let tree=render();nodes(tree).find(n=>n.type==='input').props.onChange({target:{value:'ВИДАЛИТИ'}});tree=render();const button=nodes(tree).find(n=>n.type==='button');assert.equal(button.props.disabled,false);button.props.onClick();await new Promise(resolve=>setImmediate(resolve));tree=render();assert.equal(notified,expected);assert.equal(requests,1);if(!expected)assert.doesNotMatch(text(tree),/Акаунт видалено/);
  }
+});
+
+
+test('U3 R2 actual cabinet mounts new blocks only on explicit server gate, never in preview',()=>{
+ const inactive=home(common).props.panels;assert.equal(nodes(inactive.matches).filter(n=>n.type==='UniversalCabinetRequests').length,0);
+ const active=home({...common,universalSubmissionsEnabled:true}).props.panels;
+ assert.equal(nodes(active.matches).find(n=>n.type==='UniversalCabinetRequests').props.mode,'matches');
+ assert.equal(nodes(active.results).find(n=>n.type==='UniversalCabinetRequests').props.mode,'history');
+ const preview=home({...common,universalSubmissionsEnabled:true,preview:true}).props.panels;
+ assert.equal(nodes(preview.matches).filter(n=>n.type==='UniversalCabinetRequests').length,0);
+ assert.equal(nodes(preview.results).filter(n=>n.type==='UniversalCabinetRequests').length,0);
 });

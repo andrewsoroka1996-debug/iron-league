@@ -2,6 +2,7 @@
 import {useState,useRef} from 'react';
 import Link from 'next/link';
 import OfficialStagePanel from './OfficialStagePanel';
+import OrganizationRequestsPanel from './OrganizationRequestsPanel';
 import ConstructorEditor from '../admin/universal-constructor/ConstructorEditor';
 import {ACTIVITIES,type Activity,type OrgStatus,type OrganizationCommand} from '../../lib/universal-organization.mjs';
 
@@ -22,7 +23,7 @@ async function command<T>(cmd:OrganizationCommand):Promise<{result:T;catalog?:Pl
  if(!res.ok||!data.result)throw new Error(typeof data.error==='string'?data.error:'Операцію не підтверджено');
  return data;
 }
-export default function OrganizationConsole({publishEnabled,resultsEnabled}:{publishEnabled:boolean;resultsEnabled:boolean}){
+export default function OrganizationConsole({publishEnabled,resultsEnabled,submissionsEnabled=false}:{publishEnabled:boolean;resultsEnabled:boolean;submissionsEnabled?:boolean}){
  const [list,setList]=useState<List|null>(null),[detail,setDetail]=useState<Detail|null>(null),[catalog,setCatalog]=useState<Player[]>([]);
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const lock=useRef(false);
@@ -102,6 +103,7 @@ export default function OrganizationConsole({publishEnabled,resultsEnabled}:{pub
     {members.has(p.id)?<div className="flex items-center gap-2"><select aria-label={'Активність: '+p.nickname} disabled={!allowed||busy} value={members.get(p.id)} className={field} onChange={e=>void mutate({op:'roster_set',orgId:detail.id,revision:detail.revision,playerId:p.id,activity:e.target.value as Activity},'Змінити активність?')}>{ACTIVITIES.map(a=><option key={a} value={a}>{activities[a]}</option>)}</select>{allowed&&<button className="text-red-300" disabled={busy} onClick={()=>mutate({op:'roster_remove',orgId:detail.id,revision:detail.revision,playerId:p.id},'Вилучити лише з робочого списку? Історія та картка залишаться.')}>Вилучити</button>}</div>:allowed&&<button className={button} disabled={busy} onClick={()=>mutate({op:'roster_set',orgId:detail.id,revision:detail.revision,playerId:p.id,activity:'active'},'Додати гравця до бази?')}>Додати</button>}</div>)}</div>
    {detail.roster.filter(p=>!catalog.some(c=>c.id===p.playerId)).map(p=><p className="text-amber-200" key={p.playerId}>Картка недоступна: {p.playerId}</p>)}
   </section>
+  {submissionsEnabled&&allowed&&<OrganizationRequestsPanel key={detail.id} orgId={detail.id} tournaments={detail.tournaments}/>}
   <section className={panel}><h2 className="text-lg font-semibold">Турніри</h2>{allowed&&<button className={button} disabled={busy} onClick={()=>setConstructor('new')}>Створити турнір</button>}
    {!publishEnabled&&<p className="text-amber-200">Публікація вимкнена.</p>}
    {detail.tournaments.map(t=><div key={t.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-il-border py-2"><span>{t.title}</span>{allowed&&['published','completed'].includes(t.status)&&<button className={button} disabled={busy} onClick={()=>void run(async()=>{const r=await command<Context>({op:'context',orgId:detail.id,tournamentId:t.id});setContext(r.result);setOfficialStage(null);setSources([]);})}>Етапи</button>}</div>)}

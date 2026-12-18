@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import PublicDiscordSignOut from './PublicDiscordSignOut';
 import PlayerCabinetMatches from './PlayerCabinetMatches';
+import UniversalCabinetRequests from './UniversalCabinetRequests';
 import PlayerCabinetTeams from './PlayerCabinetTeams';
 import PlayerCabinetEvents from './PlayerCabinetEvents';
 import PlayerCabinetImages from './PlayerCabinetImages';
@@ -48,11 +49,11 @@ function InterseasonCards({items}:{items:CabinetEvent[]}) {
 }
 
 /** Owner-verified workspace; reuse loaded data, real actions and existing feature gates. */
-export default function PlayerCabinetHome({ nickname, profileHref, interseason, seasonal, teams, playerId, images, history, preview=false, resultsEnabled=false, interseasonSubmissionEnabled=false, resultEmblems, erasureSettings }: {
-  nickname: string; profileHref: string; interseason: CabinetInterseason; seasonal: CabinetSeason; teams: CabinetTeams; playerId:string; images:CabinetImages; history?:CabinetHistory; preview?:boolean; resultsEnabled?:boolean; interseasonSubmissionEnabled?:boolean; resultEmblems?:Readonly<Record<string,string>>; erasureSettings?:ReactNode;
+export default function PlayerCabinetHome({ nickname, profileHref, interseason, seasonal, teams, playerId, images, history, preview=false, resultsEnabled=false, interseasonSubmissionEnabled=false, universalSubmissionsEnabled=false, resultEmblems, erasureSettings }: {
+  nickname: string; profileHref: string; interseason: CabinetInterseason; seasonal: CabinetSeason; teams: CabinetTeams; playerId:string; images:CabinetImages; history?:CabinetHistory; preview?:boolean; resultsEnabled?:boolean; interseasonSubmissionEnabled?:boolean; universalSubmissionsEnabled?:boolean; resultEmblems?:Readonly<Record<string,string>>; erasureSettings?:ReactNode;
 }) {
   // A visual preview cannot mount any private actions even if a caller passes a true flag.
-  if(preview){resultsEnabled=false;interseasonSubmissionEnabled=false;}
+  if(preview){resultsEnabled=false;interseasonSubmissionEnabled=false;universalSubmissionsEnabled=false;}
   const games = combineCabinetGames(seasonal,interseason);
   const digest = cabinetEventDigest(games,Date.now());
   const progress=calendarProgress(games);
@@ -61,6 +62,7 @@ export default function PlayerCabinetHome({ nickname, profileHref, interseason, 
   const partial=seasonal.kind !== 'ready' || interseason.kind !== 'ready';
   const unavailable=<section className="rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5"><p role="status" className="text-sm text-amber-200">Дані особистих матчів ще не підключено або вони тимчасово недоступні.</p></section>;
   const currentMatches=hasGames?<PlayerCabinetMatches games={games} partial={seasonal.kind !== 'ready' || interseason.kind !== 'ready'} resultPlayerId={resultsEnabled?playerId:undefined} ownerPlayerId={playerId} nickname={nickname} interseasonSubmissionEnabled={interseasonSubmissionEnabled} resultEmblems={resultEmblems} />:unavailable;
+  const matchesPanel=history?<HistoryTabs history={history} current={games} currentPartial={partial&&!preview} preferHistory={preview||(hasGames&&games.length===0)}>{currentMatches}</HistoryTabs>:currentMatches;
   const currentResults=<>
     <section className="space-y-2 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-4 sm:p-5">
       <h3 className="text-xl font-black">Подання результатів</h3>
@@ -69,6 +71,7 @@ export default function PlayerCabinetHome({ nickname, profileHref, interseason, 
       <a href="#cabinet-section-matches" className="inline-flex min-h-11 items-center text-sm font-semibold text-blue-300">Перейти до моїх матчів →</a>
     </section>
     {resultsEnabled?<><PlayerResultHistoryV2 playerId={playerId}/></>:<section className="rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-4 sm:p-5"><h3 className="text-lg font-bold">Мої заявки та історія версій</h3><p className="mt-2 text-sm text-slate-300">{preview?'У локальному перегляді приватні заявки не завантажуються.':'Подання результатів наразі недоступне.'}</p></section>}
+    {universalSubmissionsEnabled&&<UniversalCabinetRequests mode="history" playerId={playerId}/>}
   </>;
   const emblemUrl=images.kind==='ready'?images.slots.find(s=>s.slot==='emblem')?.url:null;
   const activeEvents=interseason.kind==='ready'?interseason.events.filter(event=>event.eventStatus==='active'):[];
@@ -99,7 +102,7 @@ export default function PlayerCabinetHome({ nickname, profileHref, interseason, 
         <a href="#cabinet-section-tournaments" className="inline-flex min-h-11 items-center text-sm font-semibold text-blue-300">Усі мої турніри та командні змагання →</a>
       </section>
     </>,
-    matches:history?<HistoryTabs history={history} current={games} currentPartial={partial&&!preview} preferHistory={preview||(hasGames&&games.length===0)}>{currentMatches}</HistoryTabs>:currentMatches,
+    matches:universalSubmissionsEnabled?<>{matchesPanel}<UniversalCabinetRequests mode="matches" playerId={playerId}/></>:matchesPanel,
     tournaments:<>
         <section className="space-y-4 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5">
           <h2 className="text-xl font-bold">Поточні міжсезонні турніри</h2>

@@ -1,4 +1,5 @@
 import {resultV2Enabled} from '../../lib/player-result-v2-gate';
+import {submissionsEnabled} from '../../lib/universal-requests.mjs';
 import {interseasonResultsEnabled} from '../../lib/interseason-result-contract.mjs';
 import {combineCabinetGames} from '../../lib/player-cabinet-season.mjs';
 import Link from "next/link";
@@ -136,7 +137,7 @@ export default async function PlayerAccountHomePage() {
         resultEmblems = Object.fromEntries([...ids].filter(id => Object.hasOwn(publicUrls,id) && typeof publicUrls[id] === 'string').map(id => [id,publicUrls[id]]));
       } catch { /* Initials are the fallback. No result state depends on emblems. */ }
     }
-    return <PlayerCabinetHome erasureSettings={accountErasureDeploymentReady()&&state.erasureEligible?<AccountErasureSettings/>:accountErasureOAuthPilotReady()&&erasureOAuthPilotDiscordAllowed(process.env,state.discordId)?<AccountErasureOAuthPilot/>:null} resultEmblems={resultEmblems} nickname={state.nickname} profileHref={state.href} interseason={interseason} seasonal={seasonal} teams={teams} playerId={state.playerId} images={images} history={history} resultsEnabled={resultV2Enabled(process.env)} interseasonSubmissionEnabled={interseasonResultsEnabled(process.env)} />;
+    return <PlayerCabinetHome erasureSettings={accountErasureDeploymentReady()&&state.erasureEligible?<AccountErasureSettings/>:accountErasureOAuthPilotReady()&&erasureOAuthPilotDiscordAllowed(process.env,state.discordId)?<AccountErasureOAuthPilot/>:null} resultEmblems={resultEmblems} nickname={state.nickname} profileHref={state.href} interseason={interseason} seasonal={seasonal} teams={teams} playerId={state.playerId} images={images} history={history} resultsEnabled={resultV2Enabled(process.env)} universalSubmissionsEnabled={submissionsEnabled(process.env)} interseasonSubmissionEnabled={interseasonResultsEnabled(process.env)} />;
   }
   const newApplicationsAvailable = profileApplicationsEnabled();
   const existingApplicationsAvailable = existingPlayerApplicationsEnabled(
