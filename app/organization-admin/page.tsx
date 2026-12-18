@@ -1,0 +1,12 @@
+import type {Metadata} from 'next';
+import {notFound} from 'next/navigation';
+import {orgEnabled,orgPublishEnabled} from '../../lib/universal-organization.mjs';
+import OrganizationConsole from './OrganizationConsole';
+export const dynamic='force-dynamic';
+export const metadata:Metadata={title:'Керування організаціями — Iron League',robots:{index:false,follow:false}};
+// No private data is serialized in this shell: every request below verifies
+// the Discord session and exact organization scope. No old /admin privilege.
+export default function Page(){
+ if(!orgEnabled(process.env))notFound();
+ return <OrganizationConsole publishEnabled={orgPublishEnabled(process.env)}/>;
+}
