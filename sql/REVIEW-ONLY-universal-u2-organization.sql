@@ -13,7 +13,7 @@ BEGIN
  OR (SELECT count(*) FROM pg_constraint c JOIN pg_namespace ns ON ns.oid=c.connamespace WHERE ns.nspname='il_universal' AND c.contype='f')<>37
  OR (SELECT count(*) FROM pg_proc p JOIN pg_namespace ns ON ns.oid=p.pronamespace WHERE ns.nspname='il_universal')<>2
  OR to_regclass('il_universal.platform_owners') IS NOT NULL
- OR to_regprocedure('public.il_universal_manage_v1(uuid,uuid,text,jsonb)') IS NOT NULL
+ OR to_regprocedure('public.il_universal_manage_v1(uuid,text,jsonb)') IS NOT NULL
  OR to_regprocedure('public.il_universal_append_stage_v1(uuid,uuid,text,uuid,integer,uuid[],jsonb,jsonb)') IS NOT NULL
  OR to_regprocedure('public.il_universal_publish_v1(uuid,uuid,text,jsonb,jsonb)') IS NULL
  OR EXISTS(SELECT 1 FROM pg_policies WHERE schemaname='il_universal')
@@ -401,7 +401,7 @@ BEGIN
  END LOOP;
  FOR func_row IN SELECT p.oid,p.proacl,p.proowner,p.prosecdef,p.proconfig,role_info.rolname,role_info.rolbypassrls,role_info.rolsuper
  FROM pg_proc p JOIN pg_roles role_info ON role_info.oid=p.proowner
- WHERE p.oid IN ('public.il_universal_manage_v1(uuid,uuid,text,jsonb)'::regprocedure,
+ WHERE p.oid IN ('public.il_universal_manage_v1(uuid,text,jsonb)'::regprocedure,
   'public.il_universal_append_stage_v1(uuid,uuid,text,uuid,integer,uuid[],jsonb,jsonb)'::regprocedure,
   'public.il_universal_publish_v1(uuid,uuid,text,jsonb,jsonb)'::regprocedure)
  LOOP
