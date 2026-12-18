@@ -28,13 +28,49 @@ const stateHarness = (options={}) => {
   let reads=0;const guard=load('lib/admin-access-page-server.ts',{'player-session-page-server':{createPageSessionClient:async()=>{reads++;if(options.throws)throw Error('auth down');if(options.noClient)return null;return {auth:{getUser:async()=>({data:{user:options.user===undefined?user:options.user},error:options.error??null})}};}}},{process:{env:options.env??env}});
   return {guard,reads:()=>reads};
 };
-test('11E return targets are exactly the existing 11 admin pages, never arbitrary URLs or login loops',()=>{
-  const actual=['/admin',...readdirSync(new URL('../app/admin',import.meta.url),{withFileTypes:true}).filter(d=>d.isDirectory()&&d.name!=='login').map(d=>'/admin/'+d.name)].sort();
+const hiddenConstructor='/admin/universal-constructor';
+test('11E return targets are exactly the existing 11 linked admin pages, excluding the separately gated constructor',()=>{
+  const discovered=['/admin',...readdirSync(new URL('../app/admin',import.meta.url),{withFileTypes:true}).filter(d=>d.isDirectory()&&d.name!=='login').map(d=>'/admin/'+d.name)].sort();
+  assert.ok(discovered.includes(hiddenConstructor),'expected dormant constructor page');
+  const actual=discovered.filter(path=>path!==hiddenConstructor);
   assert.deepEqual([...returns.ADMIN_RETURN_PATHS].sort(),actual);
   for(const target of actual){assert.equal(returns.parseAdminReturnPath(target),target);const u=new URL(returns.adminLoginPath(target),publicPolicy.PUBLIC_ORIGIN);assert.equal(u.pathname,'/admin/login');assert.equal(u.searchParams.get('next'),target);assert.match(returns.adminReturnCookieHeader(target),/Path=\/auth\/public-callback; Max-Age=600; Secure; SameSite=Lax$/);}
-  for(const input of [null,undefined,42,[],['/admin'],'/admin/login','/admin/','/api/admin/result','/admin/news?x=1','/admin/news#x','https://ironleague.com.ua/admin','//evil.example','/\\evil.example','/admin/../account','%2Fadmin','/admin%0d%0aSet-Cookie:x','/admin/news;Domain=evil.example',' /admin']){
+  for(const input of [null,undefined,42,[],['/admin'],'/admin/login',hiddenConstructor,'/admin/','/api/admin/result','/admin/news?x=1','/admin/news#x','https://ironleague.com.ua/admin','//evil.example','/\\evil.example','/admin/../account','%2Fadmin','/admin%0d%0aSet-Cookie:x','/admin/news;Domain=evil.example',' /admin']){
     assert.equal(returns.parseAdminReturnPath(input),null);assert.equal(returns.adminLoginPath(input),'/admin/login?next=%2Fadmin');assert.equal(returns.adminReturnCookieHeader(input),`${returns.ADMIN_RETURN_COOKIE}=; Path=/auth/public-callback; Max-Age=0; Secure; SameSite=Lax`);
   }
+});
+test('U2 hidden constructor fails closed and uses an existing guarded return target, never a new login destination',async()=>{
+  const make=(local,live,mode='required',deny=false)=>{
+    const reads=[];
+    const page=load('app/admin/universal-constructor/page.tsx',{
+      'admin-access-page-server':{requireAdminPage:async(required,target)=>{
+        reads.push(['guard',required,target]);
+        if(deny)redirect(returns.adminLoginPath(target));
+      }},
+      'admin-access-policy':{adminAccessMode:()=>mode},
+      'universal-constructor.mjs':{constructorPreviewEnabled:()=>local,constructorPublicationEnabled:()=>live},
+      'players':{players:[{id:'p1',nickname:'Player'}]},
+      'player-directory':{mergePlayerDirectory:(players,approved)=>{reads.push(['catalog',approved.length]);return players;}},
+      'ConstructorEditor':{__esModule:true,default:'constructor-editor'}
+    });
+    return {run:()=>page.default(),reads};
+  };
+  for(const mode of ['required','legacy','blocked']){
+    const h=make(false,false,mode);
+    await assert.rejects(h.run(),/NOT_FOUND/);assert.deepEqual(h.reads,[]);
+  }
+  for(const mode of ['legacy','blocked']){
+    const h=make(false,true,mode);
+    await assert.rejects(h.run(),/NOT_FOUND/);assert.deepEqual(h.reads,[]);
+  }
+  const denied=make(false,true,'required',true);
+  await assert.rejects(denied.run(),/REDIRECT:\/admin\/login\?next=%2Fadmin/);
+  assert.deepEqual(denied.reads,[['guard',true,'/admin']]);
+  const local=make(true,false,'legacy');const result=await local.run();
+  assert.equal(result.type,'constructor-editor');assert.equal(result.props.live,false);
+  assert.deepEqual(local.reads,[['catalog',0]]);
+  assert.equal(returns.parseAdminReturnPath(hiddenConstructor),null);
+  assert.equal(returns.adminLoginPath(hiddenConstructor),'/admin/login?next=%2Fadmin');
 });
 test('11E actual page guard allows verified Discord only, and sends denied/missing sessions to an exact login route',async()=>{
   for(const [options,state] of [[{},'allowed'],[{user:null},'login'],[{error:{message:'expired'}},'login'],[{user:{...user,identities:[{provider:'discord',id:'223456789012345678'}]}},'denied'],[{user:{...user,identities:[]}},'denied'],[{user:{...user,identities:[{provider:'discord',id,identity_data:{sub:'bad'}}]}},'denied'],[{env:{...env,IRON_LEAGUE_PLAYER_ADMIN_DISCORD_IDS:id+','+id}},'denied'],[{throws:true},'unavailable'],[{noClient:true},'blocked'],[{env:{...env,VERCEL_ENV:'preview'}},'blocked']]){

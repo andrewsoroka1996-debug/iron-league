@@ -1,0 +1,127 @@
+'use client';
+import {useState} from 'react';
+import Link from 'next/link';
+import {prepareUniversalConstructor,PREVIEW_ORG,type ConstructorPreview,type ConstructorInput} from '../../../lib/universal-constructor.mjs';
+import {randomKnockoutDraw} from '../../../lib/universal-draw-calendar.mjs';
+import type {StageFormat,StageRules,SeriesFormat,TieBreak} from '../../../lib/universal-tournament-contract.mjs';
+const seriesOptions:[SeriesFormat,string][]=[['single','Один матч'],['aggregate_two','Два матчі (сума)'],['best_of_three','До двох перемог'],['best_of_five','До трьох перемог']];
+const tieOptions:[TieBreak,string][]=[['goal_difference','Різниця голів'],['goals_for','Забиті голи'],['wins','Перемоги'],['head_to_head','Особисті зустрічі']];
+const field='mt-1 block min-h-10 w-full min-w-0 rounded-lg border border-slate-600 bg-il-background px-3 py-2 text-il-text outline-none focus-visible:border-blue-400 focus-visible:ring-2 focus-visible:ring-blue-400/40';
+const button='min-h-10 rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300 disabled:opacity-40';
+const panel='min-w-0 space-y-4 rounded-2xl border border-il-border bg-il-surface p-4 shadow-sm sm:p-5';
+type Player={id:string;nickname:string};
+export default function ConstructorEditor({catalog,live}:{catalog:Player[];live:boolean}){
+  const [title,setTitle]=useState(''),[name,setName]=useState(''),[format,setFormat]=useState<StageFormat>('single_elimination');
+  const [series,setSeries]=useState<SeriesFormat>('single'),[finalSeries,setFinalSeries]=useState<SeriesFormat>('single');
+  const [bronze,setBronze]=useState(false),[autoOpen,setAutoOpen]=useState(true),[circles,setCircles]=useState(1);
+  const [groupSizes,setGroupSizes]=useState('4,4'),[points,setPoints]=useState({win:3,draw:1,loss:0});
+  const [breaks,setBreaks]=useState<TieBreak[]>(['goal_difference','goals_for']);
+  const [selected,setSelected]=useState<string[]>([]),[query,setQuery]=useState('');
+  const [preview,setPreview]=useState<ConstructorPreview|null>(null),[error,setError]=useState(''),[password,setPassword]=useState('');
+  const [busy,setBusy]=useState(false),[published,setPublished]=useState(false),[attempted,setAttempted]=useState(false),[limit,setLimit]=useState(80);
+  const names=new Map(catalog.map(p=>[p.id,p.nickname]));
+  const invalidate=()=>{setPreview(null);setPassword('');setError('');setLimit(80);};
+  const change=(fn:()=>void)=>{if(busy||attempted)return;fn();invalidate();};
+  const toggle=(id:string)=>change(()=>setSelected(a=>a.includes(id)?a.filter(x=>x!==id):a.length<64?[...a,id]:a));
+  const makePreview=(random=false)=>{
+    if(busy||attempted)return;
+    try{
+      const rules:StageRules=format==='single_elimination'?{version:1,format,participantCount:selected.length,series,finalSeries,thirdPlace:bronze,autoOpen}:
+      {version:1,format,participantCount:selected.length,circles,points,tieBreaks:breaks,...(format==='groups'?{groupSizes:groupSizes.split(',').map(x=>Number(x.trim()))}:{})} as StageRules;
+      const playerIds=[...selected];
+      if(random){for(let i=playerIds.length-1;i>0;i--){const r=new Uint32Array(1),max=Math.floor(2**32/(i+1))*(i+1);do{crypto.getRandomValues(r)}while(r[0]>=max);const j=r[0]%(i+1);[playerIds[i],playerIds[j]]=[playerIds[j],playerIds[i]];}}
+      const input:ConstructorInput={requestId:crypto.randomUUID(),title:title.trim(),name:name.trim()||({single_elimination:'Плей-оф',league:'Ліга',groups:'Груповий етап'}[format]),rules,playerIds};
+      let plan=prepareUniversalConstructor(input,PREVIEW_ORG,catalog.map(p=>p.id));
+      if(random&&format==='single_elimination'){
+        const entries=plan.stage.plan.entries;
+        const draw=randomKnockoutDraw(entries.map(e=>e.id)).map(id=>id===null?null:entries.find(e=>e.id===id)!.playerId);
+        plan=prepareUniversalConstructor({...input,draw},PREVIEW_ORG,catalog.map(p=>p.id));
+      }
+      setPreview(plan);setError('');setPassword('');setLimit(80);
+    }catch{setPreview(null);setError('Перевірте назву, кількість гравців і правила. Для плей-оф потрібно 4–64, для ліги 2–64; кожна група — від 2 гравців.');}
+  };
+  const swapDraw=(a:number,b:number)=>{
+    if(!preview?.configuration.draw||busy||attempted)return;
+    const draw=[...preview.configuration.draw];[draw[a],draw[b]]=[draw[b],draw[a]];
+    try{setPreview(prepareUniversalConstructor({...preview.configuration,requestId:crypto.randomUUID(),draw},PREVIEW_ORG,catalog.map(p=>p.id)));setError('');setPassword('');}
+    catch{setError('Не можна створювати пару з двох BYE.');}
+  };
+  const updateSeries=(round:string,value:SeriesFormat|'default')=>{
+    if(!preview||preview.configuration.rules.format!=='single_elimination'||busy||attempted)return;
+    const c=preview.configuration;
+    const roundSeries={...c.roundSeries};
+    if(round!=='bronze'){if(value==='default')delete roundSeries[round];else roundSeries[round]=value;}
+    const next={...c,requestId:crypto.randomUUID(),roundSeries};
+    if(round==='bronze'){if(value==='default')delete next.bronzeSeries;else next.bronzeSeries=value;}
+    try{setPreview(prepareUniversalConstructor(next,PREVIEW_ORG,catalog.map(p=>p.id)));setError('');setPassword('');}catch{setError('Некоректні правила раунду.');}
+  };
+  const publish=async()=>{
+    if(!live||!preview||busy||published||!password)return;
+    if(!window.confirm('Опублікувати саме цей склад і календар?'))return;
+    setBusy(true);setAttempted(true);setError('');
+    try{
+      const res=await fetch('/api/admin/universal-constructor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password,configuration:preview.configuration})});
+      if(!res.ok){setError('Публікацію не підтверджено. Повторити можна лише той самий запит.');return;}
+      const data=await res.json();if(data.tournamentId!==preview.configuration.requestId)throw new Error();
+      setPublished(true);
+    }catch{setError('Статус публікації невідомий. Повторіть той самий запит; не формуйте новий турнір.');}
+    finally{setBusy(false);setPassword('');}
+  };
+  const label=(id:string|null,bye=false)=>id===null?(bye?'BYE':'Очікується'):names.get(preview?.stage.plan.entries.find(e=>e.id===id)?.playerId??'')??'Очікується';
+  return <main className="min-h-screen w-full flex-1 bg-il-background text-il-text [color-scheme:dark]">
+    <div className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6 sm:py-8">
+    <header className="space-y-2">
+      <Link href="/admin" className="inline-flex min-h-10 items-center text-sm font-medium text-blue-300 hover:text-blue-200">← Адміністрування</Link>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Конструктор турнірів</h1>
+    </header>
+    {!live&&<p className="rounded-xl border border-amber-700/70 bg-amber-950/40 p-3 text-sm text-amber-200">Локальний перегляд. Дані не зберігаються, публікація вимкнена.</p>}
+    <div className="grid items-start gap-5 lg:grid-cols-2">
+    <section className={panel}>
+      <h2 id="constructor-settings-heading" className="text-lg font-semibold">1. Налаштування</h2>
+      <fieldset aria-labelledby="constructor-settings-heading" disabled={busy||attempted} className="min-w-0 space-y-4">
+      <label className="block">Назва турніру<input className={field} maxLength={160} value={title} onChange={e=>change(()=>setTitle(e.target.value))}/></label>
+      <label className="block">Назва етапу<input className={field} maxLength={120} value={name} onChange={e=>change(()=>setName(e.target.value))}/></label>
+      <label className="block">Формат<select className={field} value={format} onChange={e=>change(()=>setFormat(e.target.value as StageFormat))}><option value="single_elimination">Плей-оф</option><option value="league">Ліга</option><option value="groups">Групи</option></select></label>
+      {format==='single_elimination'?<div className="grid gap-3 sm:grid-cols-2">
+        <label>Раунди<select className={field} value={series} onChange={e=>change(()=>setSeries(e.target.value as SeriesFormat))}>{seriesOptions.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
+        <label>Фінал<select className={field} value={finalSeries} onChange={e=>change(()=>setFinalSeries(e.target.value as SeriesFormat))}>{seriesOptions.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
+        <label><input type="checkbox" checked={bronze} onChange={e=>change(()=>setBronze(e.target.checked))}/> Матч за третє місце</label>
+        <label><input type="checkbox" checked={autoOpen} onChange={e=>change(()=>setAutoOpen(e.target.checked))}/> Автоматично відкривати готові пари</label>
+      </div>:<div className="space-y-3">
+        <label>Кількість кіл<select className={field} value={circles} onChange={e=>change(()=>setCircles(Number(e.target.value)))}>{[1,2,3,4].map(n=><option key={n}>{n}</option>)}</select></label>
+        {format==='groups'&&<label>Розміри груп через кому<input className={field} value={groupSizes} onChange={e=>change(()=>setGroupSizes(e.target.value))}/></label>}
+        <div className="grid grid-cols-3 gap-2">{([['win','Перемога'],['draw','Нічия'],['loss','Поразка']] as const).map(([k,l])=><label key={k}>{l}<input type="number" min={0} max={100} className={field} value={points[k]} onChange={e=>change(()=>setPoints(p=>({...p,[k]:Number(e.target.value)})))}/></label>)}</div>
+        <p>Критерії рівності очок (у порядку вибору)</p>
+        {tieOptions.map(([v,l])=><label className="block" key={v}><input type="checkbox" checked={breaks.includes(v)} onChange={()=>change(()=>setBreaks(a=>a.includes(v)?a.filter(x=>x!==v):[...a,v]))}/> {breaks.includes(v)?breaks.indexOf(v)+1+'. ':''}{l}</label>)}
+      </div>}
+      </fieldset>
+    </section>
+    <section className={panel}>
+      <h2 id="constructor-players-heading" className="text-lg font-semibold">2. Учасники <span className="ml-1 text-sm font-medium tabular-nums text-il-secondary">({selected.length}/64)</span></h2>
+      <fieldset aria-labelledby="constructor-players-heading" disabled={busy||attempted} className="min-w-0 space-y-3">
+      <input className={field} placeholder="Пошук гравця" value={query} onChange={e=>setQuery(e.target.value)}/>
+      <div className="grid max-h-64 grid-cols-1 gap-1 overflow-auto rounded-lg border border-il-border bg-il-background p-2 sm:grid-cols-2">{catalog.filter(p=>p.nickname.toLowerCase().includes(query.toLowerCase())).map(p=><label key={p.id} className="flex min-h-9 min-w-0 cursor-pointer items-center gap-2 rounded px-2 py-1 hover:bg-il-elevated"><input className="shrink-0 accent-blue-500" type="checkbox" checked={selected.includes(p.id)} onChange={()=>toggle(p.id)}/><span className="min-w-0 break-words">{p.nickname}</span></label>)}</div>
+      <ol className="max-h-64 list-decimal space-y-1 overflow-auto pl-6 text-sm">{selected.map((id,i)=><li key={id} className="py-1">{names.get(id)} <button className="px-2 py-1 text-blue-300 disabled:opacity-30" aria-label={"Перемістити вище: "+names.get(id)} disabled={i===0} onClick={()=>change(()=>setSelected(a=>{const b=[...a];[b[i-1],b[i]]=[b[i],b[i-1]];return b;}))}>↑</button><button className="px-2 py-1 text-blue-300 disabled:opacity-30" aria-label={"Перемістити нижче: "+names.get(id)} disabled={i===selected.length-1} onClick={()=>change(()=>setSelected(a=>{const b=[...a];[b[i+1],b[i]]=[b[i],b[i+1]];return b;}))}>↓</button><button className="px-1 py-1 text-red-300" aria-label={"Вилучити: "+names.get(id)} onClick={()=>toggle(id)}>Вилучити</button></li>)}</ol>
+      <div className="flex flex-wrap gap-2"><button className={button} onClick={()=>makePreview()}>Сформувати за списком</button><button className={button} onClick={()=>makePreview(true)}>Випадкове жеребкування</button></div>
+      </fieldset>
+    </section>
+    </div>
+    {preview&&<section className={panel}>
+      <h2 className="text-lg font-semibold">3. Попередній перегляд</h2>
+      <p>{preview.counts.participants} учасників · {preview.counts.slots} пар/позицій · {preview.counts.byes} BYE · {preview.counts.games} початкових матчів</p>
+      {preview.configuration.draw&&<fieldset disabled={busy||attempted} className="grid min-w-0 gap-3 sm:grid-cols-2"><legend className="mb-3 font-medium text-il-secondary">Позиції першого раунду (поміняти місцями)</legend>{preview.configuration.draw.map((id,i)=><label key={i}>{i+1}. {id===null?'BYE':names.get(id)} <select className={field} value={i} onChange={e=>swapDraw(i,Number(e.target.value))}>{preview.configuration.draw!.map((p,j)=><option key={j} value={j}>{j+1}. {p===null?'BYE':names.get(p)}</option>)}</select></label>)}</fieldset>}
+      {preview.configuration.rules.format==='single_elimination'&&<fieldset disabled={busy||attempted} className="min-w-0 space-y-2">
+        <legend className="mb-2 font-medium text-il-secondary">Додаткові правила раундів (необов’язково)</legend>
+        {Array.from({length:Math.log2(preview.configuration.draw!.length)-1},(_,i)=>String(i+1)).map(round=><label key={round} className="block">Раунд {round}<select className={field} value={preview.configuration.roundSeries?.[round]??'default'} onChange={e=>updateSeries(round,e.target.value as SeriesFormat|'default')}><option value="default">Як у налаштуваннях</option>{seriesOptions.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>)}
+        {preview.configuration.rules.thirdPlace&&<label>Третє місце<select className={field} value={preview.configuration.bronzeSeries??'default'} onChange={e=>updateSeries('bronze',e.target.value as SeriesFormat|'default')}><option value="default">Як у налаштуваннях</option>{seriesOptions.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>}
+      </fieldset>}
+      {preview.configuration.groups?.map((g,i)=><p key={i}>Група {i+1}: {g.map(id=>names.get(id)).join(', ')}</p>)}
+      <div className="max-h-96 overflow-auto rounded-lg border border-il-border bg-il-background px-3">{preview.stage.nodes.slice(0,limit).map(n=><div key={n.key} className="border-b border-slate-700 py-2">Раунд {n.round}{n.groupNo? ' · Група '+n.groupNo:''}{n.kind==='bronze'?' · Третє місце':n.kind==='final'?' · Фінал':''}: {label(n.entryA,n.status==='bye')} — {label(n.entryB,n.status==='bye')} {n.status==='bye'?' (прохід без гри)':n.status==='waiting'?' (очікується)':''}</div>)}</div>
+      {limit<preview.stage.nodes.length&&<button className={button} onClick={()=>setLimit(v=>v+80)}>Показати ще ({preview.stage.nodes.length-limit})</button>}
+      {live&&!published&&<div className="space-y-2"><label>Пароль адміністратора<input className={field} type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} disabled={busy}/></label><button className={button} disabled={busy||!password} onClick={publish}>{attempted?'Повторити той самий запит':'Підтвердити та опублікувати'}</button></div>}
+      {published&&<p role="status" className="text-green-300">Опубліковано. Ідентифікатор: {preview.configuration.requestId}</p>}
+    </section>}
+    {error&&<p role="alert" className="rounded bg-red-950 p-3 text-red-200">{error}</p>}
+    </div>
+  </main>;
+}
