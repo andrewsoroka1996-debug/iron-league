@@ -12,6 +12,7 @@ import { buildStandings } from "../lib/standings";
 import { supabase } from "../lib/supabase";
 import { supabaseAdmin } from "../lib/supabase-admin";
 import HomeInterseason from "../components/public/HomeInterseason";
+import HomeCommunityLinks from "../components/public/HomeCommunityLinks";
 import {
   applyPlayerReplacements,
   getSeasonPlayerReplacements,
@@ -819,6 +820,9 @@ export default async function Home() {
         <div className="relative mx-auto grid max-w-7xl items-center gap-5 px-4 py-7 sm:gap-10 sm:px-6 sm:py-16 lg:min-h-[640px] lg:grid-cols-2 lg:items-start lg:gap-12 lg:py-8">
 
           <MobileHomeHero tournamentCount={tournaments.length} />
+          <div className="min-w-0 lg:hidden">
+            <HomeCommunityLinks />
+          </div>
 
           {/* Desktop: centered league crest and details above the headline news.
               Mobile and tablet retain the existing stacked hero. */}
@@ -1069,6 +1073,9 @@ export default async function Home() {
               <div className="border-t border-white/10 px-5 py-3">
                 <a href="/matches" className="text-xs font-bold uppercase tracking-[0.12em] text-blue-300 transition hover:text-blue-200">Усі матчі →</a>
               </div>
+            </div>
+            <div className="relative mt-4 hidden lg:block">
+              <HomeCommunityLinks />
             </div>
           </div>
 
