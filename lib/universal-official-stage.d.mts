@@ -1,0 +1,14 @@
+import type {StageCommand,StageNode,StageState} from './universal-stage-engine.mjs';
+import type {StandingsGroup} from './universal-standings.mjs';
+import type {Entry,StageInput} from './universal-draw-calendar.mjs';
+export type OfficialCommand=Exclude<StageCommand,{kind:'replace_entry'}>|{kind:'restore_result';id:string;expectedRevision:number;nodeKey:string;number:number;eventId:string}|{kind:'complete_tournament';id:string;expectedRevision:number};
+export type OfficialScope={orgId:string;tournamentId:string;stageId:string};
+export type OfficialRequest=OfficialScope&({op:'read';page:number}|{op:'preview'|'apply';page:number;tournamentRevision:number;command:OfficialCommand});
+export type Change={before:StageNode;after:StageNode};
+export type OfficialPlan={changes:Change[];finalSummary:{standings:Readonly<StandingsGroup[]>|null;placements:StageState['placements']}|null;completeTournament:boolean};
+export type OfficialView={name:string;status:string;revision:number;tournamentStatus:string;tournamentRevision:number;allStagesCompleted:boolean;format:StageInput['rules']['format'];entries:Entry[];nodes:StageNode[];page:number;pages:number;standings:Readonly<StandingsGroup[]>|null;placements:StageState['placements'];terminal:boolean;reverts:{id:string;nodeKey:string;number:number}[]};
+export function officialStageEnabled(e:Readonly<Record<string,string|undefined>>):boolean;
+export function parseOfficialRequest(v:unknown):OfficialRequest|null;
+export function hydrateOfficialStage(raw:unknown,scope:OfficialScope):StageState;
+export function planOfficialCommand(raw:unknown,req:Extract<OfficialRequest,{op:'preview'|'apply'}>):OfficialPlan;
+export function officialStageView(raw:unknown,scope:OfficialScope,page:number):OfficialView;

@@ -1,6 +1,7 @@
 import type {Metadata} from 'next';
 import {notFound} from 'next/navigation';
 import {orgEnabled,orgPublishEnabled} from '../../lib/universal-organization.mjs';
+import {officialStageEnabled} from '../../lib/universal-official-stage.mjs';
 import OrganizationConsole from './OrganizationConsole';
 export const dynamic='force-dynamic';
 export const metadata:Metadata={title:'Керування організаціями — Iron League',robots:{index:false,follow:false}};
@@ -8,5 +9,5 @@ export const metadata:Metadata={title:'Керування організація
 // the Discord session and exact organization scope. No old /admin privilege.
 export default function Page(){
  if(!orgEnabled(process.env))notFound();
- return <OrganizationConsole publishEnabled={orgPublishEnabled(process.env)}/>;
+ return <OrganizationConsole publishEnabled={orgPublishEnabled(process.env)} resultsEnabled={officialStageEnabled(process.env)}/>;
 }
