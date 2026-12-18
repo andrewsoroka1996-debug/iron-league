@@ -14,6 +14,7 @@ export type OrganizationCommand=
 export const ACTIVITIES:readonly Activity[];
 export function orgEnabled(e:Readonly<Record<string,string|undefined>>):boolean;
 export function orgPublishEnabled(e:Readonly<Record<string,string|undefined>>):boolean;
+export function orgTechnicalEnabled(e:Readonly<Record<string,string|undefined>>):boolean;
 export function parseOrganizationCommand(v:unknown):OrganizationCommand|null;
 export function platformMutation(op:string):boolean;
 export function balancedGroupSizes(count:number,groups:number):number[];

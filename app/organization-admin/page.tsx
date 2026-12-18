@@ -1,6 +1,6 @@
 import type {Metadata} from 'next';
 import {notFound} from 'next/navigation';
-import {orgEnabled,orgPublishEnabled} from '../../lib/universal-organization.mjs';
+import {orgEnabled,orgPublishEnabled,orgTechnicalEnabled} from '../../lib/universal-organization.mjs';
 import {officialStageEnabled} from '../../lib/universal-official-stage.mjs';
 import OrganizationConsole from './OrganizationConsole';
 import {submissionsEnabled} from '../../lib/universal-requests.mjs';
@@ -10,5 +10,5 @@ export const metadata:Metadata={title:'Керування організація
 // the Discord session and exact organization scope. No old /admin privilege.
 export default function Page(){
  if(!orgEnabled(process.env))notFound();
- return <OrganizationConsole publishEnabled={orgPublishEnabled(process.env)} resultsEnabled={officialStageEnabled(process.env)} submissionsEnabled={submissionsEnabled(process.env)}/>;
+ return <OrganizationConsole publishEnabled={orgPublishEnabled(process.env)} technicalEnabled={orgTechnicalEnabled(process.env)} resultsEnabled={officialStageEnabled(process.env)} submissionsEnabled={submissionsEnabled(process.env)}/>;
 }

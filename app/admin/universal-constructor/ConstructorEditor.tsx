@@ -11,9 +11,10 @@ const field='mt-1 block min-h-10 w-full min-w-0 rounded-lg border border-slate-6
 const button='min-h-10 rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300 disabled:opacity-40';
 const panel='min-w-0 space-y-4 rounded-2xl border border-il-border bg-il-surface p-4 shadow-sm sm:p-5';
 type Player={id:string;nickname:string};
-type Scope={orgId:string;orgName:string;roster:{playerId:string;activity:Activity}[];append?:{tournamentId:string;title:string;revision:number;sourceIds:string[]}};
+type Scope={orgId:string;orgName:string;roster:{playerId:string;activity:Activity}[];technicalEnabled?:boolean;append?:{tournamentId:string;title:string;revision:number;sourceIds:string[];technical?:boolean}};
 const activityLabels:Record<Activity,string>={active:'Активний',reserve:'Резерв',inactive:'Неактивний'};
 export default function ConstructorEditor({catalog,live,scope,onBack}:{catalog:Player[];live:boolean;scope?:Scope;onBack?:()=>void}){
+  const [technical,setTechnical]=useState(false);
   const [title,setTitle]=useState(scope?.append?.title??''),[name,setName]=useState(''),[format,setFormat]=useState<StageFormat>('single_elimination');
   const [series,setSeries]=useState<SeriesFormat>('single'),[finalSeries,setFinalSeries]=useState<SeriesFormat>('single');
   const [bronze,setBronze]=useState(false),[autoOpen,setAutoOpen]=useState(true),[circles,setCircles]=useState(1);
@@ -35,12 +36,13 @@ export default function ConstructorEditor({catalog,live,scope,onBack}:{catalog:P
   const makePreview=(random=false)=>{
     if(busy||attempted)return;
     if(format==='groups'&&!groupSizesValid(groupSizes,selected.length)){setPreview(null);setError('Розміри груп мають відповідати кількості вибраних учасників.');return;}
+    if((technical||scope?.append?.technical)&&selected.some(id=>roster.get(id)!=='active')){setPreview(null);setError('Для технічного турніру потрібні активні гравці власної бази.');return;}
     try{
       const rules:StageRules=format==='single_elimination'?{version:1,format,participantCount:selected.length,series,finalSeries,thirdPlace:bronze,autoOpen}:
       {version:1,format,participantCount:selected.length,circles,points,tieBreaks:breaks,...(format==='groups'?{groupSizes}:{})} as StageRules;
       const playerIds=[...selected];
       if(random){for(let i=playerIds.length-1;i>0;i--){const r=new Uint32Array(1),max=Math.floor(2**32/(i+1))*(i+1);do{crypto.getRandomValues(r)}while(r[0]>=max);const j=r[0]%(i+1);[playerIds[i],playerIds[j]]=[playerIds[j],playerIds[i]];}}
-      const input:ConstructorInput={requestId:crypto.randomUUID(),title:title.trim(),name:name.trim()||({single_elimination:'Плей-оф',league:'Ліга',groups:'Груповий етап'}[format]),rules,playerIds};
+      const input:ConstructorInput={requestId:crypto.randomUUID(),title:title.trim(),name:name.trim()||({single_elimination:'Плей-оф',league:'Ліга',groups:'Груповий етап'}[format]),rules,playerIds,...(technical?{technical:true as const}:{})};
       let plan=prepareUniversalConstructor(input,PREVIEW_ORG,catalog.map(p=>p.id));
       if(random&&format==='single_elimination'){
         const entries=plan.stage.plan.entries;
@@ -75,7 +77,7 @@ export default function ConstructorEditor({catalog,live,scope,onBack}:{catalog:P
   };
   const publish=async()=>{
     if(!live||!preview||busy||published||(!scope&&!password))return;
-    if(!window.confirm('Опублікувати саме цей склад і календар?'))return;
+    if(!window.confirm(preview.configuration.technical||scope?.append?.technical?'Зберегти технічний турнір або етап? Результати не ввійдуть до спортивної історії.':'Опублікувати саме цей склад і календар?'))return;
     setBusy(true);setAttempted(true);setError('');
     try{
       const body=scope?(scope.append?{op:'append',orgId:scope.orgId,tournamentId:scope.append.tournamentId,revision:scope.append.revision,sourceIds:scope.append.sourceIds,configuration:preview.configuration}:{op:'publish',orgId:scope.orgId,configuration:preview.configuration}):{password,configuration:preview.configuration};
@@ -98,6 +100,8 @@ export default function ConstructorEditor({catalog,live,scope,onBack}:{catalog:P
     <section className={panel}>
       <h2 id="constructor-settings-heading" className="text-lg font-semibold">1. Налаштування</h2>
       <fieldset aria-labelledby="constructor-settings-heading" disabled={busy||attempted} className="min-w-0 space-y-4">
+      {scope?.technicalEnabled&&!scope.append&&<label className="block"><input type="checkbox" checked={technical} onChange={e=>change(()=>setTechnical(e.target.checked))}/> Технічний турнір (без публічної історії та статистики)</label>}
+      {(technical||scope?.append?.technical)&&<p className="text-sm text-amber-200">Технічний режим незмінний після публікації. Обирайте лише гравців, які погодилися на перевірку.</p>}
       <label className="block">Назва турніру<input className={field} maxLength={160} value={title} readOnly={!!scope?.append} onChange={e=>change(()=>setTitle(e.target.value))}/></label>
       <label className="block">Назва етапу<input className={field} maxLength={120} value={name} onChange={e=>change(()=>setName(e.target.value))}/></label>
       <label className="block">Формат<select className={field} value={format} onChange={e=>change(()=>setFormat(e.target.value as StageFormat))}><option value="single_elimination">Плей-оф</option><option value="league">Ліга</option><option value="groups">Групи</option></select></label>
@@ -143,7 +147,7 @@ export default function ConstructorEditor({catalog,live,scope,onBack}:{catalog:P
       {preview.configuration.groups&&<fieldset disabled={busy||attempted} className="grid gap-3 sm:grid-cols-2"><legend className="mb-2 text-il-secondary">Склад груп — можна міняти гравців місцями</legend>{preview.configuration.groups.map((g,i)=><div key={i} className="rounded-lg border border-il-border p-3"><p className="font-semibold">Група {i+1}</p>{g.map((id,j)=><label className="block" key={j}><span className="sr-only">Група {i+1}, позиція {j+1}</span><select className={field} value={id} onChange={e=>swapGroup(i,j,e.target.value)}>{preview.configuration.groups!.flat().map(p=><option key={p} value={p}>{names.get(p)}</option>)}</select></label>)}</div>)}</fieldset>}
       <div className="max-h-96 overflow-auto rounded-lg border border-il-border bg-il-background px-3">{preview.stage.nodes.slice(0,limit).map(n=><div key={n.key} className="border-b border-slate-700 py-2">Раунд {n.round}{n.groupNo? ' · Група '+n.groupNo:''}{n.kind==='bronze'?' · Третє місце':n.kind==='final'?' · Фінал':''}: {label(n.entryA,n.status==='bye')} — {label(n.entryB,n.status==='bye')} {n.status==='bye'?' (прохід без гри)':n.status==='waiting'?' (очікується)':''}</div>)}</div>
       {limit<preview.stage.nodes.length&&<button className={button} onClick={()=>setLimit(v=>v+80)}>Показати ще ({preview.stage.nodes.length-limit})</button>}
-      {live&&!published&&<div className="space-y-2">{!scope&&<label>Пароль адміністратора<input className={field} type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} disabled={busy}/></label>}<button className={button} disabled={busy||(!scope&&!password)} onClick={publish}>{attempted?'Повторити той самий запит':'Підтвердити та опублікувати'}</button></div>}
+      {live&&!published&&<div className="space-y-2">{!scope&&<label>Пароль адміністратора<input className={field} type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} disabled={busy}/></label>}<button className={button} disabled={busy||(!scope&&!password)} onClick={publish}>{attempted?'Повторити той самий запит':preview.configuration.technical||scope?.append?.technical?'Підтвердити технічний турнір / етап':'Підтвердити та опублікувати'}</button></div>}
       {published&&<p role="status" className="text-green-300">Опубліковано. Ідентифікатор: {preview.configuration.requestId}</p>}
     </section>}
     {error&&<p role="alert" className="rounded bg-red-950 p-3 text-red-200">{error}</p>}

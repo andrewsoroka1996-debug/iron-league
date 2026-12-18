@@ -85,3 +85,17 @@ test('actual append rejects foreign/uncompleted sources and passes stable contex
  const args=ok.calls.find(c=>c.fn==='il_universal_append_stage_v1').args;assert.equal(args.p_expected,4);assert.equal(args.p_tournament,tournamentId);assert.equal(args.p_sources[0],sourceId);
  assert.equal(args.p_stage.plan.entries[0].id,entries[players[0].id]);
 });
+test('technical route requires independent gates and distinct RPC, no fallback on missing schema',async()=>{
+ const technical={...configuration,technical:true};
+ const cmd={op:'publish',orgId,configuration:technical};
+ const live={IRON_LEAGUE_UNIVERSAL_ORG_PUBLISH_ENABLED:'true'};
+ const stub=(fn,args)=>({data:fn==='il_universal_manage_v1'?{role:'owner'}:args.p_config.requestId,error:null});
+ const off=harness({env:live,rpc:stub});assert.equal((await off.run(cmd)).status,404);
+ assert.ok(!off.calls.some(c=>c.fn==='il_universal_publish_v1'||c.fn==='il_universal_publish_technical_v1'));
+ const enabled={...live,IRON_LEAGUE_UNIVERSAL_TECHNICAL_SCHEMA_VERIFIED:'true',IRON_LEAGUE_UNIVERSAL_TECHNICAL_ENABLED:'true'};
+ const ok=harness({env:enabled,rpc:stub});assert.equal((await ok.run(cmd)).status,201);
+ const rpc=ok.calls.find(c=>c.fn==='il_universal_publish_technical_v1');assert.equal(rpc.args.p_config.technical,true);
+ assert.ok(!ok.calls.some(c=>c.fn==='il_universal_publish_v1'));
+ const missing=harness({env:enabled,rpc:(fn,args)=>fn==='il_universal_manage_v1'?stub(fn,args):{error:{code:'42883'},data:null}});
+ assert.equal((await missing.run(cmd)).status,409);assert.ok(!missing.calls.some(c=>c.fn==='il_universal_publish_v1'));
+});

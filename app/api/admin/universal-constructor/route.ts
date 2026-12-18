@@ -36,6 +36,7 @@ export async function POST(request:NextRequest):Promise<NextResponse>{
     let plan;
     try{plan=prepareUniversalConstructor(configuration,org,directory.map(p=>p.id));}
     catch{return reply(400,{error:'Некоректна конфігурація'});}
+    if(plan.configuration.technical===true)return reply(400,{error:'Технічний режим доступний лише в організації'});
     if(!enabled())return reply(404,{error:'Недоступно'});
     try{
       const {supabaseAdmin}=await import('../../../../lib/supabase-admin');

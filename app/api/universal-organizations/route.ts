@@ -5,7 +5,7 @@ import {adminPasswordMatches} from '../../../lib/admin-password-server';
 import {adminDiscordIdentityAllowed} from '../../../lib/player-account-admin-access-policy';
 import {createRequestSession} from '../../../lib/player-session-server';
 import {getDiscordProviderId} from '../../../lib/discord-identity-provider-id';
-import {orgEnabled,orgPublishEnabled,parseOrganizationCommand,platformMutation} from '../../../lib/universal-organization.mjs';
+import {orgEnabled,orgPublishEnabled,orgTechnicalEnabled,parseOrganizationCommand,platformMutation} from '../../../lib/universal-organization.mjs';
 import {prepareUniversalConstructor} from '../../../lib/universal-constructor.mjs';
 import {players} from '../../../data/players';
 import {mergePlayerDirectory} from '../../../lib/player-directory';
@@ -71,9 +71,10 @@ export async function POST(request:NextRequest):Promise<NextResponse>{
     }else plan=prepareUniversalConstructor(cmd.configuration,cmd.orgId,ids);
    }catch{return reply(400,{error:'Некоректна конфігурація або склад етапу'});}
    if(!orgPublishEnabled(process.env))return reply(404,{error:'Публікація вимкнена'});
+   if(plan.configuration.technical===true&&!orgTechnicalEnabled(process.env))return reply(404,{error:'Технічні турніри вимкнені'});
    const args={...actor,p_org:cmd.orgId,p_config:plan.configuration,p_stage:plan.stage};
    const res=cmd.op==='append'?await supabaseAdmin.rpc('il_universal_append_stage_v1',{...args,p_tournament:cmd.tournamentId,p_expected:cmd.revision,p_sources:cmd.sourceIds}):
-    await supabaseAdmin.rpc('il_universal_publish_v1',args);
+    await supabaseAdmin.rpc(plan.configuration.technical===true?'il_universal_publish_technical_v1':'il_universal_publish_v1',args);
    if(res.error||res.data!==plan.configuration.requestId)return failed(res.error);
    return reply(201,{tournamentId:cmd.op==='append'?cmd.tournamentId:res.data,stageId:cmd.op==='append'?res.data:null,requestId:res.data});
   }

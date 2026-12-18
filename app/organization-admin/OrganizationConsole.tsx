@@ -8,8 +8,8 @@ import {ACTIVITIES,type Activity,type OrgStatus,type OrganizationCommand} from '
 
 type Org={id:string;slug:string;name:string;status:OrgStatus;revision:number;ratingsEnabled:boolean;role:'owner'|'admin'|null};
 type Player={id:string;nickname:string};
-type Detail=Org&{roster:{playerId:string;activity:Activity}[];admins:{discordId:string;role:'owner'|'admin';revoked:boolean}[];tournaments:{id:string;title:string;status:string;revision:number}[]};
-type Context={id:string;title:string;status:string;revision:number;stages:{id:string;name:string;status:string;playerIds:string[]}[]};
+type Detail=Org&{roster:{playerId:string;activity:Activity}[];admins:{discordId:string;role:'owner'|'admin';revoked:boolean}[];tournaments:{id:string;title:string;status:string;revision:number;technical?:boolean}[]};
+type Context={id:string;title:string;status:string;revision:number;technical?:boolean;stages:{id:string;name:string;status:string;playerIds:string[]}[]};
 type List={platform:boolean;organizations:Org[]};
 const button='min-h-10 rounded-lg bg-blue-700 px-3 py-2 font-semibold text-white hover:bg-blue-600 disabled:opacity-40';
 const field='mt-1 min-h-10 w-full min-w-0 rounded-lg border border-slate-600 bg-il-background px-3 py-2 text-il-text';
@@ -23,7 +23,7 @@ async function command<T>(cmd:OrganizationCommand):Promise<{result:T;catalog?:Pl
  if(!res.ok||!data.result)throw new Error(typeof data.error==='string'?data.error:'Операцію не підтверджено');
  return data;
 }
-export default function OrganizationConsole({publishEnabled,resultsEnabled,submissionsEnabled=false}:{publishEnabled:boolean;resultsEnabled:boolean;submissionsEnabled?:boolean}){
+export default function OrganizationConsole({publishEnabled,resultsEnabled,submissionsEnabled=false,technicalEnabled=false}:{publishEnabled:boolean;resultsEnabled:boolean;submissionsEnabled?:boolean;technicalEnabled?:boolean}){
  const [list,setList]=useState<List|null>(null),[detail,setDetail]=useState<Detail|null>(null),[catalog,setCatalog]=useState<Player[]>([]);
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const lock=useRef(false);
@@ -55,12 +55,12 @@ export default function OrganizationConsole({publishEnabled,resultsEnabled,submi
   const eligible=constructor==='append'&&sources.length?new Set(context?.stages.filter(s=>sources.includes(s.id)).flatMap(s=>s.playerIds)):null;
   const pool=eligible?catalog.filter(p=>eligible.has(p.id)):catalog;
   return <ConstructorEditor key={constructor==='append'?context!.id:'new'} live={publishEnabled} catalog={pool}
-   scope={{orgId:detail.id,orgName:detail.name,roster:detail.roster.filter(p=>!eligible||eligible.has(p.playerId)),
-    ...(constructor==='append'&&context?{append:{tournamentId:context.id,title:context.title,revision:context.revision,sourceIds:sources}}:{})}}
+   scope={{orgId:detail.id,orgName:detail.name,technicalEnabled,roster:detail.roster.filter(p=>!eligible||eligible.has(p.playerId)),
+    ...(constructor==='append'&&context?{append:{tournamentId:context.id,title:context.title,revision:context.revision,sourceIds:sources,technical:context.technical}}:{})}}
    onBack={()=>{setConstructor(null);void run(()=>open(detail.id));}}/>;
  }
  if(resultsEnabled&&officialStage&&context&&detail&&allowed){
-  return <main className="min-h-screen bg-il-background text-il-text [color-scheme:dark]"><div className="mx-auto max-w-6xl space-y-4 px-4 py-6 sm:px-6"><h1 className="text-xl font-bold">{detail.name} · {context.title}</h1><OfficialStagePanel key={context.id+':'+officialStage} scope={{orgId:detail.id,tournamentId:context.id,stageId:officialStage}} catalog={catalog} onBack={async()=>{const r=await command<Context>({op:'context',orgId:detail.id,tournamentId:context.id});const d=await command<Detail>({op:'detail',orgId:detail.id});setContext(r.result);setDetail(d.result);setSources([]);setOfficialStage(null);}}/></div></main>;
+  return <main className="min-h-screen bg-il-background text-il-text [color-scheme:dark]"><div className="mx-auto max-w-6xl space-y-4 px-4 py-6 sm:px-6"><h1 className="text-xl font-bold">{detail.name} · {context.technical?'[Технічний] ':''}{context.title}</h1><OfficialStagePanel key={context.id+':'+officialStage} scope={{orgId:detail.id,tournamentId:context.id,stageId:officialStage}} catalog={catalog} onBack={async()=>{const r=await command<Context>({op:'context',orgId:detail.id,tournamentId:context.id});const d=await command<Detail>({op:'detail',orgId:detail.id});setContext(r.result);setDetail(d.result);setSources([]);setOfficialStage(null);}}/></div></main>;
  }
  return <main className="min-h-screen w-full bg-il-background text-il-text [color-scheme:dark]">
  <div className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6">
@@ -103,11 +103,11 @@ export default function OrganizationConsole({publishEnabled,resultsEnabled,submi
     {members.has(p.id)?<div className="flex items-center gap-2"><select aria-label={'Активність: '+p.nickname} disabled={!allowed||busy} value={members.get(p.id)} className={field} onChange={e=>void mutate({op:'roster_set',orgId:detail.id,revision:detail.revision,playerId:p.id,activity:e.target.value as Activity},'Змінити активність?')}>{ACTIVITIES.map(a=><option key={a} value={a}>{activities[a]}</option>)}</select>{allowed&&<button className="text-red-300" disabled={busy} onClick={()=>mutate({op:'roster_remove',orgId:detail.id,revision:detail.revision,playerId:p.id},'Вилучити лише з робочого списку? Історія та картка залишаться.')}>Вилучити</button>}</div>:allowed&&<button className={button} disabled={busy} onClick={()=>mutate({op:'roster_set',orgId:detail.id,revision:detail.revision,playerId:p.id,activity:'active'},'Додати гравця до бази?')}>Додати</button>}</div>)}</div>
    {detail.roster.filter(p=>!catalog.some(c=>c.id===p.playerId)).map(p=><p className="text-amber-200" key={p.playerId}>Картка недоступна: {p.playerId}</p>)}
   </section>
-  {submissionsEnabled&&allowed&&<OrganizationRequestsPanel key={detail.id} orgId={detail.id} tournaments={detail.tournaments}/>}
+  {submissionsEnabled&&allowed&&<OrganizationRequestsPanel key={detail.id} orgId={detail.id} tournaments={detail.tournaments.map(t=>({...t,title:t.technical?'[Технічний] '+t.title:t.title}))}/>}
   <section className={panel}><h2 className="text-lg font-semibold">Турніри</h2>{allowed&&<button className={button} disabled={busy} onClick={()=>setConstructor('new')}>Створити турнір</button>}
    {!publishEnabled&&<p className="text-amber-200">Публікація вимкнена.</p>}
-   {detail.tournaments.map(t=><div key={t.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-il-border py-2"><span>{t.title}</span>{allowed&&['published','completed'].includes(t.status)&&<button className={button} disabled={busy} onClick={()=>void run(async()=>{const r=await command<Context>({op:'context',orgId:detail.id,tournamentId:t.id});setContext(r.result);setOfficialStage(null);setSources([]);})}>Етапи</button>}</div>)}
-   {context&&<div className="space-y-2 rounded-lg border border-il-border p-3"><h3 className="font-semibold">{context.title}</h3><p>Виберіть завершені етапи як джерело учасників або не вибирайте жодного для незалежного етапу.</p>
+   {detail.tournaments.map(t=><div key={t.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-il-border py-2"><span>{t.technical?'[Технічний] ':''}{t.title}</span>{allowed&&['published','completed'].includes(t.status)&&<button className={button} disabled={busy} onClick={()=>void run(async()=>{const r=await command<Context>({op:'context',orgId:detail.id,tournamentId:t.id});setContext(r.result);setOfficialStage(null);setSources([]);})}>Етапи</button>}</div>)}
+   {context&&<div className="space-y-2 rounded-lg border border-il-border p-3"><h3 className="font-semibold">{context.technical?'[Технічний] ':''}{context.title}</h3><p>Виберіть завершені етапи як джерело учасників або не вибирайте жодного для незалежного етапу.</p>
     {context.stages.map(s=><div key={s.id} className="flex flex-wrap items-center gap-2"><label><input type="checkbox" disabled={busy||s.status!=='completed'||context.status!=='published'} checked={sources.includes(s.id)} onChange={e=>setSources(a=>e.target.checked?[...a,s.id]:a.filter(x=>x!==s.id))}/> {s.name} · {s.playerIds.length} учасників · {s.status==='completed'?'Завершено':'Не завершено'}</label>{resultsEnabled&&allowed&&<button className={button} disabled={busy} onClick={()=>setOfficialStage(s.id)}>Матчі та результати</button>}</div>)}
     
     <button className={button} disabled={busy||!allowed||context.status!=='published'} onClick={()=>setConstructor('append')}>Додати етап</button></div>}
