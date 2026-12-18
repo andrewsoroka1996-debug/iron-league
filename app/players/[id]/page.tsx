@@ -20,6 +20,7 @@ import NewPlayerPublicProfile from "../../../components/player-account/NewPlayer
 import PlayerInterseasonStats from "../../../components/PlayerInterseasonStats";
 import { loadResolvedInterseasonStats } from "../../../lib/player-interseason-stats-server";
 import { combineCareerStats, type InterseasonStats } from "../../../lib/player-interseason-stats.mjs";
+import UniversalPlayerHistory from "../../../components/UniversalPlayerHistory";
 import PlayerPublicImages from "../../../components/PlayerPublicImages";
 import { loadResolvedPublicPlayerImages } from "../../../lib/player-public-images-server";
 
@@ -2201,6 +2202,8 @@ export default async function PlayerPage({
           <PlayerProfileData playerId={playerId} season={season} interseason={interseason} />
         </Suspense>
       )}
+
+      <UniversalPlayerHistory playerId={playerId} />
 
       {/* FOOTER */}
 
