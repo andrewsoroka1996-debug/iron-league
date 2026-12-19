@@ -48,11 +48,17 @@ test('9D6D both modes render all 127 real engine nodes and every internal connec
     for(const n of v.nodes){const c=allDesktop(tree).find(x=>x.props['data-tie']===n.id);assert.ok(c);if(n.status==='bye')assert.match(text(c),/Автопрохід/);if(n.id==='L2-1')assert.match(text(c),/Програв U2-2/);if(n.status==='conditional')assert.match(text(c),/За потреби/);}
   }
 });
-test('19C desktop stays stacked; mobile restores one selected bracket, tabs and independent round navigation',()=>{
+test('desktop shows one active panel; mobile keeps independent tabs and round navigation',()=>{
   for(const count of [48,64]){
     const v=fixture(count),h=harness(v);let tree=h.render();
     assert.deepEqual(ids(tree),['U','L','G']);assert.equal(attr(tree,'data-mobile-bracket').length,1);
-    assert.equal(attr(tree,'aria-label','Вигляд сітки на ПК').length,0);
+    assert.equal(attr(tree,'aria-label','Вигляд сітки на ПК').length,1);
+    for(const b of ['U','L','G']){
+      attr(tree,'data-desktop-tab',b)[0].props.onClick();tree=h.render();
+      for(const panel of attr(tree,'data-desktop-panel'))assert.equal(panel.props.className==='hidden',panel.props['data-desktop-panel']!==b);
+      for(const tab of attr(tree,'data-desktop-tab'))assert.equal(tab.props['aria-pressed'],tab.props['data-desktop-tab']===b);
+      assert.equal(mobile(tree).props['data-mobile-bracket'],'U');
+    }
     for(const b of ['U','L','G']){
       attr(tree,'data-mobile-tab',b)[0].props.onClick();tree=h.render();
       assert.equal(mobile(tree).props['data-mobile-bracket'],b);assert.match(mobile(tree).props.className,/lg:hidden/);
@@ -112,14 +118,14 @@ async function fullscreenHarness(h,run){
 }
 const toggle=tree=>attr(tree,'data-fullscreen-toggle')[0];
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
-test('19B fullscreen retains all brackets in a scrollable stack, opaque sticky headings, search, details and page/focus restoration',async()=>{
+test('19B fullscreen retains all brackets in tab panels, opaque sticky headings, search, details and page/focus restoration',async()=>{
   const h=harness(fixture(64));await fullscreenHarness(h,async({tree,doc,restored})=>{
     assert.equal(allDesktop(tree).length,127);assert.match(toggle(tree).props.className,/hidden lg:inline-flex/);assert.match(text(toggle(tree)),/Розгорнути сітку/);
     toggle(tree).props.onClick();await settle();let t=h.render();h.effects[1]();
     assert.equal(doc.fullscreenElement,h.root);assert.equal(t.props['data-bracket-fullscreen'],'active');assert.match(t.props.className,/overflow-y-auto/);
     assert.deepEqual(ids(t),['U','L','G']);assert.equal(allDesktop(t).length,127);assert.equal(attr(t,'data-bracket-scroll').length,3);
     for(const el of attr(t,'data-round-headings'))assert.match(el.props.className,/sticky.*bg-\[#07101d\]/);
-    assert.match(viewport(t,'U').props.className,/h-\[calc\(100dvh-7rem\)\]/);assert.match(text(toggle(t)),/Esc/);assert.equal(mobile(t).props.className,'hidden');
+    assert.match(viewport(t,'U').props.className,/min-h-0 flex-1/);assert.match(text(toggle(t)),/Esc/);assert.equal(mobile(t).props.className,'hidden');
     by(t,'input')[0].props.onChange({target:{value:'PLAYER P-1'}});t=h.render();attr(t,'data-search-tie','U2-1')[0].props.onClick();t=h.render();
     assert.deepEqual(ids(t),['U','L','G']);assert.match(allDesktop(t).find(c=>c.props['data-tie']==='U2-1').props.className,/ring-amber/);
     t=open(h,t,'U1-1');assert.equal(h.dialog.open,true);assert.equal(attr(modal(t),'data-game').length,2);by(modal(t),'button')[0].props.onClick();modal(t).props.onClose();t=h.render();
@@ -152,13 +158,14 @@ test('12D.3 R2 both mirrored halves have exact nodes, real directed links and no
  }
  }
 });
-test('19B lower full remains 100%, local halves and zoom do not change the other bracket; ordinary layout and final shortcuts work',()=>{
+test('lower full starts at 100% and now supports independent zoom; ordinary layout and final shortcuts work',()=>{
  const h=harness(fixture(64));let t=h.render();
- assert.equal(viewport(t,'L').props['data-scroll-only'],'true');assert.equal(panorama(t,'L').props.style.zoom,1);assert.equal(attr(section(t,'L'),'aria-label','Збільшити масштаб').length,0);
+ assert.equal(viewport(t,'L').props['data-scroll-only'],'false');assert.equal(panorama(t,'L').props.style.zoom,1);assert.equal(attr(section(t,'L'),'aria-label','Збільшити масштаб').length,1);
+ attr(section(t,'L'),'aria-label','Збільшити масштаб')[0].props.onClick();t=h.render();assert.ok(panorama(t,'L').props.style.zoom>1);assert.equal(panorama(t,'U').props.style.zoom,1);
  t=pickHalf(h,t,'L','right');assert.equal(viewport(t,'L').props['data-scroll-only'],'false');
  attr(section(t,'L'),'aria-label','Збільшити масштаб')[0].props.onClick();t=h.render();assert.ok(panorama(t,'L').props.style.zoom>1);assert.equal(panorama(t,'U').props.style.zoom,1);assert.equal(cards(section(t,'U')).length,63);
  t=pickHalf(h,t,'L','all');assert.equal(panorama(t,'L').props.style.zoom,1);
- attr(section(t,'L'),'data-bracket-layout')[0].props.onClick();t=h.render();assert.equal(attr(section(t,'L'),'data-bracket-half').length,0);assert.equal(getPositions(t,'L').length,62);assert.equal(attr(section(t,'L'),'data-round-headings')[0].props.children.length,10);assert.equal(viewport(t,'L').props['data-scroll-only'],'true');
+ attr(section(t,'L'),'data-bracket-layout')[0].props.onClick();t=h.render();assert.equal(attr(section(t,'L'),'data-bracket-half').length,0);assert.equal(getPositions(t,'L').length,62);assert.equal(attr(section(t,'L'),'data-round-headings')[0].props.children.length,10);assert.equal(viewport(t,'L').props['data-scroll-only'],'false');
  assert.equal(attr(section(t,'U'),'data-bracket-half').length,3);assert.equal(viewport(t,'U').props['data-scroll-only'],'false');by(section(t,'U'),'button').find(b=>text(b)==='До фіналу').props.onClick();t=h.render();assert.ok(cards(section(t,'U')).some(c=>c.props['data-tie']==='U6-1'));
 });
 test('19C search selects the exact right half and mobile round without hiding lower or grand final; 48 keeps prior geometry',()=>{
@@ -180,7 +187,7 @@ test('12D.3 R3 64-player canvases have no native bars in all six views; keyboard
  const p=attr(t,'data-panorama-viewport')[0].props,el={scrollLeft:400,scrollTop:400};let prevented=0;const e={target:el,currentTarget:el,preventDefault:()=>prevented++};p.onKeyDown({...e,key:'ArrowRight'});p.onKeyDown({...e,key:'ArrowDown',shiftKey:true});assert.deepEqual([el.scrollLeft,el.scrollTop],[480,720]);p.onKeyDown({...e,key:'ArrowLeft',target:{}});p.onKeyDown({...e,key:'ArrowUp',ctrlKey:true});p.onKeyDown({...e,key:'Tab'});assert.equal(prevented,2);assert.deepEqual([el.scrollLeft,el.scrollTop],[480,720]);
  const old=harness(fixture(48)).render();assert.equal(attr(old,'data-panorama-viewport').length,0);assert.match(attr(old,'data-bracket-scroll')[0].props.className,/overflow-auto/);
 });
-test('19B wheel reaches lower section normally and in fullscreen; Shift pans local canvas and Ctrl zoom is scoped',async()=>{
+test('wheel pans only its canvas, Shift pans horizontally and Ctrl zoom works independently in both panels',async()=>{
  const wheels={},cleanups={};let prevented=0;
  function makeCanvas(b){return {clientWidth:600,clientHeight:400,scrollLeft:100,scrollTop:100,addEventListener(k,f,o){assert.equal(k,'wheel');assert.equal(o.passive,false);wheels[b]=f;},removeEventListener(k,f){assert.equal(f,wheels[b]);}};}
  const U=makeCanvas('U'),L=makeCanvas('L'),h=harness(fixture(64),{},false,{U,L});await fullscreenHarness(h,async({tree})=>{
@@ -188,11 +195,11 @@ test('19B wheel reaches lower section normally and in fullscreen; Shift pans loc
   for(const expanded of [false,true]){
     if(expanded){toggle(t).props.onClick();await settle();t=h.render();}
     cleanups.U=h.effects[4]();cleanups.L=h.effects[7]();
-    const before=prevented;wheels.U(e);wheels.L(e);assert.equal(prevented,before);assert.equal(U.scrollTop,100);assert.equal(L.scrollTop,100);
-    const u=U.scrollLeft,l=L.scrollLeft;wheels.L({...e,shiftKey:true,deltaY:50});assert.equal(L.scrollLeft,l+50);assert.equal(U.scrollLeft,u);assert.equal(prevented,before+1);
-    wheels.L({...e,ctrlKey:true});assert.equal(prevented,before+1);
-    const oldZoom=panorama(t,'U').props.style.zoom;wheels.U({...e,ctrlKey:true,deltaY:-100});assert.equal(prevented,before+2);
-    cleanups.U();cleanups.L();t=h.render();assert.ok(panorama(t,'U').props.style.zoom>oldZoom);assert.equal(panorama(t,'L').props.style.zoom,1);
+    const before=prevented,ut=U.scrollTop,lt=L.scrollTop;wheels.U(e);wheels.L(e);assert.equal(prevented,before+2);assert.equal(U.scrollTop,ut+120);assert.equal(L.scrollTop,lt+120);
+    const u=U.scrollLeft,l=L.scrollLeft;wheels.L({...e,shiftKey:true,deltaY:50});assert.equal(L.scrollLeft,l+50);assert.equal(U.scrollLeft,u);assert.equal(prevented,before+3);
+    const oldLowerZoom=panorama(t,'L').props.style.zoom;wheels.L({...e,ctrlKey:true});assert.equal(prevented,before+4);
+    const oldZoom=panorama(t,'U').props.style.zoom;wheels.U({...e,ctrlKey:true,deltaY:-100});assert.equal(prevented,before+5);
+    cleanups.U();cleanups.L();t=h.render();assert.ok(panorama(t,'U').props.style.zoom>oldZoom);assert.ok(panorama(t,'L').props.style.zoom<oldLowerZoom);
   }
  });
 });
@@ -225,7 +232,7 @@ test('19C mobile search moves from upper to the exact lower round and keeps desk
   const n=v.nodes.find(n=>n.bracket==='L'&&n.round>1&&n.playerA);assert.ok(n);
   by(t,'input')[0].props.onChange({target:{value:n.playerA}});t=h.render();
   attr(t,'data-search-tie',n.id)[0].props.onClick();t=h.render();
-  assert.equal(mobile(t).props['data-mobile-bracket'],'L');assert.equal(by(mobile(t),'select')[0].props.value,n.round);
+  assert.equal(mobile(t).props['data-mobile-bracket'],'L');assert.equal(by(mobile(t),'select')[0].props.value,n.round);assert.equal(attr(t,'data-desktop-tab','L')[0].props['aria-pressed'],true);
   assert.ok(cards(mobile(t)).some(c=>c.props['data-tie']===n.id&&c.props.className.includes('ring-amber')));
   assert.deepEqual(ids(t),['U','L','G']);
 });
@@ -250,4 +257,14 @@ test('19C actual public page renders all participant links inside a default-clos
   assert.equal(list.props.children[0].type,'summary');assert.match(text(list.props.children[0]),/Учасники \(64\).*Розгорнути.*Згорнути/);
   assert.deepEqual(by(list,'Link').map(a=>a.props.href),participants.map(p=>'/players/'+p.player_id));
   assert.equal(by(tree,'LiveBracket').length,1);
+});
+
+test('desktop minimap uses actual scroll dimensions, and retains the original bracket cards',()=>{
+ const canvas={clientWidth:600,clientHeight:400,scrollWidth:2600,scrollHeight:1800,scrollLeft:0,scrollTop:0,focus(o){assert.equal(o.preventScroll,true)}};
+ const h=harness(fixture(64),{},false,canvas);let t=h.render();
+ const map=attr(t,'data-bracket-minimap','U')[0];assert.ok(map);
+ map.props.onClick({detail:1,clientX:90,clientY:45,currentTarget:{getBoundingClientRect:()=>({left:10,top:5,width:160,height:80})}});
+ assert.equal(canvas.scrollLeft,1000);assert.equal(canvas.scrollTop,700);
+ t=h.render();assert.equal(allDesktop(t).length,127);
+ assert.equal(attr(t,'data-bracket-minimap','L').length,1);
 });

@@ -13,7 +13,7 @@ type Props = { nodes: PublishedNode[]; names: Names; emblems: Names; games: Publ
 const BRACKETS: Bracket[] = ['U','L','G'];
 const HEADINGS: Record<Bracket,string> = {U:'Верхня сітка',L:'Нижня сітка',G:'Гранд-фінал'};
 const ROUND_COUNTS = {U:6,L:10,G:2};
-const SLOT = 124, CARD = 108, GUTTER = 28, COL = 210;
+const SLOT = 116, CARD = 104, GUTTER = 28, COL = 210;
 const statusLabels: Record<string,string> = {disqualified:'Дискваліфіковано',complete:'Завершено',ready:'Матч доступний',bye:'Автопрохід',empty:'Без матчу','in-progress':'В процесі','tie-break-required':'Рахунок потребує виправлення',conditional:'За потреби','not-needed':'Не проводиться',waiting:'Очікує суперників'};
 function roundLabel(b:Bracket,r:number){
   if(b==='G')return r===1?'Гранд-фінал':'Bracket Reset';
@@ -55,10 +55,10 @@ function TieCard({node,names,emblems,highlight,open,desktop=false}:{node:Publish
 function DesktopBracket({bracket,nodes,names,emblems,matches,open,expanded}:{bracket:Bracket;nodes:PublishedNode[];names:Names;emblems:Names;matches:Set<string>;open:(id:string)=>void;expanded:boolean}){
   const rounds=getRounds(nodes,bracket),height=rounds[0].length*SLOT;
   const gridTemplateColumns=`repeat(${rounds.length},minmax(${COL}px,1fr))`;
-  return <section className="min-w-0 space-y-1.5" data-desktop-bracket={bracket}>
+  return <section className={expanded?"flex min-h-0 min-w-0 flex-1 flex-col gap-1.5":"min-w-0 space-y-1.5"} data-desktop-bracket={bracket}>
     <h3 className="text-base font-black">{HEADINGS[bracket]}</h3>
     {bracket==='L'&&<p className="text-xs text-slate-400">Програвші з верхньої сітки входять у пари за номерами U. Джерело кожного місця — у деталях.</p>}
-    <div data-bracket-scroll={bracket} className={`${expanded?'max-h-[calc(100dvh-7rem)]':'max-h-[min(72dvh,760px)]'} min-w-0 overflow-auto scroll-pt-12 rounded-xl border border-white/10 bg-[#07101d] p-2`} tabIndex={0} aria-label={`${HEADINGS[bracket]} — прокручування сітки`}>
+    <div data-bracket-scroll={bracket} className={`${expanded?'min-h-0 flex-1':'max-h-[min(66dvh,760px)]'} min-w-0 overflow-auto scroll-pt-12 rounded-xl border border-white/10 bg-[#07101d] p-2`} tabIndex={0} aria-label={`${HEADINGS[bracket]} — прокручування сітки`}>
       <div className="grid" style={{gridTemplateColumns,columnGap:GUTTER,minWidth:rounds.length*COL+(rounds.length-1)*GUTTER}}>
         <div className="sticky top-0 z-10 col-span-full grid bg-[#07101d] pb-2" style={{gridTemplateColumns,columnGap:GUTTER}} data-round-headings>
           {rounds.map((_,i)=><h4 key={i} className="rounded-md bg-[#102638] px-2 py-2 text-center text-xs font-bold text-sky-200">{roundLabel(bracket,i+1)}</h4>)}
@@ -77,7 +77,7 @@ function DesktopBracket({bracket,nodes,names,emblems,matches,open,expanded}:{bra
 }
 type Half = 'all'|'left'|'right';
 type PanoramaSettings = {half:Half;mirror:boolean;zoom:number|null};
-const defaultView:PanoramaSettings={half:'all',mirror:true,zoom:null};
+const defaultView:PanoramaSettings={half:'all',mirror:true,zoom:1};
 const halfLabel:Record<Half,string>={all:'Уся сітка',left:'Ліва частина',right:'Права частина'};
 function nodeHalf(n:PublishedNode,rounds:PublishedNode[][]):Half{
   if(n.bracket==='G'||n.round>=(n.bracket==='U'?6:9))return 'all';
@@ -98,30 +98,28 @@ function PanoramicBracket({bracket,nodes,names,emblems,matches,open,expanded,hal
     const y=!mirror?center(node,rounds):central?height/2+(bracket==='L'?(node.round===9?-SLOT/2:SLOT/2):0):((node.index-1)%count+.5)*height/count;
     positions.set(node.id,{node,x:(col-first)*(COL+GUTTER),y:y-CARD/2});
   }
-  const scrollOnly=bracket==='L'&&(!mirror||half==='all');
   const vp=useRef<HTMLDivElement>(null),drag=useRef<{id:number;x:number;y:number;left:number;top:number}|null>(null);
   const [size,setSize]=useState({w:0,h:0});
-  const scale=scrollOnly?1:zoom??Math.max(.2,Math.min(1,(size.w||width)/width));
+  const [offset,setOffset]=useState({x:0,y:0});
+  const scale=zoom??Math.max(.2,Math.min(1,(size.w||width)/width));
   const clamp=(z:number)=>Math.max(.2,Math.min(1.65,z));
   useEffect(()=>{
     const el=vp.current;if(!el||typeof ResizeObserver==='undefined')return;
-    const observer=new ResizeObserver(()=>{if(el.clientWidth>0&&el.clientHeight>0)setSize({w:Math.max(1,el.clientWidth-16),h:Math.max(1,el.clientHeight-52)});});observer.observe(el);return()=>observer.disconnect();
+    const observer=new ResizeObserver(()=>{if(el.clientWidth>0&&el.clientHeight>0)setSize({w:Math.max(1,el.clientWidth-16),h:Math.max(1,el.clientHeight-16)});});observer.observe(el);return()=>observer.disconnect();
   },[]);
   useEffect(()=>{
     const el=vp.current;if(!el)return;
     const wheel=(e:WheelEvent)=>{
-      if(e.ctrlKey){if(scrollOnly)return;e.preventDefault();if(e.deltaY!==0)onZoom(clamp(scale*(e.deltaY<0?1.12:1/1.12)));return;}
-      // Both layouts are scrollable stacks. A regular vertical wheel must reach
-      // the next bracket, including when the pointer is over the canvas.
-      if(!e.shiftKey)return;
-      const unit=e.deltaMode===1?16:e.deltaMode===2?el.clientWidth:1;
-      const delta=(e.deltaX||e.deltaY)*unit;
-      if(!delta)return;
-      e.preventDefault();
-      el.scrollLeft+=delta;
+      if(e.ctrlKey){e.preventDefault();if(e.deltaY!==0)onZoom(clamp(scale*(e.deltaY<0?1.12:1/1.12)));return;}
+      const unit=e.deltaMode===1?16:e.deltaMode===2?el.clientHeight:1;
+      const dx=(e.shiftKey?(e.deltaX||e.deltaY):e.deltaX)*unit;
+      const dy=(e.shiftKey?0:e.deltaY)*unit;
+      const beforeX=el.scrollLeft,beforeY=el.scrollTop;
+      el.scrollLeft+=dx;el.scrollTop+=dy;
+      if(el.scrollLeft!==beforeX||el.scrollTop!==beforeY)e.preventDefault();
     };
     el.addEventListener('wheel',wheel,{passive:false});return()=>el.removeEventListener('wheel',wheel);
-  },[scrollOnly,scale,onZoom]);
+  },[scale,onZoom]);
   useEffect(()=>{
     const canvas=vp.current;if(!jump||!positions.has(jump)||!canvas||!canvas.clientWidth||!canvas.clientHeight)return;
     const el=Array.from(canvas.querySelectorAll<HTMLButtonElement>('button[data-tie]')).find(b=>b.dataset.tie===jump);
@@ -133,23 +131,30 @@ function PanoramicBracket({bracket,nodes,names,emblems,matches,open,expanded,hal
       el.focus({preventScroll:true});
     }
   },[jump,half,mirror,scale,expanded]);
+  const mapWidth=width, mapHeight=height+36;
+  const contentWidth=Math.max(size.w,width*scale),contentHeight=Math.max(size.h,mapHeight*scale);
+  const mapX=Math.min(1,Math.max(0,offset.x/Math.max(1,contentWidth)));
+  const mapY=Math.min(1,Math.max(0,offset.y/Math.max(1,contentHeight)));
+  const mapW=Math.min(1,(size.w||width)/Math.max(1,contentWidth));
+  const mapH=Math.min(1,(size.h||mapHeight)/Math.max(1,contentHeight));
   const heading=(col:number)=>mirror&&col===mid&&bracket==='L'?'L9 → L10 · Фінал':roundLabel(bracket,mirror&&col>mid?2*mid-col+1:col+1);
-  return <section data-desktop-bracket={bracket} className="min-w-0 space-y-1.5">
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5" data-bracket-toolbar={bracket}>
+  return <section data-desktop-bracket={bracket} className={expanded?"flex min-h-0 min-w-0 flex-1 flex-col gap-1.5":"min-w-0 space-y-1.5"}>
+    <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5" data-bracket-toolbar={bracket}>
       <h3 className="mr-auto text-base font-black">{HEADINGS[bracket]}</h3>
       <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Частини сітки">
-        {mirror&&(['left','all','right'] as const).map(h=><button key={h} type="button" data-bracket-half={h} aria-pressed={half===h} onClick={()=>onView({half:h,zoom:null})} className={control(half===h)}>{halfLabel[h]}</button>)}
-        <button type="button" data-bracket-layout aria-pressed={mirror} onClick={()=>onView({mirror:!mirror,half:'all',zoom:null})} className={control(false)}>{mirror?'Звичайний вигляд':'Дзеркальний вигляд'}</button>
+        {mirror&&(['left','all','right'] as const).map(h=><button key={h} type="button" data-bracket-half={h} aria-pressed={half===h} onClick={()=>onView({half:h,zoom:1})} className={control(half===h)}>{halfLabel[h]}</button>)}
+        <button type="button" data-bracket-layout aria-pressed={mirror} onClick={()=>onView({mirror:!mirror,half:'all',zoom:1})} className={control(false)}>{mirror?'Звичайний вигляд':'Дзеркальний вигляд'}</button>
       </div>
       <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Масштаб і переміщення">
-        {!scrollOnly&&<><button type="button" aria-label="Зменшити масштаб" onClick={()=>onZoom(clamp(scale/1.15))} className={control(false)}>−</button><button type="button" aria-label="Масштаб 100%" onClick={()=>onZoom(1)} className={control(false)}>{Math.round(scale*100)}%</button><button type="button" aria-label="Збільшити масштаб" onClick={()=>onZoom(clamp(scale*1.15))} className={control(false)}>+</button><button type="button" onClick={()=>onZoom(null)} className={control(false)}>За шириною</button><button type="button" onClick={()=>onZoom(clamp(Math.min(1,(size.w||width)/width,(size.h||height)/height)))} className={control(false)}>Вмістити</button></>}
+        <><button type="button" aria-label="Зменшити масштаб" onClick={()=>onZoom(clamp(scale/1.15))} className={control(false)}>−</button><button type="button" aria-label="Масштаб 100%" onClick={()=>onZoom(1)} className="min-w-[58px] rounded-md border border-sky-500/70 bg-sky-900/50 px-2.5 py-1.5 text-sm font-bold tabular-nums text-sky-100 hover:bg-sky-800/60 focus-visible:outline-2 focus-visible:outline-sky-400">{Math.round(scale*100)}%</button><button type="button" aria-label="Збільшити масштаб" onClick={()=>onZoom(clamp(scale*1.15))} className={control(false)}>+</button><button type="button" onClick={()=>onZoom(null)} className={control(false)}>За шириною</button><button type="button" onClick={()=>onZoom(clamp(Math.min(1,(size.w||width)/width,(size.h||height)/height)))} className={control(false)}>Вмістити</button></>
         <button type="button" className={control(false)} onClick={()=>onJump(`${bracket}${ROUND_COUNTS[bracket]}-1`)}>До фіналу</button>
       </div>
     </div>
     {bracket==='L'&&<p className="text-xs text-slate-400">Вхід за номерами U; L9 та L10 — спільні для обох частин.</p>}
-    <div ref={vp} data-bracket-scroll={bracket} data-panorama-viewport data-scroll-only={scrollOnly?'true':'false'} tabIndex={0} role="region" aria-label={`${HEADINGS[bracket]} — інтерактивне полотно`}
-      className={`${expanded?'h-[calc(100dvh-7rem)]':'h-[min(72dvh,760px)]'} min-w-0 cursor-grab overflow-hidden rounded-xl border border-white/10 bg-[#07101d] p-2 focus-visible:outline-2 focus-visible:outline-sky-400`}
+    <div ref={vp} data-bracket-scroll={bracket} data-panorama-viewport data-scroll-only="false" tabIndex={0} role="region" aria-label={`${HEADINGS[bracket]} — інтерактивне полотно`}
+      className={`${expanded?'min-h-0 flex-1':'h-[min(66dvh,760px)]'} min-w-0 cursor-grab overflow-hidden rounded-xl border border-white/10 bg-[#07101d] p-2 focus-visible:outline-2 focus-visible:outline-sky-400`}
       style={{overflow:'hidden',scrollbarWidth:'none'}}
+      onScroll={e=>setOffset({x:e.currentTarget.scrollLeft,y:e.currentTarget.scrollTop})}
       onKeyDown={e=>{if(e.target!==e.currentTarget||e.ctrlKey||e.altKey||e.metaKey)return;const step=e.shiftKey?320:80;const el=e.currentTarget;switch(e.key){case 'ArrowLeft':el.scrollLeft-=step;break;case 'ArrowRight':el.scrollLeft+=step;break;case 'ArrowUp':el.scrollTop-=step;break;case 'ArrowDown':el.scrollTop+=step;break;default:return;}e.preventDefault();}}
       onPointerDown={e=>{if(e.button!==0||e.pointerType!=='mouse'||(e.target as Element).closest('button,a,input,select')||e.clientX>=e.currentTarget.getBoundingClientRect().left+e.currentTarget.clientWidth||e.clientY>=e.currentTarget.getBoundingClientRect().top+e.currentTarget.clientHeight)return;drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,left:e.currentTarget.scrollLeft,top:e.currentTarget.scrollTop};e.currentTarget.setPointerCapture(e.pointerId);e.currentTarget.focus({preventScroll:true});e.preventDefault();}}
       onPointerMove={e=>{const d=drag.current;if(d?.id!==e.pointerId)return;e.currentTarget.scrollLeft=d.left+d.x-e.clientX;e.currentTarget.scrollTop=d.top+d.y-e.clientY;}}
@@ -164,12 +169,23 @@ function PanoramicBracket({bracket,nodes,names,emblems,matches,open,expanded,hal
         </div>
       </div>
     </div>
+    <div className="flex shrink-0 items-center justify-between gap-3">
+      <p className="text-xs text-slate-400">Коліщатко — рух вгору/вниз · Shift+коліщатко — вбік · Ctrl+коліщатко — масштаб · перетягуйте фон.</p>
+      <button type="button" data-bracket-minimap={bracket} aria-label="Мінікарта: перейти до ділянки сітки" className="relative h-16 w-40 shrink-0 overflow-hidden rounded-md border border-sky-800/70 bg-[#0a182b] focus-visible:outline-2 focus-visible:outline-sky-400"
+        onClick={e=>{const el=vp.current;if(!el)return;const r=e.currentTarget.getBoundingClientRect();const x=e.detail===0?.5:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));const y=e.detail===0?.5:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));el.scrollLeft=x*el.scrollWidth-el.clientWidth/2;el.scrollTop=y*el.scrollHeight-el.clientHeight/2;setOffset({x:el.scrollLeft,y:el.scrollTop});el.focus({preventScroll:true});}}>
+        <svg aria-hidden="true" className="pointer-events-none h-full w-full" viewBox={`0 0 ${mapWidth} ${mapHeight}`} preserveAspectRatio="none">
+          {Array.from(positions.values()).map(({node,x,y})=><rect key={node.id} x={x} y={y+36} width={COL} height={CARD} rx={8} fill={matches.has(node.id)?'#fbbf24':node.status==='complete'?'#3e907d':'#34566f'}/>)}
+          <rect x={Math.min(mapX,1-mapW)*mapWidth} y={Math.min(mapY,1-mapH)*mapHeight} width={mapW*mapWidth} height={mapH*mapHeight} fill="#38bdf8" fillOpacity=".12" stroke="#7dd3fc" strokeWidth="1.5" vectorEffect="non-scaling-stroke"/>
+        </svg>
+      </button>
+    </div>
   </section>;
 }
 export default function InterseasonDoubleEliminationBracket({nodes,names,emblems,games,evidenceByTie,preview=false}:Props){
   const panorama=nodes.filter(n=>n.bracket==='U'&&n.round===1&&n.sourceA.kind==='seed'&&n.sourceB.kind==='seed').length===32;
   const [views,setViews]=useState<Record<'U'|'L',PanoramaSettings>>({U:{...defaultView},L:{...defaultView}});
   const [mobile,setMobile]=useState<Bracket>('U');
+  const [desktop,setDesktop]=useState<Bracket>('U');
   const [round,setRound]=useState(1);
   const [expanded,setExpanded]=useState(false),[fullError,setFullError]=useState(''),[fullBusy,setFullBusy]=useState(false);
   const [query,setQuery]=useState(''),[selectedId,setSelectedId]=useState<string|null>(null),[jump,setJump]=useState<string|null>(null);
@@ -183,10 +199,10 @@ export default function InterseasonDoubleEliminationBracket({nodes,names,emblems
   const selectedGames=selected?games.filter(g=>g.tie_key===selected.id).sort((a,b)=>a.leg_number-b.leg_number):[];
   function open(id:string){if(!dialog.current||dialog.current.open)return;setSelectedId(id);dialog.current.showModal();}
   function locate(n:PublishedNode){
-    setMobile(n.bracket);setRound(n.round);setJump(n.id);
+    setMobile(n.bracket);setDesktop(n.bracket);setRound(n.round);setJump(n.id);
     if(panorama&&n.bracket!=='G'){
       const {mirror,zoom}=views[n.bracket],half=mirror?nodeHalf(n,getRounds(nodes,n.bracket)):'all';
-      updateView(n.bracket,{half,zoom:n.bracket==='L'&&(!mirror||half==='all')?1:Math.max(.85,zoom??.85)});
+      updateView(n.bracket,{half,zoom:Math.max(1,zoom??1)});
     }
   }
   // Keep the existing bracket and evidence dialogs in the browser's fullscreen subtree.
@@ -221,8 +237,8 @@ export default function InterseasonDoubleEliminationBracket({nodes,names,emblems
     }finally{setFullBusy(false);}
   }
   useEffect(()=>{if(!jump)return;const target=Array.from(root.current?.querySelectorAll<HTMLButtonElement>('button[data-tie]')??[]).find(el=>el.dataset.tie===jump&&el.getClientRects().length>0);if(target&&!target.closest('[data-panorama-viewport]')){target.scrollIntoView({block:'nearest',inline:'center'});target.focus({preventScroll:true});}setJump(null);},[jump]);
-  return <div ref={root} data-bracket-fullscreen={expanded?'active':'inactive'} className={`${expanded?'h-[100dvh] w-full space-y-2 overflow-x-hidden overflow-y-auto scroll-pt-12 p-2 text-slate-50':'space-y-4 lg:space-y-2 rounded-xl border border-white/10 p-3 sm:p-5 lg:p-4'} min-w-0 bg-[#07101d]`}>
-    <div className={`flex flex-wrap items-center gap-2 ${expanded?'sticky top-0 z-20 bg-[#07101d] py-1':''}`} data-bracket-header>
+  return <div ref={root} data-bracket-fullscreen={expanded?'active':'inactive'} className={`${expanded?'flex h-[100dvh] w-full flex-col gap-2 overflow-x-hidden overflow-y-auto scroll-pt-12 p-2 text-slate-50':'space-y-4 lg:space-y-2 rounded-xl border border-white/10 p-3 sm:p-5 lg:p-4'} min-w-0 bg-[#07101d]`}>
+    <div className={`flex flex-wrap items-center gap-2 ${expanded?'sticky top-0 z-20 shrink-0 bg-[#07101d] py-1':''}`} data-bracket-header>
       <h2 className="mr-auto text-xl font-black">Турнірна сітка</h2>
       {!expanded&&<p className="w-full text-xs text-slate-400 lg:hidden">На картках — сума підтверджених голів. Відкрийте пару для рахунків окремих матчів. Автопрохід не є зіграним матчем.</p>}
       <div className={expanded?"flex w-full min-w-0 gap-1 sm:w-72":"flex w-full min-w-0 flex-wrap gap-2 lg:w-72 lg:flex-nowrap lg:gap-1"} data-bracket-search>
@@ -238,14 +254,16 @@ export default function InterseasonDoubleEliminationBracket({nodes,names,emblems
     {fullError&&<p role="status" className="text-xs text-amber-200">{fullError}</p>}
     <p className={expanded?"text-xs text-slate-400":"hidden text-xs text-slate-400 lg:block"}>Сума підтверджених голів · натисніть пару для деталей · BYE — автопрохід, не зіграний матч.</p>
     {term&&<div className="space-y-1" aria-live="polite"><p className="text-xs text-slate-400">Знайдено пар: {hits.length}</p><div className={expanded?"flex max-h-24 flex-wrap gap-1 overflow-y-auto overscroll-contain":"flex max-h-32 flex-wrap gap-1.5 overflow-y-auto overscroll-contain lg:max-h-24 lg:gap-1"}>{hits.map(n=><button key={n.id} type="button" data-search-tie={n.id} onClick={()=>locate(n)} className={control(false)}>{n.id} · {playerLabel(n,'A',names)} — {playerLabel(n,'B',names)}</button>)}</div></div>}
-    <div className={expanded?"min-w-0 space-y-4":"hidden min-w-0 space-y-4 lg:block"} data-desktop-stack>
-      {panorama&&<p className="text-xs text-slate-400">Перетягуйте фон або використовуйте стрілки · Ctrl+коліщатко — масштаб (де доступний) · Shift+коліщатко — горизонтальний рух.</p>}
+    <div className={expanded?"flex min-h-0 min-w-0 flex-1 flex-col gap-2":"hidden min-w-0 space-y-2 lg:block"} data-desktop-stack>
+      <div className="grid shrink-0 grid-cols-3 gap-1.5" role="group" aria-label="Вигляд сітки на ПК">{BRACKETS.map(b=><button key={b} type="button" data-desktop-tab={b} aria-pressed={desktop===b} onClick={()=>setDesktop(b)} className={control(desktop===b)}>{HEADINGS[b]}</button>)}</div>
       {BRACKETS.map(b=>{
+        const active=desktop===b;
+        const panelClass=active?(expanded?"flex min-h-0 min-w-0 flex-1 flex-col":"min-w-0"):"hidden";
         if(panorama&&b!=='G'){
           const {half,mirror,zoom}=views[b];
-          return <PanoramicBracket key={`${b}:${half}:${mirror}`} bracket={b} {...{nodes,names,emblems,matches,open,expanded,half,mirror,zoom}} onView={patch=>updateView(b,patch)} onZoom={z=>updateView(b,{zoom:z})} jump={jump} onJump={id=>{if(b!=='L'||(mirror&&half!=='all'))updateView(b,{zoom:Math.max(.85,zoom??.85)});setJump(id);}}/>;
+          return <div key={b} data-desktop-panel={b} className={panelClass}><PanoramicBracket key={`${b}:${half}:${mirror}`} bracket={b} {...{nodes,names,emblems,matches,open,expanded,half,mirror,zoom}} onView={patch=>updateView(b,patch)} onZoom={z=>updateView(b,{zoom:z})} jump={jump} onJump={id=>{setDesktop(b);updateView(b,{zoom:Math.max(1,zoom??1)});setJump(id);}}/></div>;
         }
-        return <DesktopBracket key={b} bracket={b} {...{nodes,names,emblems,matches,open,expanded}}/>;
+        return <div key={b} data-desktop-panel={b} className={panelClass}><DesktopBracket bracket={b} {...{nodes,names,emblems,matches,open,expanded}}/></div>;
       })}
     </div>
     <div className={expanded?"hidden":"min-w-0 space-y-3 lg:hidden"} data-mobile-bracket={mobile}>
