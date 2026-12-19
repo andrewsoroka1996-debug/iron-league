@@ -268,3 +268,21 @@ test('desktop minimap uses actual scroll dimensions, and retains the original br
  t=h.render();assert.equal(allDesktop(t).length,127);
  assert.equal(attr(t,'data-bracket-minimap','L').length,1);
 });
+
+test('desktop cards use compact header status and retain scores, names, emblems and click; mobile keeps its original footer',()=>{
+ const v=fixture(64),h=harness(v),t=h.render();
+ const d=cards(section(t,'U')).find(c=>c.props['data-tie']==='U1-1');
+ const m=cards(mobile(t)).find(c=>c.props['data-tie']==='U1-1');
+ assert.match(d.props.className,/h-full py-1/);
+ assert.equal(attr(d,'data-compact-status')[0].props.title,'Завершено');
+ assert.doesNotMatch(text(d),/Деталі ↗/);
+ assert.match(text(d),/Player p-1.*6.*Player p-2.*3/);
+ assert.equal(by(d,'Emblem').length,2);
+ assert.match(m.props.className,/min-h-\[108px\] py-1.5/);
+ assert.equal(attr(m,'data-compact-status').length,0);
+ assert.match(text(m),/Деталі ↗.*Завершено/);
+ const pos=getPositions(t,'U').find(p=>p.id==='U1-1');
+ assert.equal(pos.height,84);
+ assert.equal(getPositions(t,'U').find(p=>p.id==='U1-2').top-pos.top,96);
+ d.props.onClick();assert.equal(h.dialog.open,true);
+});

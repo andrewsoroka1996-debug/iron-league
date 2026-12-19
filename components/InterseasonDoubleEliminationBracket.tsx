@@ -13,7 +13,7 @@ type Props = { nodes: PublishedNode[]; names: Names; emblems: Names; games: Publ
 const BRACKETS: Bracket[] = ['U','L','G'];
 const HEADINGS: Record<Bracket,string> = {U:'Верхня сітка',L:'Нижня сітка',G:'Гранд-фінал'};
 const ROUND_COUNTS = {U:6,L:10,G:2};
-const SLOT = 116, CARD = 104, GUTTER = 28, COL = 210;
+const SLOT = 96, CARD = 84, GUTTER = 28, COL = 210;
 const statusLabels: Record<string,string> = {disqualified:'Дискваліфіковано',complete:'Завершено',ready:'Матч доступний',bye:'Автопрохід',empty:'Без матчу','in-progress':'В процесі','tie-break-required':'Рахунок потребує виправлення',conditional:'За потреби','not-needed':'Не проводиться',waiting:'Очікує суперників'};
 function roundLabel(b:Bracket,r:number){
   if(b==='G')return r===1?'Гранд-фінал':'Bracket Reset';
@@ -40,16 +40,19 @@ const center=(n:PublishedNode,rounds:PublishedNode[][])=>(n.index-.5)*SLOT*round
 const control=(active:boolean)=>`rounded-lg border px-2.5 py-2 lg:rounded-md lg:px-2 lg:py-1.5 text-xs font-bold focus-visible:outline-2 focus-visible:outline-sky-400 ${active?'border-sky-500/60 bg-sky-900/30 text-sky-200':'border-white/10 bg-white/[0.025] text-slate-400'}`;
 function TieCard({node,names,emblems,highlight,open,desktop=false}:{node:PublishedNode;names:Names;emblems:Names;highlight:boolean;open:(id:string)=>void;desktop?:boolean}){
   const noGame=['bye','empty','conditional','not-needed'].includes(node.status);
-  return <button type="button" data-tie={node.id} aria-label={`Деталі ${node.id}: ${playerLabel(node,'A',names)} — ${playerLabel(node,'B',names)}`} onClick={()=>open(node.id)}
-    className={`block w-full min-w-0 rounded-lg border px-2.5 py-1.5 text-left hover:border-sky-400/60 focus-visible:outline-2 focus-visible:outline-sky-400 ${desktop?'h-full':'min-h-[108px]'} ${highlight?'border-amber-400 ring-1 ring-amber-400/60 bg-[#17243d]':noGame?'border-dashed border-slate-600/50 bg-white/[0.02]':'border-sky-900/70 bg-[#0a182b]'}`}>
-    <span className="flex items-center justify-between gap-1 text-[10px] leading-3 text-slate-400"><span className="font-bold text-sky-300">{node.id} · {noGame?'—':node.legs===1?'1 матч':'2 матчі'}</span><span className="text-sky-300">Деталі ↗</span></span>
+  const status=statusLabels[node.status]??node.status;
+  const compactStatus=node.status==='tie-break-required'?'Потрібна правка':node.status==='disqualified'?'Дискваліф.':node.status==='waiting'?'Очікує':status;
+  const statusColor=node.status==='complete'?'text-emerald-300':node.status==='in-progress'?'text-amber-300':'text-slate-400';
+  return <button type="button" data-tie={node.id} aria-label={`Деталі ${node.id}: ${playerLabel(node,'A',names)} — ${playerLabel(node,'B',names)}${desktop?' · '+status:''}`} onClick={()=>open(node.id)}
+    className={`block w-full min-w-0 rounded-lg border px-2.5 text-left hover:border-sky-400/60 focus-visible:outline-2 focus-visible:outline-sky-400 ${desktop?'h-full py-1':'min-h-[108px] py-1.5'} ${highlight?'border-amber-400 ring-1 ring-amber-400/60 bg-[#17243d]':noGame?'border-dashed border-slate-600/50 bg-white/[0.02]':'border-sky-900/70 bg-[#0a182b]'}`}>
+    <span className="flex items-center justify-between gap-1 text-[10px] leading-3 text-slate-400"><span className={`font-bold text-sky-300 ${desktop?'shrink-0 whitespace-nowrap':''}`}>{node.id} · {noGame?'—':node.legs===1?'1 матч':'2 матчі'}</span>{desktop?<span data-compact-status title={status} className={`min-w-0 truncate text-right ${statusColor}`}>{compactStatus}</span>:<span className="text-sky-300">Деталі ↗</span>}</span>
     {(['A','B'] as const).map((side,i)=>{const id=side==='A'?node.playerA:node.playerB;const score=side==='A'?node.aggregateA:node.aggregateB;const source=side==='A'?node.sourceA:node.sourceB;
       return <span key={side} className={`flex min-w-0 items-center gap-1.5 py-0.5 ${i===0?'border-b border-white/10':''} ${id&&node.winnerId===id?'font-black text-emerald-300':id?'font-medium text-slate-200':'text-slate-400'}`}>
         {id&&<PlayerTableEmblem size="compact" src={emblems[id]}/>}
         <span className={`min-w-0 flex-1 text-xs leading-4 ${desktop?'truncate':'break-words'}`} title={`${playerLabel(node,side,names)} · ${sourceLabel(source)}`}>{playerLabel(node,side,names)}</span><span className="shrink-0 text-sm font-bold tabular-nums">{score??'—'}</span>
       </span>;
     })}
-    <span className={`block truncate pt-1 text-[10px] leading-3 ${node.status==='complete'?'text-emerald-300':node.status==='in-progress'?'text-amber-300':'text-slate-400'}`}>{statusLabels[node.status]??node.status}</span>
+    {!desktop&&<span className={`block truncate pt-1 text-[10px] leading-3 ${statusColor}`}>{status}</span>}
   </button>;
 }
 function DesktopBracket({bracket,nodes,names,emblems,matches,open,expanded}:{bracket:Bracket;nodes:PublishedNode[];names:Names;emblems:Names;matches:Set<string>;open:(id:string)=>void;expanded:boolean}){
