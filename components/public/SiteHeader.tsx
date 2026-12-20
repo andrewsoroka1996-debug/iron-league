@@ -2,7 +2,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
@@ -17,6 +17,13 @@ const navigation = [
   { label: "Історія", href: "/history" },
   { label: "Новини", href: "/news" },
 ];
+
+// Only Next.js-managed public links report pending state. Native/private
+// navigation stays untouched, and a completed navigation removes the marker.
+function NavigationPending() {
+  const { pending } = useLinkStatus();
+  return pending ? <span hidden aria-hidden="true" data-il-nav-pending="" /> : null;
+}
 
 export default function SiteHeader() {
   const pathname = usePathname();
@@ -39,7 +46,7 @@ export default function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-il-border bg-il-background/95 text-il-text shadow-[0_8px_32px_rgba(0,0,0,0.15)] backdrop-blur-xl">
+    <header className="il-public-navigation sticky top-0 z-50 border-b border-il-border bg-il-background/95 text-il-text shadow-[0_8px_32px_rgba(0,0,0,0.15)] backdrop-blur-xl">
 
       <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-2 px-3 sm:h-[84px] sm:gap-4 sm:px-6">
 
@@ -69,6 +76,7 @@ export default function SiteHeader() {
               БІЛЬШЕ НІЖ ГРА
             </div>
           </div>
+          <NavigationPending />
         </Link>
 
         {/* DESKTOP NAVIGATION */}
@@ -102,6 +110,7 @@ export default function SiteHeader() {
                       : "w-0 opacity-0 group-hover:w-full group-hover:opacity-70"
                   }`}
                 />
+                <NavigationPending />
               </Link>
             );
           })}
@@ -198,11 +207,13 @@ export default function SiteHeader() {
                 }`}
               >
                 {item.mobileLabel ?? item.label}
+                <NavigationPending />
               </Link>
             );
           })}
         </div>
       </nav>
+      <span className="il-nav-progress" aria-hidden="true" />
     </header>
   );
 }

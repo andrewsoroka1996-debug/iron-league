@@ -93,3 +93,41 @@ background-position: center top, calc(100% + 60px) -75px !important;
   url("/backgrounds/iron-league-champions-league-full-bg.webp") !important;
   }
 }
+
+/* Public header navigation: no overlay, layout shift or artificial wait. */
+.il-public-navigation > .il-nav-progress {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.il-public-navigation > .il-nav-progress::before {
+  content: "";
+  display: block;
+  width: 32%;
+  height: 100%;
+  background: var(--il-primary-hover);
+  opacity: 0;
+}
+
+.il-public-navigation:has([data-il-nav-pending]) > .il-nav-progress::before {
+  animation: il-nav-progress 1100ms 160ms ease-in-out infinite;
+}
+
+@keyframes il-nav-progress {
+  from { opacity: 1; transform: translateX(-100%); }
+  to { opacity: 1; transform: translateX(313%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .il-public-navigation:has([data-il-nav-pending]) > .il-nav-progress::before {
+    width: 100%;
+    animation: il-nav-progress-static 1ms 160ms forwards;
+  }
+}
+
+@keyframes il-nav-progress-static {
+  to { opacity: 1; }
+}
