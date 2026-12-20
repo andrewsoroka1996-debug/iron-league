@@ -23,6 +23,8 @@ export type OrganizationHomeProps = {
   community?: readonly HomeLink[];
   contacts?: readonly HomeLink[];
   accountHref?: string;
+  emptyTournamentsMessage?: string;
+  pageNav?: { page: number; previousHref?: string; nextHref?: string };
 };
 
 const sectionLabels: Record<HomeSection, string> = {
@@ -37,7 +39,7 @@ function Mark({brand}: {brand: HomeBrand}) {
 }
 
 export default function OrganizationHomeTemplate({
-  brand, tournaments = [], archive = [], results = [], news = [], community = [], contacts = [], accountHref,
+  brand, tournaments = [], archive = [], results = [], news = [], community = [], contacts = [], accountHref, emptyTournamentsMessage, pageNav,
 }: OrganizationHomeProps) {
   const t = brand.theme;
   const theme = {
@@ -47,7 +49,7 @@ export default function OrganizationHomeTemplate({
     "--org-hero-text": t.heroText, "--org-hero-shade": t.heroShade, "--org-radius": t.radius,
   } as CSSProperties;
   const populated: Record<HomeSection, boolean> = {
-    tournaments: !!tournaments.length, results: !!results.length, archive: !!archive.length,
+    tournaments: !!(tournaments.length || emptyTournamentsMessage), results: !!results.length, archive: !!archive.length,
     news: !!news.length, community: !!(community.length || contacts.length),
   };
   const sections = [...new Set(brand.sections ?? defaultSections)].filter(key => populated[key]);
@@ -89,7 +91,7 @@ export default function OrganizationHomeTemplate({
       </section>
       {sections.map(key => <section key={key} id={'org-' + key} className="il-oh-section">
         <h2>{sectionLabels[key]}</h2>
-        {key === "tournaments" && tournamentCards(tournaments)}
+        {key === "tournaments" && (tournaments.length ? tournamentCards(tournaments) : <p className="il-oh-card">{emptyTournamentsMessage}</p>)}
         {key === "archive" && tournamentCards(archive)}
         {key === "results" && <div className="il-oh-resultList">{results.map(result =>
           <article className="il-oh-result" key={result.id}>
@@ -108,6 +110,11 @@ export default function OrganizationHomeTemplate({
           {!!contacts.length && <div className="il-oh-card"><h3>Контакти організаторів</h3><div className="il-oh-linkList">{contacts.map(link => <a key={link.href} href={link.href}>{link.label} →</a>)}</div></div>}
         </div>}
       </section>)}
+      {pageNav && (pageNav.previousHref || pageNav.nextHref) && <nav aria-label="Сторінки турнірів" className="il-oh-actions">
+        {pageNav.previousHref && <a className="il-oh-outline" href={pageNav.previousHref}>← Попередня</a>}
+        <span>Сторінка {pageNav.page}</span>
+        {pageNav.nextHref && <a className="il-oh-outline" href={pageNav.nextHref}>Наступна →</a>}
+      </nav>}
       <footer className="il-oh-footer">{brand.name}</footer>
     </main>
   </div>;
