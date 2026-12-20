@@ -799,7 +799,8 @@ export default async function Home() {
             src="/backgrounds/iron-league-stadium-symmetric-v2.webp"
             alt=""
             fill
-            preload
+            loading="eager"
+            fetchPriority="high"
             sizes="100vw"
             quality={75}
             className="object-cover object-[73%_40%] sm:object-[65%_center] lg:object-center"
