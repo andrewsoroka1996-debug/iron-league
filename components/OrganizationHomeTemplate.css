@@ -1,0 +1,60 @@
+/* Scoped to the organization home; no CSS module runtime mapping. */
+.il-oh-root { background: var(--org-bg); color: var(--org-text); min-height: 100vh; font-family: Arial, sans-serif; line-height: 1.5; }
+.il-oh-root * { box-sizing: border-box; }
+.il-oh-root a { text-decoration: none; color: inherit; }
+.il-oh-root a:focus-visible { outline: 2px solid var(--org-accent); outline-offset: 4px; }
+.il-oh-root .il-oh-header { background: var(--org-surface); border-bottom: 1px solid var(--org-border); }
+.il-oh-root .il-oh-headerInner { max-width: 1240px; margin: auto; padding: 18px 24px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.il-oh-root .il-oh-brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 17px; min-width: 0; overflow-wrap: anywhere; }
+.il-oh-root .il-oh-logo, .il-oh-root .il-oh-logoFallback { width: 44px; height: 44px; flex: none; border-radius: 12px; object-fit: contain; }
+.il-oh-root .il-oh-logoFallback { display: grid; place-items: center; color: var(--org-accent-text); background: var(--org-accent); font-weight: 900; }
+.il-oh-root .il-oh-nav { display: flex; flex-wrap: wrap; gap: 12px 22px; margin-left: auto; color: var(--org-muted); font-size: 14px; font-weight: 700; }
+.il-oh-root .il-oh-nav a:hover, .il-oh-root .il-oh-textLink:hover { text-decoration: underline; }
+.il-oh-root .il-oh-container { max-width: 1240px; margin: auto; padding: 28px 24px 0; }
+.il-oh-root .il-oh-hero { position: relative; isolation: isolate; overflow: hidden; border: 1px solid var(--org-border); border-radius: var(--org-radius); background: var(--org-raised); color: var(--org-hero-text); }
+.il-oh-root .il-oh-heroImage { position: absolute; inset: 0; z-index: -2; }
+.il-oh-root .il-oh-heroImage img { width: 100%; height: 100%; object-fit: cover; }
+.il-oh-root .il-oh-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--org-hero-shade); }
+.il-oh-root .il-oh-heroContent { display: flex; align-items: center; justify-content: center; gap: 42px; min-height: 360px; padding: 54px 48px; }
+.il-oh-root .il-oh-hero[data-layout="center"] .il-oh-heroContent { flex-direction: column; text-align: center; gap: 22px; }
+.il-oh-root .il-oh-heroMark .il-oh-logo, .il-oh-root .il-oh-heroMark .il-oh-logoFallback { width: clamp(94px, 11vw, 148px); height: clamp(94px, 11vw, 148px); border-radius: 26%; font-size: clamp(35px, 5vw, 62px); }
+.il-oh-root .il-oh-heroCopy { max-width: 680px; min-width: 0; }
+.il-oh-root .il-oh-hero h1 { margin: 0; font-size: clamp(30px, 4vw, 54px); line-height: 1.12; font-weight: 900; overflow-wrap: anywhere; }
+.il-oh-root .il-oh-slogan { font-size: clamp(17px, 2vw, 23px); font-weight: 700; margin: 14px 0 0; }
+.il-oh-root .il-oh-description { font-size: 16px; margin: 12px 0 0; opacity: .88; }
+.il-oh-root .il-oh-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 25px; }
+.il-oh-root .il-oh-hero[data-layout="center"] .il-oh-actions { justify-content: center; }
+.il-oh-root .il-oh-primary, .il-oh-root .il-oh-outline, .il-oh-root .il-oh-heroSecondary { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding: 10px 20px; border-radius: 9px; font-size: 14px; font-weight: 800; }
+.il-oh-root .il-oh-primary { color: var(--org-accent-text); background: var(--org-accent); }
+.il-oh-root .il-oh-outline { border: 1px solid var(--org-border); }
+.il-oh-root .il-oh-heroSecondary { border: 1px solid currentColor; color: var(--org-hero-text); }
+.il-oh-root .il-oh-section { padding-top: 36px; scroll-margin-top: 16px; }
+.il-oh-root .il-oh-section h2 { font-size: clamp(24px, 3vw, 34px); line-height: 1.2; font-weight: 850; margin: 0 0 16px; }
+.il-oh-root .il-oh-cardGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 14px; }
+.il-oh-root .il-oh-card, .il-oh-root .il-oh-result { background: var(--org-surface); border: 1px solid var(--org-border); border-radius: var(--org-radius); padding: 22px; min-width: 0; }
+.il-oh-root .il-oh-card h3 { font-size: 19px; font-weight: 800; margin: 0; overflow-wrap: anywhere; }
+.il-oh-root .il-oh-card p { color: var(--org-muted); margin: 8px 0 0; }
+.il-oh-root .il-oh-textLink { display: inline-block; margin-top: 16px; color: var(--org-accent); font-weight: 700; }
+.il-oh-root .il-oh-resultList { display: grid; gap: 10px; }
+.il-oh-root .il-oh-result { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: 16px; align-items: center; padding: 15px 22px; }
+.il-oh-root .il-oh-resultTournament { color: var(--org-muted); font-size: 14px; overflow-wrap: anywhere; }
+.il-oh-root .il-oh-matchup { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 14px; font-weight: 700; }
+.il-oh-root .il-oh-matchup > span { overflow-wrap: anywhere; }
+.il-oh-root .il-oh-matchup > span:first-child { text-align: right; }
+.il-oh-root .il-oh-matchup strong { background: var(--org-raised); border-radius: 8px; padding: 9px 15px; font-size: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.il-oh-root .il-oh-linkList { display: grid; gap: 10px; margin-top: 12px; }
+.il-oh-root .il-oh-linkList a { font-weight: 700; }
+.il-oh-root .il-oh-linkList a:hover { text-decoration: underline; }
+.il-oh-root .il-oh-footer { border-top: 1px solid var(--org-border); margin-top: 40px; padding: 24px 0; color: var(--org-muted); font-size: 14px; }
+@media (max-width: 640px) {
+  .il-oh-root .il-oh-headerInner { padding: 14px 16px; gap: 14px; }
+  .il-oh-root .il-oh-nav { width: 100%; margin: 0; order: 3; gap: 10px 16px; }
+  .il-oh-root .il-oh-container { padding: 16px 14px 0; }
+  .il-oh-root .il-oh-heroContent, .il-oh-root .il-oh-hero[data-layout="center"] .il-oh-heroContent { min-height: 0; flex-direction: column; gap: 22px; padding: 36px 20px; text-align: center; }
+  .il-oh-root .il-oh-actions { justify-content: center; }
+  .il-oh-root .il-oh-section { padding-top: 27px; }
+  .il-oh-root .il-oh-card { padding: 18px; }
+  .il-oh-root .il-oh-result { grid-template-columns: 1fr; gap: 8px; padding: 14px; }
+  .il-oh-root .il-oh-matchup { gap: 8px; font-size: 14px; }
+  .il-oh-root .il-oh-matchup strong { padding: 7px 10px; font-size: 18px; }
+}
