@@ -853,16 +853,6 @@ export default async function Home() {
     className="pointer-events-none absolute left-1/2 top-[40%] hidden h-[440px] w-[440px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/8 blur-[110px] lg:block"
   />
 
-  <Image
-    src="/iron-league-hero-mobile-clear.webp"
-    alt="Iron League"
-    width={470}
-    height={470}
-    fetchPriority="high"
-    sizes="(min-width: 1280px) 390px, (min-width: 1024px) 355px, (min-width: 640px) 288px, (min-width: 400px) 380px, calc(100vw - 16px)"
-    quality={75}
-    className="lg:hidden relative mx-auto h-auto w-full max-w-[380px] object-contain drop-shadow-lg sm:mx-0 sm:w-72 lg:mx-auto lg:w-[355px] lg:max-w-full lg:drop-shadow-[0_0_34px_rgba(245,158,11,0.28)] xl:w-[390px] translate-x-[14px] translate-y-[18px] sm:translate-x-0 sm:translate-y-0"
-  />
                   {/* IRON LEAGUE APPROVED DESKTOP HERO BEGIN */}
                   <Image
                     src="/iron-league-hero-desktop-refined.webp"
@@ -949,11 +939,19 @@ export default async function Home() {
                 >
                   <div className="relative overflow-hidden rounded-xl bg-[#0c1a2c]">
                     {latestNews[0].image_url ? (
-                      <img
-                        src={latestNews[0].image_url}
-                        alt={latestNews[0].title}
-                        className="block h-auto max-h-[520px] w-full object-contain"
-                      />
+                      <picture className="block">
+                        {/* The headline is desktop-only. Avoid downloading its full image
+                            on mobile, where the regular news cards load separately. */}
+                        <source
+                          media="(width < 64rem)"
+                          srcSet="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+                        />
+                        <img
+                          src={latestNews[0].image_url}
+                          alt={latestNews[0].title}
+                          className="block h-auto max-h-[520px] w-full object-contain"
+                        />
+                      </picture>
                     ) : (
                       <div className="flex h-40 w-full items-center justify-center bg-gradient-to-br from-blue-900/50 via-[#10213c] to-[#030711] lg:h-[185px] xl:h-[195px]">
                         <span className="text-3xl font-black tracking-widest text-blue-200/70">IRON LEAGUE</span>
