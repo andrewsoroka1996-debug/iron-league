@@ -1,4 +1,4 @@
-import Link from "next/link";
+import PublicNavigationLink from "../../components/public/PublicNavigationLink";
 
 import StadiumBackground from "../../components/StadiumBackground";
 import SiteHeader from "../../components/public/SiteHeader";
@@ -64,9 +64,9 @@ export default function HistoryPage() {
         <div className="pointer-events-none absolute -right-20 top-0 h-72 w-72 rounded-full bg-blue-500/10 blur-3xl sm:h-[430px] sm:w-[430px]" />
 
         <div className="relative mx-auto max-w-7xl px-4 pb-8 pt-6 sm:px-6 sm:pb-12 sm:pt-10 lg:pb-14">
-          <Link href="/" className="inline-flex min-h-9 items-center gap-2 text-xs font-bold text-blue-300 transition hover:text-white sm:text-sm">
+          <PublicNavigationLink href="/" className="inline-flex min-h-9 items-center gap-2 text-xs font-bold text-blue-300 transition hover:text-white sm:text-sm">
             <span aria-hidden="true">←</span> На головну
-          </Link>
+          </PublicNavigationLink>
 
           <div className="mt-5 grid items-stretch gap-5 lg:mt-7 lg:grid-cols-[minmax(0,1.3fr)_minmax(290px,0.7fr)] lg:gap-7">
             <div className="relative flex min-w-0 flex-col justify-center py-1 sm:py-4">
@@ -82,22 +82,22 @@ export default function HistoryPage() {
                 Кожен сезон залишає свій слід: суперництво, нові імена та трофеї, які стають частиною історії ліги.
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
-                <Link
+                <PublicNavigationLink
                   href="/history/season-3"
                   className="inline-flex min-h-11 items-center gap-3 rounded-xl border border-blue-400/60 bg-blue-500 px-4 py-2.5 text-sm font-black text-white shadow-[0_8px_30px_rgba(37,99,235,0.20)] transition hover:bg-blue-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300"
                 >
                   Завершений сезон 3 <span aria-hidden="true">↗</span>
-                </Link>
-                <Link href="/history/overall" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-yellow-400/30 bg-yellow-400/[0.08] px-4 py-2.5 text-sm font-black text-yellow-200 transition hover:border-yellow-400/60 hover:text-white">
+                </PublicNavigationLink>
+                <PublicNavigationLink href="/history/overall" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-yellow-400/30 bg-yellow-400/[0.08] px-4 py-2.5 text-sm font-black text-yellow-200 transition hover:border-yellow-400/60 hover:text-white">
                   Загальна історія <span aria-hidden="true">↗</span>
-                </Link>
+                </PublicNavigationLink>
                 <a href="#history-chronicle" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm font-bold text-white/80 transition hover:border-blue-300/30 hover:text-white">
                   Хронологія <span aria-hidden="true">↓</span>
                 </a>
               </div>
             </div>
 
-            <Link
+            <PublicNavigationLink
               href="/history/season-3"
               aria-label="Переглянути завершений сезон 3"
               className="group history-v7-featured-season relative flex min-w-0 flex-col gap-5 overflow-hidden rounded-[22px] border border-blue-400/30 bg-gradient-to-br from-[#142b47] via-[#0b1d32] to-[#07111f] p-5 shadow-[0_16px_40px_rgba(0,0,0,0.20)] transition hover:border-blue-300/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300 sm:p-6 lg:min-h-[260px] lg:justify-between lg:p-7"
@@ -120,7 +120,7 @@ export default function HistoryPage() {
                 <span>Переглянути сезон</span>
                 <span aria-hidden="true" className="text-lg transition-transform group-hover:translate-x-1">↗</span>
               </div>
-            </Link>
+            </PublicNavigationLink>
           </div>
 
           <div className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 border-t border-white/10 pt-4 text-[11px] font-semibold text-slate-400 sm:mt-7 sm:justify-start sm:gap-x-4 sm:text-xs">
@@ -150,7 +150,7 @@ export default function HistoryPage() {
             const isPreparing = season.number === 4;
             const isArchive = season.number <= 3;
             return (
-              <Link
+              <PublicNavigationLink
                 key={season.number}
                 href={season.href}
                 aria-label={`Відкрити ${season.title}`}
@@ -185,7 +185,7 @@ export default function HistoryPage() {
                   <span>{isFeatured ? "Результати та нагороди" : isPreparing ? "Переглянути підготовку" : "Турніри та чемпіони"}</span>
                   <span aria-hidden="true" className="text-lg transition group-hover:translate-x-1">→</span>
                 </div>
-              </Link>
+              </PublicNavigationLink>
             );
           })}
         </div>
@@ -194,14 +194,14 @@ export default function HistoryPage() {
       {/* ALL SEASONS: one official record, across every competition */}
       <section className="border-t border-yellow-400/10 bg-gradient-to-r from-[#111b28] via-[#0b1829] to-[#061121]">
         <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-10">
-          <Link href="/history/overall" className="group flex flex-col gap-4 rounded-[22px] border border-yellow-400/25 bg-gradient-to-br from-[#172536] to-[#0a1524] p-5 transition hover:border-yellow-400/55 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+          <PublicNavigationLink href="/history/overall" className="group flex flex-col gap-4 rounded-[22px] border border-yellow-400/25 bg-gradient-to-br from-[#172536] to-[#0a1524] p-5 transition hover:border-yellow-400/55 sm:flex-row sm:items-center sm:justify-between sm:p-7">
             <div>
               <div className="text-[10px] font-black uppercase tracking-[0.22em] text-yellow-300 sm:text-xs">ЗАГАЛЬНИЙ АРХІВ · ALL SEASONS</div>
               <h2 className="mt-2 text-2xl font-black tracking-tight text-white sm:text-3xl">Усі чемпіони. Усі турніри. Вся історія.</h2>
               <p className="mt-2 max-w-2xl text-xs leading-6 text-white/55 sm:text-sm">Зведений Зал слави, найтитулованіші гравці, переможці турнірів за сезонами та повний каталог змагань.</p>
             </div>
             <span className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-xl border border-yellow-300/25 bg-yellow-400/[0.12] px-4 text-sm font-black text-yellow-200 transition group-hover:bg-yellow-400/20 sm:self-auto">Загальна історія <span aria-hidden="true">→</span></span>
-          </Link>
+          </PublicNavigationLink>
         </div>
       </section>
 
@@ -219,7 +219,7 @@ export default function HistoryPage() {
           </div>
           <div className="mt-5 grid gap-3 sm:grid-cols-3">
             {([1, 2, 3] as const).map((number) => (
-              <Link
+              <PublicNavigationLink
                 key={number}
                 href={`/history/season-${number}#history-winners`}
                 className="group flex min-h-[78px] items-center gap-3 rounded-2xl border border-yellow-400/15 bg-gradient-to-r from-[#172130] to-[#0b1422] px-4 py-3 transition hover:border-yellow-400/40 hover:bg-[#192536] sm:min-h-[100px] sm:px-5"
@@ -231,7 +231,7 @@ export default function HistoryPage() {
                   <div className="mt-0.5 text-[11px] text-white/45">{"Архів чемпіонів"}</div>
                 </div>
                 <span aria-hidden="true" className="text-lg text-yellow-300 transition group-hover:translate-x-1">→</span>
-              </Link>
+              </PublicNavigationLink>
             ))}
           </div>
         </div>

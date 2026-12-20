@@ -1,3 +1,5 @@
+import PublicNavigationOverlay from "../../../components/public/PublicNavigationOverlay";
+import PublicNavigationLink from "../../../components/public/PublicNavigationLink";
 import PublicMatchEvidence from "../../../components/PublicMatchEvidence";
 import { publicResultEvidenceEnabled, seasonalEvidenceCard } from "../../../lib/public-result-evidence.mjs";
 import StadiumBackground from "../../../components/StadiumBackground";
@@ -207,7 +209,7 @@ export default async function EuropeanSuperCupPage({
 
       <header className="sticky top-0 z-50 border-b border-white/10 bg-[#030711]/95 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-          <a
+          <PublicNavigationLink prefetch={false}
             href="/"
             className="flex items-center gap-4"
           >
@@ -226,16 +228,17 @@ export default async function EuropeanSuperCupPage({
                 Суперкубок Європи
               </div>
             </div>
-          </a>
+          </PublicNavigationLink>
 
-          <a
+          <PublicNavigationLink prefetch={false}
             href="/"
             className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-sm font-bold text-blue-300 transition hover:border-blue-400/30 hover:bg-blue-500/10"
           >
             ← На головну
-          </a>
+          </PublicNavigationLink>
         </div>
       </header>
+      <PublicNavigationOverlay />
 
       {/* HERO */}
 
@@ -284,7 +287,7 @@ export default async function EuropeanSuperCupPage({
                 (
                   seasonNumber
                 ) => (
-                  <a
+                  <PublicNavigationLink prefetch={false}
                     key={
                       seasonNumber
                     }
@@ -300,7 +303,7 @@ export default async function EuropeanSuperCupPage({
                     {
                       seasonNumber
                     }
-                  </a>
+                  </PublicNavigationLink>
                 )
               )}
             </div>
@@ -402,7 +405,7 @@ export default async function EuropeanSuperCupPage({
             <div className="grid gap-8 px-6 py-12 md:grid-cols-[1fr_auto_1fr] md:items-center">
               {/* HOME */}
 
-              <a
+              <PublicNavigationLink prefetch={false}
                 href={`/players/${match.home_id}`}
                 className={`rounded-2xl border p-6 text-center transition hover:bg-white/[0.04] ${
                   winnerId ===
@@ -429,7 +432,7 @@ export default async function EuropeanSuperCupPage({
                     ({homeAccount})
                   </div>
                 )}
-              </a>
+              </PublicNavigationLink>
 
               {/* SCORE */}
 
@@ -470,7 +473,7 @@ export default async function EuropeanSuperCupPage({
 
               {/* AWAY */}
 
-              <a
+              <PublicNavigationLink prefetch={false}
                 href={`/players/${match.away_id}`}
                 className={`rounded-2xl border p-6 text-center transition hover:bg-white/[0.04] ${
                   winnerId ===
@@ -497,7 +500,7 @@ export default async function EuropeanSuperCupPage({
                     ({awayAccount})
                   </div>
                 )}
-              </a>
+              </PublicNavigationLink>
             </div>
 
             {winnerId && (

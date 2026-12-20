@@ -1,4 +1,4 @@
-import Link from "next/link";
+import PublicNavigationLink from "./public/PublicNavigationLink";
 import PlayerEmblem from "./PlayerEmblem";
 import { getPlayerEmblemUrls } from "../lib/player-emblem-urls";
 
@@ -298,7 +298,7 @@ export default async function SeasonWinners({
 
             <div className="relative mt-3 space-y-2 border-t border-yellow-400/10 pt-3 sm:mt-4 sm:pt-4">
               {winner.players.map((player) => (
-                <Link
+                <PublicNavigationLink
                   key={player.id}
                   href={`/players/${player.id}?season=${season}`}
                   title={player.nickname}
@@ -316,7 +316,7 @@ export default async function SeasonWinners({
                     {player.nickname}
                   </span>
                   <span aria-hidden="true" className="shrink-0 text-base font-black text-yellow-300 transition group-hover:translate-x-0.5">→</span>
-                </Link>
+                </PublicNavigationLink>
               ))}
             </div>
           </article>

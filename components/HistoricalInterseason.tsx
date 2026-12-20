@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import PublicNavigationLink from "./public/PublicNavigationLink";
 import SiteHeader from './public/SiteHeader';
 import SiteFooter from './public/SiteFooter';
 import PlayerTableEmblem from './PlayerTableEmblem';
@@ -37,7 +37,7 @@ function ArchiveTable({rows,names,emblems,group}: {rows: TableRow[]; names: Name
           <dl className="grid grid-cols-3 gap-1.5">
             {[['Перемоги',row.wins],['Нічиї',row.draws],['Поразки',row.losses],['Забиті',row.goalsFor],['Пропущені',row.goalsAgainst],['Різниця',signed(row.difference)]].map(([label,value]) => <div key={label} className="min-w-0 rounded-md border border-white/5 bg-white/[0.025] px-2 py-1.5"><dt className="text-[10px] text-white/55">{label}</dt><dd className="mt-0.5 text-sm font-black tabular-nums">{value}</dd></div>)}
           </dl>
-          <Link href={`/players/${row.id}`} className="mt-3 inline-block text-xs font-bold text-sky-300 hover:underline">Профіль гравця →</Link>
+          <PublicNavigationLink href={`/players/${row.id}`} className="mt-3 inline-block text-xs font-bold text-sky-300 hover:underline">Профіль гравця →</PublicNavigationLink>
         </div>
       </details>)}
     </div>
@@ -49,7 +49,7 @@ function ArchiveTable({rows,names,emblems,group}: {rows: TableRow[]; names: Name
         </tr></thead>
         <tbody>{rows.map(row=><tr key={row.id} className="border-b border-white/5 last:border-b-0 hover:bg-white/[0.035]">
           {group && <td className="px-2 py-3 text-center"><span className={`mx-auto flex h-8 w-8 items-center justify-center rounded-lg text-sm font-black ${row.rank!==undefined&&row.rank<=4?'bg-blue-500/15 text-blue-300':'bg-white/[0.05] text-white/50'}`}>{row.rank}</span></td>}
-          <td className="px-2 py-3"><Link href={`/players/${row.id}`} className="flex min-w-0 items-center gap-2 text-sm font-bold hover:text-blue-300"><PlayerTableEmblem src={emblems[row.id]}/><span className="min-w-0 break-words">{names[row.id]??row.id}</span></Link></td>
+          <td className="px-2 py-3"><PublicNavigationLink href={`/players/${row.id}`} className="flex min-w-0 items-center gap-2 text-sm font-bold hover:text-blue-300"><PlayerTableEmblem src={emblems[row.id]}/><span className="min-w-0 break-words">{names[row.id]??row.id}</span></PublicNavigationLink></td>
           {[row.played,row.wins,row.draws,row.losses,row.goalsFor,row.goalsAgainst].map((value,i)=><td key={i} className="px-2 py-3 text-center text-sm text-white/60">{value}</td>)}
           <td className={`px-2 py-3 text-center text-sm font-semibold ${differenceColor(row.difference)}`}>{signed(row.difference)}</td>
           {group && <td className="px-3 py-3 text-center text-lg font-black">{row.points}</td>}
@@ -58,7 +58,7 @@ function ArchiveTable({rows,names,emblems,group}: {rows: TableRow[]; names: Name
     </div>
   </>;
 }
-function PlayerLink({id,names}:{id:string;names:Names}){return <Link className="min-w-0 break-words text-sky-200 hover:underline" href={`/players/${id}`}>{names[id]??id}</Link>}
+function PlayerLink({id,names}:{id:string;names:Names}){return <PublicNavigationLink className="min-w-0 break-words text-sky-200 hover:underline" href={`/players/${id}`}>{names[id]??id}</PublicNavigationLink>}
 function Game({game,names}:{game:HistoricalGame;names:Names}){return <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 rounded-lg bg-white/[0.035] p-2 text-sm"><PlayerLink id={game.homeId} names={names}/><strong className="whitespace-nowrap tabular-nums">{game.homeGoals} : {game.awayGoals}</strong><div className="text-right"><PlayerLink id={game.awayId} names={names}/></div></div>}
 export default async function HistoricalInterseason({event,names}:{event:HistoricalEvent;names:Names}){
   // Reuse the same public emblem reader as seasonal tables; missing emblems stay optional.
@@ -66,7 +66,7 @@ export default async function HistoricalInterseason({event,names}:{event:Histori
   const series=event.format==='groups-and-win-series';
   const ranking=event.participants.map(p=>({id:p.playerId,stats:summarizeInterseason(historicalStatsEvents({schemaVersion:1,newHistoricalProfiles:[],events:[event]},p.playerId)).stats})).sort((a,b)=>b.stats.wins-a.stats.wins||b.stats.goalDifference-a.stats.goalDifference||a.id.localeCompare(b.id));
   return <main className="min-h-screen bg-[#030711] text-slate-50"><SiteHeader/><div className="mx-auto min-w-0 max-w-7xl space-y-4 px-3 py-5 sm:space-y-6 sm:px-6 sm:py-8">
-    <Link href="/interseason" className="text-sm font-semibold text-sky-300 hover:underline">← Усі міжсезонні турніри</Link>
+    <PublicNavigationLink href="/interseason" className="text-sm font-semibold text-sky-300 hover:underline">← Усі міжсезонні турніри</PublicNavigationLink>
     <header className="rounded-xl border border-amber-400/20 bg-gradient-to-br from-[#17243d] to-[#091323] p-3 sm:rounded-2xl sm:p-6">
       <p className="text-[10px] font-black uppercase tracking-widest text-amber-300 sm:text-xs">Iron League · Архів · Завершено</p>
       <h1 className="mt-1 break-words text-2xl font-black leading-tight sm:mt-3 sm:text-3xl">{event.title}</h1>

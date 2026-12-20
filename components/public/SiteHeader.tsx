@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { showNativeAccountNavigation } from "./native-account-navigation";
 
 const navigation = [
   { label: "Головна", href: "/" },
@@ -18,8 +19,8 @@ const navigation = [
   { label: "Новини", href: "/news" },
 ];
 
-// Only Next.js-managed public links report pending state. Native/private
-// navigation stays untouched, and a completed navigation removes the marker.
+// Next.js-managed public links report pending state; native cabinet feedback
+// is armed only by an ordinary click, without intercepting navigation.
 function NavigationPending() {
   const { pending } = useLinkStatus();
   return pending ? <span hidden aria-hidden="true" data-il-nav-pending="" /> : null;
@@ -122,7 +123,10 @@ export default function SiteHeader() {
           <a
             href="/account"
             aria-label="Мій кабінет"
-            onClick={() => setMenuOpen(false)}
+            onClick={(event) => {
+              setMenuOpen(false);
+              showNativeAccountNavigation(event);
+            }}
             className="flex min-h-11 shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl border border-il-gold/60 bg-il-gold/10 px-2 text-il-gold transition-colors hover:border-il-gold hover:bg-il-gold/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-il-gold xl:flex-row xl:gap-2 xl:px-3"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

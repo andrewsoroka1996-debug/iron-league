@@ -1,3 +1,4 @@
+import PublicNavigationLink from "../../components/public/PublicNavigationLink";
 import StadiumBackground from "../../components/StadiumBackground";
 import SiteHeader from "../../components/public/SiteHeader";
 import SiteFooter from "../../components/public/SiteFooter";
@@ -513,7 +514,7 @@ export default async function PlayersPage({
             >
               {([1, 2, 3, 4] as const).map(
                 (seasonNumber) => (
-                  <a
+                  <PublicNavigationLink prefetch={false}
                     key={seasonNumber}
                     href={`/players?season=${seasonNumber}`}
                     aria-current={
@@ -528,7 +529,7 @@ export default async function PlayersPage({
                     }`}
                   >
                     Сезон {seasonNumber}
-                  </a>
+                  </PublicNavigationLink>
                 )
               )}
             </nav>
@@ -707,7 +708,7 @@ export default async function PlayersPage({
               const initials = getInitials(player.nickname);
 
               return (
-                <a
+                <PublicNavigationLink prefetch={false}
                   key={player.id}
                   href={`/players/${player.id}`}
                   aria-label={`Відкрити профіль ${player.nickname}`}
@@ -768,7 +769,7 @@ export default async function PlayersPage({
                       </span>
                     </span>
                   </div>
-                </a>
+                </PublicNavigationLink>
               );
             })}
           </div>
@@ -816,7 +817,7 @@ export default async function PlayersPage({
           ) : (
             <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
               {matchingDirectory.map((player) => (
-                <a key={player.id} href={`/players/${player.id}`}
+                <PublicNavigationLink prefetch={false} key={player.id} href={`/players/${player.id}`}
                   aria-label={`Відкрити профіль ${player.nickname}`}
                   className="group relative block min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[#07101d] p-4 transition duration-300 hover:-translate-y-0.5 hover:border-blue-400/35 hover:bg-[#0a1628] hover:shadow-[0_16px_40px_rgba(0,0,0,0.2)] sm:p-5">
                   <div className="flex min-w-0 items-center gap-3">
@@ -834,7 +835,7 @@ export default async function PlayersPage({
                     <span className="text-[11px] font-semibold text-white/40">{player.source !== "legacy" ? "Поза сезонними складами" : "Єдиний реєстр"}</span>
                     <span className="inline-flex items-center gap-2 text-xs font-bold text-blue-300 transition group-hover:text-blue-200">Відкрити профіль <span className="text-base leading-none transition group-hover:translate-x-1">→</span></span>
                   </div>
-                </a>
+                </PublicNavigationLink>
               ))}
             </div>
           )}
@@ -863,7 +864,7 @@ export default async function PlayersPage({
           ) : (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {newRegisteredPlayers.map((player) => (
-                <a key={player.id} href={`/players/${player.id}`}
+                <PublicNavigationLink prefetch={false} key={player.id} href={`/players/${player.id}`}
                   className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#07101d] p-4 transition hover:border-blue-400/35 hover:bg-[#0a1628]">
                   <PlayerEmblem nickname={player.nickname} initials={getInitials(player.nickname)}
                     src={emblemUrls[player.id]} variant="card" />
@@ -872,7 +873,7 @@ export default async function PlayersPage({
                     <div className="mt-1 text-xs font-semibold text-blue-300">Новий профіль · Без дивізіону</div>
                   </div>
                   <span aria-hidden="true" className="text-blue-300">→</span>
-                </a>
+                </PublicNavigationLink>
               ))}
             </div>
           )}

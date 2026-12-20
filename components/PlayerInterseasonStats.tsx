@@ -1,3 +1,4 @@
+import PublicNavigationLink from "./public/PublicNavigationLink";
 import type { InterseasonStats } from '../lib/player-interseason-stats.mjs';
 
 export default function PlayerInterseasonStats({data}:{data:InterseasonStats}) {
@@ -20,7 +21,7 @@ export default function PlayerInterseasonStats({data}:{data:InterseasonStats}) {
         {stats.matches>0 && <div className="mt-4 flex h-2 overflow-hidden rounded-full" role="img" aria-label={`${stats.wins} перемог, ${stats.draws} нічиїх, ${stats.losses} поразок`}>
           <div className="bg-emerald-500" style={{width:`${stats.wins/stats.matches*100}%`}}/><div className="bg-slate-400" style={{width:`${stats.draws/stats.matches*100}%`}}/><div className="bg-rose-500" style={{width:`${stats.losses/stats.matches*100}%`}}/>
         </div>}
-        {data.awards.length>0 && <ul className="mt-4 space-y-2">{data.awards.map(a=><li key={a.slug} className="rounded-lg border border-white/10 p-3 text-sm"><a className="break-words font-bold text-blue-200 hover:underline" href={`/interseason/${a.slug}`}>{a.title}</a><span className={a.award==='champion'?'ml-2 text-amber-300':'ml-2 text-slate-200'}>{a.award==='champion'?'Чемпіон':'Фіналіст'}</span></li>)}</ul>}
+        {data.awards.length>0 && <ul className="mt-4 space-y-2">{data.awards.map(a=><li key={a.slug} className="rounded-lg border border-white/10 p-3 text-sm"><PublicNavigationLink prefetch={false} className="break-words font-bold text-blue-200 hover:underline" href={`/interseason/${a.slug}`}>{a.title}</PublicNavigationLink><span className={a.award==='champion'?'ml-2 text-amber-300':'ml-2 text-slate-200'}>{a.award==='champion'?'Чемпіон':'Фіналіст'}</span></li>)}</ul>}
         <p className="mt-3 text-xs text-white/50">Лише офіційно підтверджені ігри. Кожна гра серії враховується окремо; BYE не є матчем.</p>
       </>}
     </div>

@@ -1,3 +1,4 @@
+import PublicNavigationLink from "../../components/public/PublicNavigationLink";
 import PublicMatchEvidence from "../../components/PublicMatchEvidence";
 import { publicResultEvidenceEnabled, seasonalEvidenceCard } from "../../lib/public-result-evidence.mjs";
 
@@ -692,13 +693,13 @@ moreParams.set(
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-blue-500/[0.06] via-transparent to-transparent" />
 
         <div className="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:py-14">
-          <a
+          <PublicNavigationLink prefetch={false}
             href="/"
             className="inline-flex items-center gap-2 text-xs font-semibold text-blue-300 transition hover:text-blue-200 sm:text-sm"
           >
             <span aria-hidden="true">←</span>
             На головну
-          </a>
+          </PublicNavigationLink>
 
           <div className="mt-5">
             <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-blue-400 sm:text-xs">
@@ -727,7 +728,7 @@ moreParams.set(
               className="grid w-full max-w-lg grid-cols-4 gap-1 rounded-xl border border-white/10 bg-[#07101d] p-1"
             >
               {([1, 2, 3, 4] as const).map((item) => (
-                <Link
+                <PublicNavigationLink
                   key={item}
                   href={`/matches?season=${item}`}
                   aria-current={
@@ -740,7 +741,7 @@ moreParams.set(
                   }`}
                 >
                   Сезон {item}
-                </Link>
+                </PublicNavigationLink>
               ))}
             </nav>
           </div>

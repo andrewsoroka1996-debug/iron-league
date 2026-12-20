@@ -32,7 +32,7 @@ function harness(view,evidenceByTie={},preview=false,canvas=null){
   const dialog={open:false,showModal(){this.open=true;opened++},close(){this.open=false}};
   const root={querySelectorAll:()=>[]},button={focused:0,focus(){this.focused++}};
   const react={useState(v){const k=i++;if(!(k in states))states[k]=v;return [states[k],x=>{states[k]=typeof x==='function'?x(states[k]):x}]},useRef:v=>refs[refIndex++]??(refs[refIndex-1]={current:refIndex===1?dialog:refIndex===2?root:refIndex===3?button:refIndex===5&&canvas?(canvas.U??canvas):refIndex===7&&canvas?.L?canvas.L:v}),useId:()=>':test:',useEffect(f){effects.push(f)}};
-  const Component=compile('components/InterseasonDoubleEliminationBracket.tsx',{'react':react,'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:'fragment'},'next/link':'Link','./PlayerTableEmblem':'Emblem','./PublicMatchEvidence':'Proof'});
+  const Component=compile('components/InterseasonDoubleEliminationBracket.tsx',{'react':react,'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:'fragment'},'next/link':'Link','./public/PublicNavigationLink':'Link','../../../components/public/PublicNavigationLink':'Link','./PlayerTableEmblem':'Emblem','./PublicMatchEvidence':'Proof'});
   return {dialog,root,button,effects,opened:()=>opened,render(){i=0;refIndex=0;effects.length=0;return expand(Component({...view,emblems:{'p-1':'emblem'},evidenceByTie,preview}));}};
 }
 const cards=n=>attr(n,'data-tie');const mobile=n=>attr(n,'data-mobile-bracket')[0];const desktops=n=>attr(n,'data-desktop-bracket');const allDesktop=n=>desktops(n).flatMap(cards);const modal=n=>by(n,'dialog')[0];
@@ -245,7 +245,7 @@ test('19C actual public page renders all participant links inside a default-clos
     '../../../components/InterseasonDoubleEliminationBracket':'LiveBracket',
     '../../../lib/player-emblem-urls':{getPlayerEmblemUrls:async()=>({})},
     '../../../lib/public-result-evidence.mjs':{publicResultEvidenceEnabled:()=>false},
-    'next/link':'Link','next/navigation':{notFound(){throw Error('not-found')}},
+    'next/link':'Link','./public/PublicNavigationLink':'Link','../../../components/public/PublicNavigationLink':'Link','next/navigation':{notFound(){throw Error('not-found')}},
     '../../../components/public/SiteHeader':'Header','../../../components/public/SiteFooter':'Footer',
     '../../../lib/interseason-history-server':{getHistoricalEvent:()=>null,historicalNames:()=>({})},
     '../../../components/HistoricalInterseason':'Historical',

@@ -1,6 +1,6 @@
 import "server-only";
 
-import Link from "next/link";
+import PublicNavigationLink from "./PublicNavigationLink";
 import { listPublishedInterseason, type PublicEvent } from "../../lib/interseason-public-data";
 
 // Navigation is always available; a live card requires an actual published event.
@@ -26,19 +26,19 @@ export default async function HomeInterseason() {
             <h2 id="home-interseason-heading" className="mt-2 text-xl font-black text-white sm:text-2xl">Міжсезонні турніри</h2>
             <p className="mt-1 text-sm text-white/55">Архів змагань, результати та турнірні сітки.</p>
           </div>
-          <Link href="/interseason" className="inline-flex items-center gap-2 rounded-lg border border-blue-400/25 bg-blue-500/10 px-3 py-2.5 text-sm font-bold text-blue-300 transition hover:bg-blue-500/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400">
+          <PublicNavigationLink href="/interseason" className="inline-flex items-center gap-2 rounded-lg border border-blue-400/25 bg-blue-500/10 px-3 py-2.5 text-sm font-bold text-blue-300 transition hover:bg-blue-500/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400">
             Усі міжсезонні <span aria-hidden="true">→</span>
-          </Link>
+          </PublicNavigationLink>
         </div>
         {active && (
-          <Link href={`/interseason/${active.slug}`} className="group mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-400/25 bg-[#0b1729] p-3 transition hover:border-amber-400/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 sm:p-4">
+          <PublicNavigationLink href={`/interseason/${active.slug}`} className="group mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-400/25 bg-[#0b1729] p-3 transition hover:border-amber-400/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 sm:p-4">
             <div className="min-w-0">
               <p className="text-xs font-bold uppercase tracking-wider text-amber-300">Триває · Double Elimination</p>
               <h3 className="mt-1 break-words text-lg font-black text-white">{active.title}</h3>
               {active.participant_count !== null && <p className="mt-1 text-xs text-white/55">{active.participant_count} учасників</p>}
             </div>
             <span className="text-sm font-semibold text-blue-300 group-hover:text-blue-200">Переглянути сітку →</span>
-          </Link>
+          </PublicNavigationLink>
         )}
       </div>
     </section>

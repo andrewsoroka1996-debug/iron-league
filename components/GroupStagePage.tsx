@@ -1,9 +1,9 @@
+import PublicNavigationLink from "./public/PublicNavigationLink";
 import StadiumBackground from "./StadiumBackground";
 import PlayerTableEmblem from "./PlayerTableEmblem";
 import { getPlayerEmblemUrls } from "../lib/player-emblem-urls";
 import SiteHeader from "./public/SiteHeader";
 import { connection } from "next/server";
-import Link from "next/link";
 
 import { players } from "../data/players";
 
@@ -480,13 +480,13 @@ competition === "championsLeague"
         <div className="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:py-14">
 
           {/* BACK LINK */}
-          <a
+          <PublicNavigationLink prefetch={false}
             href="/"
             className={`inline-flex items-center gap-2 text-xs font-semibold transition hover:text-white sm:text-sm ${visualTheme.accentSoft}`}
           >
             <span aria-hidden="true">←</span>
             На головну
-          </a>
+          </PublicNavigationLink>
 
           {/* TITLE */}
           <div className="mt-5">
@@ -520,7 +520,7 @@ competition === "championsLeague"
             >
               {([1, 2, 3, 4] as const).map(
                 (seasonNumber) => (
-                  <Link
+                  <PublicNavigationLink
                     key={seasonNumber}
                     href={`/tournaments/${competitionRoute}?season=${seasonNumber}`}
                     aria-current={
@@ -535,7 +535,7 @@ competition === "championsLeague"
                     }`}
                   >
                     Сезон {seasonNumber}
-                  </Link>
+                  </PublicNavigationLink>
                 )
               )}
             </nav>
@@ -803,13 +803,13 @@ competition === "championsLeague"
         </dl>
 
         {/* PLAYER PROFILE */}
-        <a
+        <PublicNavigationLink prefetch={false}
           href={`/players/${row.player.id}?season=${season}`}
           className={`mt-3 inline-flex items-center gap-1 text-xs font-bold transition hover:text-white ${visualTheme.accentSoft}`}
         >
           Профіль гравця
           <span aria-hidden="true">→</span>
-        </a>
+        </PublicNavigationLink>
       </div>
     </details>
   ))}
@@ -890,7 +890,7 @@ competition === "championsLeague"
                               </td>
 
                               <td className="pl-1 pr-3 py-4">
-                                <a
+                                <PublicNavigationLink prefetch={false}
                                   href={`/players/${row.player.id}?season=${season}`}
                                   className="group/player"
                                 >
@@ -907,7 +907,7 @@ competition === "championsLeague"
                                       )}
                                     </div>
                                   </div>
-                                </a>
+                                </PublicNavigationLink>
                               </td>
 
                               <td className="px-2 py-4 text-center text-white/55">

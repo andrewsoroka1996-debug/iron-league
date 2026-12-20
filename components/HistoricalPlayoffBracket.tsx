@@ -1,7 +1,7 @@
 "use client";
 
+import PublicNavigationLink from "./public/PublicNavigationLink";
 import { useId, useRef, useState } from 'react';
-import Link from 'next/link';
 import PlayerTableEmblem from './PlayerTableEmblem';
 import type { HistoricalPair } from '../lib/interseason-history.mjs';
 
@@ -73,9 +73,9 @@ export default function HistoricalPlayoffBracket({pairs,names,emblems,series}:Pr
         <p className="text-xs text-slate-400">{ROUND_LABELS[selected.round-1]} · Пара {selected.position}</p>
         <div className="rounded-lg border border-white/10 p-3">
           <p className="mb-2 text-xs text-slate-400">{series?'Перемоги в серії':'Рахунок матчу'}</p>
-          {[selected.playerA,selected.playerB].map((id,i)=><div key={id} className={`flex items-center gap-2 py-1 ${selected.winnerId===id?'font-black text-emerald-300':'text-slate-200'}`}><PlayerTableEmblem size="compact" src={emblems[id]}/><Link href={`/players/${id}`} className="min-w-0 flex-1 break-words text-sm hover:underline">{names[id]??id}</Link><strong className="tabular-nums">{scores(selected,series)[i]}</strong></div>)}
+          {[selected.playerA,selected.playerB].map((id,i)=><div key={id} className={`flex items-center gap-2 py-1 ${selected.winnerId===id?'font-black text-emerald-300':'text-slate-200'}`}><PlayerTableEmblem size="compact" src={emblems[id]}/><PublicNavigationLink href={`/players/${id}`} className="min-w-0 flex-1 break-words text-sm hover:underline">{names[id]??id}</PublicNavigationLink><strong className="tabular-nums">{scores(selected,series)[i]}</strong></div>)}
         </div>
-        {selected.games.map(g=><div key={g.id} data-game={g.id} className="rounded-lg border border-white/10 bg-white/[0.025] p-2.5"><p className="mb-2 text-xs text-slate-400">Гра {g.leg}</p><div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 text-xs sm:text-sm"><Link href={`/players/${g.homeId}`} className="break-words text-sky-200 hover:underline">{names[g.homeId]??g.homeId}</Link><strong className="whitespace-nowrap tabular-nums">{g.homeGoals} : {g.awayGoals}</strong><Link href={`/players/${g.awayId}`} className="break-words text-right text-sky-200 hover:underline">{names[g.awayId]??g.awayId}</Link></div></div>)}
+        {selected.games.map(g=><div key={g.id} data-game={g.id} className="rounded-lg border border-white/10 bg-white/[0.025] p-2.5"><p className="mb-2 text-xs text-slate-400">Гра {g.leg}</p><div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 text-xs sm:text-sm"><PublicNavigationLink href={`/players/${g.homeId}`} className="break-words text-sky-200 hover:underline">{names[g.homeId]??g.homeId}</PublicNavigationLink><strong className="whitespace-nowrap tabular-nums">{g.homeGoals} : {g.awayGoals}</strong><PublicNavigationLink href={`/players/${g.awayId}`} className="break-words text-right text-sky-200 hover:underline">{names[g.awayId]??g.awayId}</PublicNavigationLink></div></div>)}
       </div>}
     </dialog>
   </div>;

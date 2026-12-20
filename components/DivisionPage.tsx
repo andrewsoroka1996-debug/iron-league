@@ -1,9 +1,9 @@
+import PublicNavigationLink from "./public/PublicNavigationLink";
 import StadiumBackground from "./StadiumBackground";
 import PlayerTableEmblem from "./PlayerTableEmblem";
 import { getPlayerEmblemUrls } from "../lib/player-emblem-urls";
 import SiteHeader from "./public/SiteHeader";
 import { players } from "../data/players";
-import Link from "next/link";
 
 import { season1 } from "../data/seasons/season-1";
 import { season2 } from "../data/seasons/season-2";
@@ -404,13 +404,13 @@ const divisionPlayersIds = applyPlayerReplacements(
         <div className="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:py-14">
 
           {/* BACK LINK */}
-          <a
+          <PublicNavigationLink prefetch={false}
             href="/divisions"
             className="inline-flex items-center gap-2 text-xs font-semibold text-blue-300 transition hover:text-blue-200 sm:text-sm"
           >
             <span aria-hidden="true">←</span>
             Усі дивізіони
-          </a>
+          </PublicNavigationLink>
 
           {/* TITLE */}
           <div className="mt-5">
@@ -440,7 +440,7 @@ const divisionPlayersIds = applyPlayerReplacements(
             >
               {([1, 2, 3, 4] as const).map(
                 (seasonNumber) => (
-                  <Link
+                  <PublicNavigationLink
                     key={seasonNumber}
                     href={`/divisions/${division}?season=${seasonNumber}`}
                     aria-current={
@@ -455,7 +455,7 @@ const divisionPlayersIds = applyPlayerReplacements(
                     }`}
                   >
                     Сезон {seasonNumber}
-                  </Link>
+                  </PublicNavigationLink>
                 )
               )}
             </nav>
@@ -670,13 +670,13 @@ const divisionPlayersIds = applyPlayerReplacements(
             ))}
           </dl>
 
-          <a
+          <PublicNavigationLink prefetch={false}
             href={`/players/${row.player.id}?season=${season}`}
             className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-blue-300 transition hover:text-blue-200"
           >
             Профіль гравця
             <span aria-hidden="true">→</span>
-          </a>
+          </PublicNavigationLink>
         </div>
       </details>
     ))}
@@ -757,7 +757,7 @@ const divisionPlayersIds = applyPlayerReplacements(
                           </td>
 
                           <td className="pl-2 pr-5 py-4">
-                            <a
+                            <PublicNavigationLink prefetch={false}
                               href={`/players/${row.player.id}?season=${season}`}
                               className="group"
                             >
@@ -774,7 +774,7 @@ const divisionPlayersIds = applyPlayerReplacements(
                                   )}
                                 </div>
                               </div>
-                            </a>
+                            </PublicNavigationLink>
                           </td>
 
                           <td className="px-4 py-4 text-center text-white/60">

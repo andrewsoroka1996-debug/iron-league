@@ -16,7 +16,7 @@ function harness(event){
   const state=[];let index=0,opened=0,closed=0;
   const dialog={open:false,showModal(){this.open=true;opened++},close(){this.open=false;closed++}};
   const react={useState(v){const i=index++;if(!(i in state))state[i]=v;return [state[i],v=>{state[i]=v}]},useRef:()=>({current:dialog}),useId:()=>':test:'};
-  const stubs={'react':react,'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:'fragment'},'next/link':'Link','./PlayerTableEmblem':'Emblem'};
+  const stubs={'react':react,'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:'fragment'},'next/link':'Link','./public/PublicNavigationLink':'Link','./PlayerTableEmblem':'Emblem'};
   const {outputText,diagnostics}=ts.transpileModule(read('components/HistoricalPlayoffBracket.tsx'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true},reportDiagnostics:true});
   assert.equal(diagnostics.filter(d=>d.category===ts.DiagnosticCategory.Error).length,0);
   const module={exports:{}};new Function('require','module','exports',outputText)(n=>{assert.ok(Object.hasOwn(stubs,n),n);return stubs[n]},module,module.exports);

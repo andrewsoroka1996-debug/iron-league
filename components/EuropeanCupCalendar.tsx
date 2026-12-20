@@ -1,3 +1,4 @@
+import PublicNavigationLink from "./public/PublicNavigationLink";
 import PublicMatchEvidence from "./PublicMatchEvidence";
 import { publicResultEvidenceEnabled, seasonalEvidenceCard } from "../lib/public-result-evidence.mjs";
 import { players } from "../data/players";
@@ -277,12 +278,12 @@ export default async function EuropeanCupCalendar({
 
           {/* HOME PLAYER */}
           <div className="min-w-0 text-right">
-            <a
+            <PublicNavigationLink prefetch={false}
               href={`/players/${match.home_id}?season=${season}`}
               className="block break-words text-xs font-bold leading-4 text-white transition hover:text-blue-300 sm:text-base sm:leading-normal"
             >
               {getPlayerName(match.home_id)}
-            </a>
+            </PublicNavigationLink>
           </div>
 
           {/* SCORE */}
@@ -308,12 +309,12 @@ export default async function EuropeanCupCalendar({
 
           {/* AWAY PLAYER */}
           <div className="min-w-0 text-left">
-            <a
+            <PublicNavigationLink prefetch={false}
               href={`/players/${match.away_id}?season=${season}`}
               className="block break-words text-xs font-bold leading-4 text-white transition hover:text-blue-300 sm:text-base sm:leading-normal"
             >
               {getPlayerName(match.away_id)}
-            </a>
+            </PublicNavigationLink>
           </div>
         </div>
 

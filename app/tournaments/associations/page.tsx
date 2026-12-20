@@ -1,4 +1,4 @@
-import Link from "next/link";
+import PublicNavigationLink from "../../../components/public/PublicNavigationLink";
 import SiteHeader from "../../../components/public/SiteHeader";
 import PlayerTableEmblem from "../../../components/PlayerTableEmblem";
 import { getPlayerEmblemUrls } from "../../../lib/player-emblem-urls";
@@ -435,14 +435,14 @@ function Season3BaseRanking({
           className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 rounded-lg border border-white/[0.05] bg-white/[0.02] px-2 py-1.5 lg:gap-3 lg:px-3 lg:py-2"
         >
           {/* ГРАВЕЦЬ */}
-          <Link
+          <PublicNavigationLink
             href={`/players/${member.playerId}`}
             title={member.playerName}
             className="flex min-w-0 items-center gap-2 text-xs font-bold text-white/60 transition hover:text-blue-300"
           >
             <PlayerTableEmblem src={emblemUrls[member.playerId]} />
             <span className="min-w-0 truncate">{member.playerName}</span>
-          </Link>
+          </PublicNavigationLink>
 
           {/* РАНГ */}
           <span
@@ -771,13 +771,13 @@ export default async function AssociationsPage({
         <div className="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:py-14">
 
           {/* BACK LINK */}
-          <Link
+          <PublicNavigationLink
             href="/"
             className="inline-flex items-center gap-2 text-xs font-semibold text-blue-300 transition hover:text-blue-200 sm:text-sm"
           >
             <span aria-hidden="true">←</span>
             На головну
-          </Link>
+          </PublicNavigationLink>
 
           {/* TITLE */}
           <div className="mt-5">
@@ -830,7 +830,7 @@ export default async function AssociationsPage({
             >
               {([2, 3, 4] as const).map(
                 (seasonNumber) => (
-                  <Link
+                  <PublicNavigationLink
                     key={seasonNumber}
                     href={`/tournaments/associations?season=${seasonNumber}`}
                     aria-current={
@@ -845,7 +845,7 @@ export default async function AssociationsPage({
                     }`}
                   >
                     Сезон {seasonNumber}
-                  </Link>
+                  </PublicNavigationLink>
                 )
               )}
             </nav>
@@ -935,7 +935,7 @@ export default async function AssociationsPage({
                         playerId,
                         index
                       ) => (
-                        <Link
+                        <PublicNavigationLink
                           key={
                             playerId
                           }
@@ -952,7 +952,7 @@ export default async function AssociationsPage({
                               playerId
                             )}
                           </div>
-                        </Link>
+                        </PublicNavigationLink>
                       )
                     )}
                   </div>

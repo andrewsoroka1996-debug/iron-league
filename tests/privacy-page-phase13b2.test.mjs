@@ -5,7 +5,7 @@ import ts from 'typescript';
 
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const jsx = (type, props) => ({type, props});
-const common = {'react/jsx-runtime': {jsx, jsxs: jsx}, 'next/link': 'Link'};
+const common = {'react/jsx-runtime': {jsx, jsxs: jsx}, 'next/link': 'Link', './PublicNavigationLink': 'Link'};
 function load(path, stubs) {
   const {outputText, diagnostics} = ts.transpileModule(read(path), {
     compilerOptions: {module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true},

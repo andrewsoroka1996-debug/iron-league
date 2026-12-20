@@ -16,6 +16,7 @@ function render() {
   new Function("require","module","exports",compiled)(name=>{
     if(name==="next/link") return {__esModule:true,default:({children,href,...props})=>React.createElement("a",{href,...props},children),useLinkStatus:()=>({pending:false})};
     if(name==="next/navigation") return {usePathname:()=>"/"};
+    if (name === "./native-account-navigation") return {showNativeAccountNavigation:()=>{}};
     return require(name);
   },m,m.exports);
   return renderToString(React.createElement(m.exports.default));

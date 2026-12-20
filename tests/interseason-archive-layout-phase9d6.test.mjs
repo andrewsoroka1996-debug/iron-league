@@ -9,7 +9,7 @@ const src = p => readFileSync(new URL('../'+p,import.meta.url),'utf8').replace(/
 const archive=history.validateHistoricalArchive(JSON.parse(src('data/interseason-history.json')),players);
 const names=Object.fromEntries([...players,...archive.newHistoricalProfiles].map(p=>[p.id,p.nickname]));
 const jsx=(type,props)=>({type,props});
-const common={'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:'fragment'},'next/link':'Link'};
+const common={'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:'fragment'},'next/link':'Link','./public/PublicNavigationLink':'Link','../../components/public/PublicNavigationLink':'Link'};
 function load(path,stubs){
   const {outputText,diagnostics}=ts.transpileModule(src(path),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true},reportDiagnostics:true});
   assert.equal(diagnostics.filter(d=>d.category===ts.DiagnosticCategory.Error).length,0);

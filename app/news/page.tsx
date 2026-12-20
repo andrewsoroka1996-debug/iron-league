@@ -1,3 +1,4 @@
+import PublicNavigationLink from "../../components/public/PublicNavigationLink";
 import StadiumBackground from "../../components/StadiumBackground";
 import SiteHeader from "../../components/public/SiteHeader";
 import SiteFooter from "../../components/public/SiteFooter";
@@ -164,13 +165,13 @@ export default async function NewsPage({
 
         <div className="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:py-14">
           {/* BACK LINK */}
-          <a
+          <PublicNavigationLink prefetch={false}
             href="/"
             className="inline-flex items-center gap-2 text-xs font-semibold text-blue-300 transition hover:text-blue-200 sm:text-sm"
           >
             <span aria-hidden="true">←</span>
             На головну
-          </a>
+          </PublicNavigationLink>
 
           {/* TITLE */}
           <div className="mt-5">
@@ -282,7 +283,7 @@ export default async function NewsPage({
                 : "Головна новина"}
             </div>
 
-            <a
+            <PublicNavigationLink prefetch={false}
               href={`/news/${featuredNews.slug}`}
               className="group mt-6 block overflow-hidden rounded-2xl border border-white/10 bg-[#07101d] transition duration-300 hover:border-blue-400/30 sm:rounded-3xl"
             >
@@ -350,7 +351,7 @@ export default async function NewsPage({
                   </div>
                 </div>
               </div>
-            </a>
+            </PublicNavigationLink>
 
 {/* OTHER NEWS */}
 
@@ -369,7 +370,7 @@ export default async function NewsPage({
 
                 <div className="mt-6 grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
                   {otherNews.map((item) => (
-                    <a
+                    <PublicNavigationLink prefetch={false}
                       key={item.id}
                       href={`/news/${item.slug}`}
                       className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#07101d] transition duration-300 hover:-translate-y-0.5 hover:border-blue-400/30 hover:bg-[#0a1729]"
@@ -428,7 +429,7 @@ export default async function NewsPage({
                           </div>
                         </div>
                       </div>
-                    </a>
+                    </PublicNavigationLink>
                   ))}
                 </div>
               </div>

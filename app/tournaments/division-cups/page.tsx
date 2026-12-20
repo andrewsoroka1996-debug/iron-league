@@ -1,10 +1,10 @@
+import PublicNavigationLink from "../../../components/public/PublicNavigationLink";
 import { Fragment } from "react";
 import MobileCupBracketToggle from "../../../components/public/MobileCupBracketToggle";
 import StadiumBackground from "../../../components/StadiumBackground";
 import SiteHeader from "../../../components/public/SiteHeader";
 import { players } from "../../../data/players";
 import { supabaseAdmin } from "../../../lib/supabase-admin";
-import Link from "next/link";
 
 type SeasonNumber = 1 | 2 | 3 | 4;
 
@@ -174,7 +174,7 @@ function MatchCard({
           }`}
         />
 
-        <a
+        <PublicNavigationLink prefetch={false}
           href={`/players/${match.home_id}?season=${season}`}
           className={`min-w-0 flex-1 truncate font-bold transition hover:text-blue-300 ${compact ? "text-[12px] leading-4" : "xl:text-sm"} ${
             homeWinner
@@ -185,7 +185,7 @@ function MatchCard({
           {getPlayerName(
             match.home_id
           )}
-        </a>
+        </PublicNavigationLink>
 
         <div
           className={`${compact ? "w-6 text-base" : "w-8 text-lg xl:w-6 xl:text-base"} text-right font-black ${
@@ -217,7 +217,7 @@ function MatchCard({
           }`}
         />
 
-        <a
+        <PublicNavigationLink prefetch={false}
           href={`/players/${match.away_id}?season=${season}`}
           className={`min-w-0 flex-1 truncate font-bold transition hover:text-blue-300 ${compact ? "text-[12px] leading-4" : "xl:text-sm"} ${
             awayWinner
@@ -228,7 +228,7 @@ function MatchCard({
           {getPlayerName(
             match.away_id
           )}
-        </a>
+        </PublicNavigationLink>
 
         <div
           className={`${compact ? "w-6 text-base" : "w-8 text-lg xl:w-6 xl:text-base"} text-right font-black ${
@@ -785,13 +785,13 @@ export default async function DivisionCupsPage({
         <div className="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:py-14">
 
           {/* BACK LINK */}
-          <a
+          <PublicNavigationLink prefetch={false}
             href="/"
             className="inline-flex items-center gap-2 text-xs font-semibold text-blue-300 transition hover:text-blue-200 sm:text-sm"
           >
             <span aria-hidden="true">←</span>
             На головну
-          </a>
+          </PublicNavigationLink>
 
           {/* TITLE */}
           <div className="mt-5">
@@ -821,7 +821,7 @@ export default async function DivisionCupsPage({
             >
               {([1, 2, 3, 4] as const).map(
                 (seasonNumber) => (
-                  <Link
+                  <PublicNavigationLink
                     key={seasonNumber}
                     href={`/tournaments/division-cups?season=${seasonNumber}`}
                     aria-current={
@@ -836,7 +836,7 @@ export default async function DivisionCupsPage({
                     }`}
                   >
                     Сезон {seasonNumber}
-                  </Link>
+                  </PublicNavigationLink>
                 )
               )}
             </nav>

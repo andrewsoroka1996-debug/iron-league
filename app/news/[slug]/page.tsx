@@ -1,3 +1,4 @@
+import PublicNavigationLink from "../../../components/public/PublicNavigationLink";
 
 import StadiumBackground from "../../../components/StadiumBackground";
 import SiteHeader from "../../../components/public/SiteHeader";
@@ -110,13 +111,13 @@ export default async function NewsArticlePage({
 
         <div className="relative mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12 lg:py-14">
           {/* BACK TO NEWS */}
-          <a
+          <PublicNavigationLink prefetch={false}
             href="/news"
             className="inline-flex items-center gap-2 text-xs font-semibold text-blue-300 transition hover:text-blue-200 sm:text-sm"
           >
             <span aria-hidden="true">←</span>
             Усі новини
-          </a>
+          </PublicNavigationLink>
 
           {/* ARTICLE EYEBROW */}
           <div className="mt-6 text-[10px] font-bold uppercase tracking-[0.2em] text-blue-400 sm:text-xs">
@@ -188,20 +189,20 @@ export default async function NewsArticlePage({
           aria-label="Навігація після статті"
           className="mt-6 flex flex-wrap items-center gap-3 sm:mt-8"
         >
-          <a
+          <PublicNavigationLink prefetch={false}
             href="/news"
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-500 px-5 py-3 text-sm font-black text-white transition hover:bg-blue-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
           >
             <span aria-hidden="true">←</span>
             Усі новини
-          </a>
+          </PublicNavigationLink>
 
-          <a
+          <PublicNavigationLink prefetch={false}
             href="/"
             className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] px-5 py-3 text-sm font-bold text-white/60 transition hover:border-white/20 hover:bg-white/[0.06] hover:text-white"
           >
             На головну
-          </a>
+          </PublicNavigationLink>
         </nav>
       </section>
 

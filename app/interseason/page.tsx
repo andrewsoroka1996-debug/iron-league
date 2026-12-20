@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import PublicNavigationLink from "../../components/public/PublicNavigationLink";
 import type { Metadata } from 'next';
 import SiteHeader from '../../components/public/SiteHeader';
 import SiteFooter from '../../components/public/SiteFooter';
@@ -34,7 +34,7 @@ export default async function InterseasonPage() {
             <h2 className="text-lg font-bold sm:text-xl">Опубліковані змагання</h2>
             <div className="grid gap-2 md:grid-cols-2 sm:gap-3">
               {tournaments.map((event) => (
-                <Link key={event.id} href={`/interseason/${event.slug}`} className="group flex min-w-0 items-center gap-3 rounded-xl border border-white/10 bg-[#07101d] p-3 transition hover:border-sky-400/60 focus-visible:outline-2 focus-visible:outline-sky-400 sm:p-5">
+                <PublicNavigationLink key={event.id} href={`/interseason/${event.slug}`} className="group flex min-w-0 items-center gap-3 rounded-xl border border-white/10 bg-[#07101d] p-3 transition hover:border-sky-400/60 focus-visible:outline-2 focus-visible:outline-sky-400 sm:p-5">
                   <div className="min-w-0 flex-1">
                     <p className="text-[10px] font-bold text-amber-300 sm:text-xs">{event.status === 'completed' ? 'Завершений турнір' : 'Триває'}</p>
                     <h3 className="mt-1 break-words text-base font-black group-hover:text-sky-200 sm:text-xl">{event.title}</h3>
@@ -42,7 +42,7 @@ export default async function InterseasonPage() {
                     <span className="mt-2 block text-xs font-semibold text-sky-300">Дивитися сітку</span>
                   </div>
                   <span aria-hidden="true" className="shrink-0 text-lg text-sky-300">→</span>
-                </Link>
+                </PublicNavigationLink>
               ))}
             </div>
           </section>
@@ -52,7 +52,7 @@ export default async function InterseasonPage() {
             <h2 className="text-lg font-bold sm:text-xl">Архів завершених турнірів</h2>
             <div className="grid gap-2 md:grid-cols-2 sm:gap-3">
               {history.map(event => (
-                <Link key={event.slug} href={`/interseason/${event.slug}`} className="group flex min-w-0 items-center gap-3 rounded-xl border border-white/10 bg-[#07101d] p-3 transition hover:border-sky-400/60 focus-visible:outline-2 focus-visible:outline-sky-400 sm:p-5">
+                <PublicNavigationLink key={event.slug} href={`/interseason/${event.slug}`} className="group flex min-w-0 items-center gap-3 rounded-xl border border-white/10 bg-[#07101d] p-3 transition hover:border-sky-400/60 focus-visible:outline-2 focus-visible:outline-sky-400 sm:p-5">
                   <div className="min-w-0 flex-1">
                     <p className="text-[10px] font-bold text-amber-300 sm:text-xs">Завершено · Архів</p>
                     <h3 className="mt-1 break-words text-base font-black group-hover:text-sky-200 sm:text-xl">{event.title}</h3>
@@ -64,7 +64,7 @@ export default async function InterseasonPage() {
                     <span className="mt-2 block text-xs font-bold text-sky-300">Переглянути архів</span>
                   </div>
                   <span aria-hidden="true" className="shrink-0 text-lg text-sky-300">→</span>
-                </Link>
+                </PublicNavigationLink>
               ))}
             </div>
           </section>

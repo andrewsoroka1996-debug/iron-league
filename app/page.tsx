@@ -1,3 +1,4 @@
+import PublicNavigationLink from "../components/public/PublicNavigationLink";
 
 import Image from "next/image";
 import MobileHomeHero from "../components/MobileHomeHero";
@@ -888,18 +889,18 @@ export default async function Home() {
 
                 {/* HERO BUTTONS */}
                 <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-7 sm:flex sm:flex-wrap sm:gap-4 lg:mt-4 lg:justify-center lg:gap-3">
-                  <a
+                  <PublicNavigationLink prefetch={false}
                     href="/matches"
                     className="flex min-h-12 min-w-0 items-center justify-center rounded-xl bg-blue-700 px-2 py-3 text-center text-sm font-bold leading-snug text-white transition hover:bg-blue-600 sm:px-6 sm:py-3.5 sm:text-base lg:min-h-10 lg:px-3 lg:py-2.5 lg:text-xs xl:text-sm"
                   >
                     Переглянути матчі
-                  </a>
-                  <a
+                  </PublicNavigationLink>
+                  <PublicNavigationLink prefetch={false}
                     href="/divisions"
                     className="flex min-h-12 min-w-0 items-center justify-center rounded-xl border border-white/15 bg-[#07101d]/80 px-2 py-3 text-center text-sm font-bold leading-snug text-white backdrop-blur-sm transition hover:bg-white/10 sm:px-6 sm:py-3.5 sm:text-base lg:min-h-10 lg:px-3 lg:py-2.5 lg:text-xs xl:text-sm"
                   >
                     Турнірні таблиці
-                  </a>
+                  </PublicNavigationLink>
                 </div>
 
                 {/* HERO STATS */}
@@ -927,13 +928,13 @@ export default async function Home() {
                 <h2 className="text-xs font-black uppercase tracking-[0.12em] text-blue-300">
                   📰 Головна новина
                 </h2>
-                <a href="/news" className="text-[11px] font-bold uppercase tracking-wider text-blue-300 transition hover:text-blue-200">
+                <PublicNavigationLink prefetch={false} href="/news" className="text-[11px] font-bold uppercase tracking-wider text-blue-300 transition hover:text-blue-200">
                   Усі новини →
-                </a>
+                </PublicNavigationLink>
               </div>
 
               {latestNews.length > 0 ? (
-                <a
+                <PublicNavigationLink prefetch={false}
                   href={`/news/${latestNews[0].slug}`}
                   className="group block p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
                 >
@@ -974,12 +975,12 @@ export default async function Home() {
                     <span className="text-xs text-white/50">{formatNewsDate(latestNews[0].published_at)}</span>
                     <span className="text-xs font-bold text-blue-300 transition-transform group-hover:translate-x-1">Читати новину →</span>
                   </div>
-                </a>
+                </PublicNavigationLink>
               ) : (
                 <div className="px-5 py-8 text-center">
                   <div className="text-sm font-bold text-white">Новин поки немає</div>
                   <p className="mt-2 text-xs text-white/55">Актуальна новина з’явиться тут після публікації.</p>
-                  <a href="/news" className="mt-3 inline-block text-xs font-bold text-blue-300 hover:text-blue-200">Перейти до новин →</a>
+                  <PublicNavigationLink prefetch={false} href="/news" className="mt-3 inline-block text-xs font-bold text-blue-300 hover:text-blue-200">Перейти до новин →</PublicNavigationLink>
                 </div>
               )}
             </div>
@@ -1070,7 +1071,7 @@ export default async function Home() {
                 </div>
               )}
               <div className="border-t border-white/10 px-5 py-3">
-                <a href="/matches" className="text-xs font-bold uppercase tracking-[0.12em] text-blue-300 transition hover:text-blue-200">Усі матчі →</a>
+                <PublicNavigationLink prefetch={false} href="/matches" className="text-xs font-bold uppercase tracking-[0.12em] text-blue-300 transition hover:text-blue-200">Усі матчі →</PublicNavigationLink>
               </div>
             </div>
             <div className="relative mt-4 hidden lg:block">
@@ -1113,12 +1114,12 @@ export default async function Home() {
       </h2>
     </div>
 
-    <a
+    <PublicNavigationLink prefetch={false}
       href="/matches"
       className="hidden text-sm font-semibold text-blue-300 transition hover:text-blue-200 sm:block"
     >
       Усі матчі →
-    </a>
+    </PublicNavigationLink>
   </div>
 
   {/* MATCH LIST */}
@@ -1205,13 +1206,13 @@ export default async function Home() {
   </div>
 
   {/* MOBILE ALL MATCHES LINK */}
-  <a
+  <PublicNavigationLink prefetch={false}
     href="/matches"
     className="mt-4 flex items-center justify-center gap-2 text-sm font-semibold text-blue-300 sm:hidden"
   >
     Усі матчі
     <span aria-hidden="true">→</span>
-  </a>
+  </PublicNavigationLink>
 </section>
 
 
@@ -1241,7 +1242,7 @@ export default async function Home() {
 
     <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
       {divisions.map((division) => (
-        <a
+        <PublicNavigationLink prefetch={false}
           key={division.number}
           href={`/divisions/${Number(division.number)}`}
           className="group block rounded-xl border border-white/10 bg-[#07101d] px-4 py-3 transition-all duration-200 hover:border-blue-400/40 hover:bg-[#0b1729] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 sm:p-5"
@@ -1290,7 +1291,7 @@ export default async function Home() {
               →
             </span>
           </div>
-        </a>
+        </PublicNavigationLink>
       ))}
     </div>
   </div>
@@ -1335,7 +1336,7 @@ export default async function Home() {
       const accent = accents[tournament.id] ?? "#60A5FA";
 
       return (
-        <a
+        <PublicNavigationLink prefetch={false}
           key={tournament.id}
           href={tournament.href}
           className="group relative flex flex-col overflow-hidden rounded-xl border border-white/10 bg-[#07101d] px-4 py-3.5 transition-all duration-200 hover:border-white/25 hover:bg-[#0b1729] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 sm:p-5"
@@ -1393,7 +1394,7 @@ export default async function Home() {
               </span>
             </div>
           </div>
-        </a>
+        </PublicNavigationLink>
       );
     })}
   </div>
@@ -1426,18 +1427,18 @@ export default async function Home() {
         головні події ліги.
       </p>
 
-      <a
+      <PublicNavigationLink prefetch={false}
         href="/news"
         className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-blue-300 hover:text-blue-200"
       >
         Усі новини
         <span aria-hidden="true">→</span>
-      </a>
+      </PublicNavigationLink>
     </div>
 
     {/* NEWS LIST */}
     {latestNews.length === 0 ? (
-      <a
+      <PublicNavigationLink prefetch={false}
         href="/news"
         className="block rounded-xl border border-white/10 bg-[#07101d] p-5 text-center"
       >
@@ -1448,11 +1449,11 @@ export default async function Home() {
         <p className="mt-2 text-sm text-white/50">
           Новини з&apos;являться після публікації.
         </p>
-      </a>
+      </PublicNavigationLink>
     ) : (
       <div className="grid gap-2 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {latestNews.map((item) => (
-          <a
+          <PublicNavigationLink prefetch={false}
             key={item.id}
             href={`/news/${item.slug}`}
             className="group flex overflow-hidden rounded-xl border border-white/10 bg-[#07101d] transition hover:border-blue-400/30 sm:flex-col"
@@ -1517,7 +1518,7 @@ export default async function Home() {
 
               </div>
             </div>
-          </a>
+          </PublicNavigationLink>
         ))}
       </div>
     )}

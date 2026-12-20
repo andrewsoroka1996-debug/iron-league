@@ -1,3 +1,4 @@
+import PublicNavigationLink from "../../../components/public/PublicNavigationLink";
 import StadiumBackground from "../../../components/StadiumBackground";
 import PlayerEmblem from "../../../components/PlayerEmblem";
 import { getPlayerEmblemUrls } from "../../../lib/player-emblem-urls";
@@ -1950,13 +1951,13 @@ selectedHonours.length === 0 ? (
               </p>
             </div>
 
-            <a
+            <PublicNavigationLink prefetch={false}
               href={`/matches?season=${season}&player=${playerId}`}
               className="rounded-xl border border-blue-400/20 bg-blue-500/10 px-3 py-2 text-xs font-black text-blue-300 transition hover:border-blue-400/40 hover:bg-blue-500/15 sm:px-5 sm:py-3 sm:text-sm"
             >
               Відкрити в
               Матч-центрі →
-            </a>
+            </PublicNavigationLink>
           </div>
 
           <ProfileViewSwitch
@@ -2110,13 +2111,13 @@ export default async function PlayerPage({
 
         <div className="relative mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-10 lg:py-14">
           {/* BACK LINK */}
-          <a
+          <PublicNavigationLink prefetch={false}
             href={`/players?season=${season}`}
             className="inline-flex items-center gap-2 text-xs font-semibold text-blue-300 transition hover:text-blue-200 sm:text-sm"
           >
             <span aria-hidden="true">←</span>
             Усі гравці
-          </a>
+          </PublicNavigationLink>
 
           {/* PLAYER HEADER — IRON LEAGUE PRO V3 */}
           <div className="mt-4 overflow-hidden rounded-2xl border border-blue-400/25 bg-gradient-to-br from-[#173251]/90 via-[#0b192c]/95 to-[#07111f] shadow-[0_12px_34px_rgba(0,0,0,0.20)]">
@@ -2157,7 +2158,7 @@ export default async function PlayerPage({
                   className="grid w-full grid-cols-4 gap-1 rounded-xl border border-white/10 bg-[#06101e]/85 p-0.5 sm:p-1"
                 >
                   {([1, 2, 3, 4] as const).map((seasonNumber) => (
-                    <a
+                    <PublicNavigationLink prefetch={false}
                       key={seasonNumber}
                       href={`/players/${playerId}?season=${seasonNumber}`}
                       aria-current={season === seasonNumber ? "page" : undefined}
@@ -2170,7 +2171,7 @@ export default async function PlayerPage({
                     >
                       <span className="sm:hidden">{seasonNumber}</span>
                       <span className="hidden sm:inline">Сезон {seasonNumber}</span>
-                    </a>
+                    </PublicNavigationLink>
                   ))}
                 </nav>
                 <div className="mt-2 hidden flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-blue-200/80 sm:flex">

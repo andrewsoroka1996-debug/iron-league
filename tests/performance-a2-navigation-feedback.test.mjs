@@ -20,6 +20,7 @@ function render(pendingHref) {
     if(name === "next/link") return {__esModule:true, default:Link, useLinkStatus:()=>({pending:React.useContext(LinkContext) === pendingHref && pendingHref !== null})};
     if(name === "next/navigation") return {usePathname:()=>"/"};
     if(name === "next/image") return {__esModule:true, default:()=>null};
+    if (name === "./native-account-navigation") return {showNativeAccountNavigation:()=>{}};
     return require(name);
   }, mod, mod.exports);
   return renderToStaticMarkup(React.createElement(mod.exports.default));

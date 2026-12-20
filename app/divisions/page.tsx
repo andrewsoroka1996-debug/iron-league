@@ -1,5 +1,5 @@
+import PublicNavigationLink from "../../components/public/PublicNavigationLink";
 
-import Link from "next/link";
 
 import StadiumBackground from "../../components/StadiumBackground";
 import SiteHeader from "../../components/public/SiteHeader";
@@ -44,13 +44,13 @@ export default function DivisionsPage() {
 
         <div className="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:py-14">
           {/* BACK LINK */}
-          <Link
+          <PublicNavigationLink
             href="/"
             className="inline-flex items-center gap-2 text-xs font-semibold text-blue-300 transition hover:text-blue-200 sm:text-sm"
           >
             <span aria-hidden="true">←</span>
             На головну
-          </Link>
+          </PublicNavigationLink>
 
           {/* PAGE TITLE */}
           <div className="mt-5">
@@ -109,7 +109,7 @@ export default function DivisionsPage() {
         {/* DIVISIONS GRID */}
         <div className="grid gap-3 sm:grid-cols-2 sm:gap-5">
           {divisions.map((division) => (
-            <Link
+            <PublicNavigationLink
               key={division.number}
               href={`/divisions/${Number(division.number)}`}
               aria-label={`Відкрити ${division.name}`}
@@ -157,7 +157,7 @@ export default function DivisionsPage() {
                   </span>
                 </div>
               </div>
-            </Link>
+            </PublicNavigationLink>
           ))}
         </div>
       </section>

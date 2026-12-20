@@ -1,3 +1,5 @@
+import PublicNavigationOverlay from "../../../components/public/PublicNavigationOverlay";
+import PublicNavigationLink from "../../../components/public/PublicNavigationLink";
 import PublicMatchEvidence from "../../../components/PublicMatchEvidence";
 import { publicResultEvidenceEnabled, seasonalEvidenceCard } from "../../../lib/public-result-evidence.mjs";
 import { players } from "../../../data/players";
@@ -430,7 +432,7 @@ export default async function QualificationPage({
 
       <header className="sticky top-0 z-50 border-b border-white/10 bg-[#030711]/95 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4">
-          <a
+          <PublicNavigationLink prefetch={false}
             href="/"
             className="flex min-w-0 items-center gap-3 sm:gap-4"
           >
@@ -449,50 +451,50 @@ export default async function QualificationPage({
                 Кваліфікація
               </div>
             </div>
-          </a>
+          </PublicNavigationLink>
 
           <nav className="hidden items-center gap-7 text-sm font-semibold text-white/60 lg:flex">
-            <a
+            <PublicNavigationLink prefetch={false}
               href="/"
               className="transition hover:text-white"
             >
               Головна
-            </a>
+            </PublicNavigationLink>
 
-            <a
+            <PublicNavigationLink prefetch={false}
               href="/matches"
               className="transition hover:text-white"
             >
               Матчі
-            </a>
+            </PublicNavigationLink>
 
-            <a
+            <PublicNavigationLink prefetch={false}
               href="/divisions"
               className="transition hover:text-white"
             >
               Дивізіони
-            </a>
+            </PublicNavigationLink>
 
-            <a
+            <PublicNavigationLink prefetch={false}
               href="/#tournaments"
               className="text-white"
             >
               Турніри
-            </a>
+            </PublicNavigationLink>
 
-            <a
+            <PublicNavigationLink prefetch={false}
               href="/players"
               className="transition hover:text-white"
             >
               Гравці
-            </a>
+            </PublicNavigationLink>
 
-            <a
+            <PublicNavigationLink prefetch={false}
               href="/history"
               className="transition hover:text-white"
             >
               Історія
-            </a>
+            </PublicNavigationLink>
           </nav>
 
           {/* Mobile navigation; no JavaScript required. */}
@@ -512,18 +514,19 @@ export default async function QualificationPage({
                 { href: "/players", label: "Гравці" },
                 { href: "/history", label: "Історія" },
               ].map(({ href, label }) => (
-                <a
+                <PublicNavigationLink prefetch={false}
                   key={href}
                   href={href}
                   className="rounded-lg px-3 py-2.5 text-white/75 transition hover:bg-white/10 hover:text-white"
                 >
                   {label}
-                </a>
+                </PublicNavigationLink>
               ))}
             </nav>
           </details>
         </div>
       </header>
+      <PublicNavigationOverlay />
 
       {/* HERO */}
 
@@ -556,7 +559,7 @@ export default async function QualificationPage({
               (
                 seasonNumber
               ) => (
-                <a
+                <PublicNavigationLink prefetch={false}
                   key={
                     seasonNumber
                   }
@@ -590,7 +593,7 @@ export default async function QualificationPage({
                   {
                     seasonNumber
                   }
-                </a>
+                </PublicNavigationLink>
               )
             )}
           </div>
@@ -821,12 +824,12 @@ export default async function QualificationPage({
                           <span className={qualified ? "text-green-300" : "text-red-300"}>
                             {qualified ? "Пройшов кваліфікацію" : "Не пройшов кваліфікацію"}
                           </span>
-                          <a
+                          <PublicNavigationLink prefetch={false}
                             href={`/players/${row.player.id}?season=${season}`}
                             className="font-semibold text-blue-300 transition hover:text-blue-200"
                           >
                             Профіль гравця →
-                          </a>
+                          </PublicNavigationLink>
                         </div>
                       </div>
                     </details>
@@ -941,7 +944,7 @@ export default async function QualificationPage({
                             {/* PLAYER */}
 
                             <td className="min-w-0 pl-0 pr-1 py-3 sm:pl-1 sm:pr-2 lg:pl-2 lg:pr-5 lg:py-4">
-                              <a
+                              <PublicNavigationLink prefetch={false}
                                 href={`/players/${row.player.id}?season=${season}`}
                                 title={row.player.nickname}
                                 className="group block min-w-0"
@@ -965,7 +968,7 @@ export default async function QualificationPage({
                                     }
                                   </div>
                                 )}
-                              </a>
+                              </PublicNavigationLink>
                             </td>
 
                             {/* PLAYED */}
@@ -1267,12 +1270,12 @@ export default async function QualificationPage({
                                   <div className="space-y-2 sm:hidden">
                                     <div className="flex items-start gap-3">
                                       <div className="min-w-0 flex-1">
-                                        <a
+                                        <PublicNavigationLink prefetch={false}
                                           href={`/players/${match.home_id}?season=${season}`}
                                           className="block break-words text-sm font-bold leading-snug transition hover:text-blue-300 [overflow-wrap:anywhere]"
                                         >
                                           {getPlayerName(match.home_id)}
-                                        </a>
+                                        </PublicNavigationLink>
                                         {getPlayerAccount(match.home_id) && (
                                           <div className="mt-1 truncate text-[10px] text-white/30">
                                             @{getPlayerAccount(match.home_id)}
@@ -1286,12 +1289,12 @@ export default async function QualificationPage({
                                     <div className="border-t border-white/[0.06]" />
                                     <div className="flex items-start gap-3">
                                       <div className="min-w-0 flex-1">
-                                        <a
+                                        <PublicNavigationLink prefetch={false}
                                           href={`/players/${match.away_id}?season=${season}`}
                                           className="block break-words text-sm font-bold leading-snug transition hover:text-blue-300 [overflow-wrap:anywhere]"
                                         >
                                           {getPlayerName(match.away_id)}
-                                        </a>
+                                        </PublicNavigationLink>
                                         {getPlayerAccount(match.away_id) && (
                                           <div className="mt-1 truncate text-[10px] text-white/30">
                                             @{getPlayerAccount(match.away_id)}
@@ -1309,14 +1312,14 @@ export default async function QualificationPage({
                                     {/* HOME */}
 
                                     <div className="min-w-0 text-right">
-                                      <a
+                                      <PublicNavigationLink prefetch={false}
                                         href={`/players/${match.home_id}?season=${season}`}
                                         className="block min-w-0 break-words text-sm font-bold leading-snug transition hover:text-blue-300 [overflow-wrap:anywhere] lg:text-base"
                                       >
                                         {getPlayerName(
                                           match.home_id
                                         )}
-                                      </a>
+                                      </PublicNavigationLink>
 
                                       {getPlayerAccount(
                                         match.home_id
@@ -1357,14 +1360,14 @@ export default async function QualificationPage({
                                     {/* AWAY */}
 
                                     <div className="min-w-0">
-                                      <a
+                                      <PublicNavigationLink prefetch={false}
                                         href={`/players/${match.away_id}?season=${season}`}
                                         className="block min-w-0 break-words text-sm font-bold leading-snug transition hover:text-blue-300 [overflow-wrap:anywhere] lg:text-base"
                                       >
                                         {getPlayerName(
                                           match.away_id
                                         )}
-                                      </a>
+                                      </PublicNavigationLink>
 
                                       {getPlayerAccount(
                                         match.away_id

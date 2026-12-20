@@ -1,3 +1,4 @@
+import PublicNavigationLink from "./public/PublicNavigationLink";
 import PublicMatchEvidence from "./PublicMatchEvidence";
 import { publicResultEvidenceEnabled, seasonalEvidenceCard } from "../lib/public-result-evidence.mjs";
 import { players } from "../data/players";
@@ -143,12 +144,12 @@ return (
     className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-b border-white/5 px-3 py-3 last:border-b-0 md:gap-4 md:px-6 md:py-5"
   >
     {/* HOME PLAYER */}
-    <a
+    <PublicNavigationLink prefetch={false}
       href={`/players/${match.home_id}?season=${season}`}
       className="min-w-0 break-words text-right text-xs font-bold leading-4 transition hover:text-blue-300 md:text-base md:leading-normal"
     >
       {getNickname(match.home_id)}
-    </a>
+    </PublicNavigationLink>
 
     {/* RESULT */}
     <div className="min-w-[58px] text-center">
@@ -184,12 +185,12 @@ return (
     </div>
 
     {/* AWAY PLAYER */}
-    <a
+    <PublicNavigationLink prefetch={false}
       href={`/players/${match.away_id}?season=${season}`}
       className="min-w-0 break-words text-left text-xs font-bold leading-4 transition hover:text-blue-300 md:text-base md:leading-normal"
     >
       {getNickname(match.away_id)}
-    </a>
+    </PublicNavigationLink>
   </div>
 );
 

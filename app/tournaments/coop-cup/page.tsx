@@ -1,3 +1,4 @@
+import PublicNavigationLink from "../../../components/public/PublicNavigationLink";
 
 import StadiumBackground from "../../../components/StadiumBackground";
 import SiteHeader from "../../../components/public/SiteHeader";
@@ -128,13 +129,13 @@ export default async function CoopCupPage({ searchParams }: PageProps) {
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030711] via-transparent to-[#030711]/70" />
 
         <div className="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:py-14">
-          <a
+          <PublicNavigationLink prefetch={false}
             href="/"
             className="inline-flex items-center gap-2 text-xs font-semibold text-blue-300 transition hover:text-blue-200 sm:text-sm"
           >
             <span aria-hidden="true">←</span>
             На головну
-          </a>
+          </PublicNavigationLink>
 
           <div className="mt-5">
             <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-blue-400 sm:text-xs">
@@ -160,7 +161,7 @@ export default async function CoopCupPage({ searchParams }: PageProps) {
               className="grid w-full max-w-lg grid-cols-4 gap-1 rounded-xl border border-white/10 bg-[#07101d] p-1"
             >
               {([1, 2, 3, 4] as const).map((seasonNumber) => (
-                <a
+                <PublicNavigationLink prefetch={false}
                   key={seasonNumber}
                   href={`/tournaments/coop-cup?season=${seasonNumber}`}
                   aria-current={season === seasonNumber ? "page" : undefined}
@@ -171,7 +172,7 @@ export default async function CoopCupPage({ searchParams }: PageProps) {
                   }`}
                 >
                   Сезон {seasonNumber}
-                </a>
+                </PublicNavigationLink>
               ))}
             </nav>
           </div>
@@ -258,12 +259,12 @@ export default async function CoopCupPage({ searchParams }: PageProps) {
                 У Сезонах 1 та 2 цього турніру ще не існувало. Iron Co-op Cup
                 вперше з&apos;явився у Сезоні 3 Iron League.
               </p>
-              <a
+              <PublicNavigationLink prefetch={false}
                 href="/tournaments/coop-cup?season=3"
                 className="mt-8 inline-block rounded-xl bg-blue-500 px-6 py-3 font-bold transition hover:bg-blue-400"
               >
                 Перейти до першого розіграшу →
-              </a>
+              </PublicNavigationLink>
             </div>
           </div>
         ) : teamsLoadError ? (
@@ -326,7 +327,7 @@ export default async function CoopCupPage({ searchParams }: PageProps) {
                   {/* TEAM PLAYERS */}
                   <div>
                     {teamPlayers.map((player, index) => (
-                      <a
+                      <PublicNavigationLink prefetch={false}
                         key={player.id}
                         href={`/players/${player.id}`}
                         className="flex min-w-0 items-center gap-3 border-b border-white/5 px-4 py-3 transition hover:bg-white/[0.04] sm:gap-4 sm:px-6 sm:py-5"
@@ -344,7 +345,7 @@ export default async function CoopCupPage({ searchParams }: PageProps) {
                             </div>
                           )}
                         </div>
-                      </a>
+                      </PublicNavigationLink>
                     ))}
 
                     {/* EMPTY PLAYER SLOTS */}

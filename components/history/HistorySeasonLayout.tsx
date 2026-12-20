@@ -1,4 +1,4 @@
-import Link from "next/link";
+import PublicNavigationLink from "../public/PublicNavigationLink";
 
 import StadiumBackground from "../StadiumBackground";
 import SiteHeader from "../public/SiteHeader";
@@ -81,13 +81,13 @@ export default function HistorySeasonLayout({
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030711] via-transparent to-[#030711]/80" />
 
         <div className="relative mx-auto max-w-7xl px-4 pb-6 pt-5 sm:px-6 sm:pb-10 sm:pt-10">
-          <Link
+          <PublicNavigationLink
             href="/history"
             className="inline-flex min-h-8 items-center gap-2 text-xs font-semibold text-blue-300 transition hover:text-blue-200 sm:text-sm"
           >
             <span aria-hidden="true">←</span>
             Усі сезони
-          </Link>
+          </PublicNavigationLink>
 
           {/* PROFILE-INSPIRED HEADER */}
           <div className="relative mt-3 overflow-hidden rounded-[22px] border border-blue-400/25 bg-gradient-to-br from-[#1b3a59]/95 via-[#0b1d32]/95 to-[#07111f] shadow-[0_18px_55px_rgba(0,0,0,0.27)] sm:mt-5">
@@ -134,7 +134,7 @@ export default function HistorySeasonLayout({
                   className="grid grid-cols-4 gap-1 rounded-xl border border-white/10 bg-[#06101e]/85 p-1"
                 >
                   {seasonNumbers.map((number) => (
-                    <Link
+                    <PublicNavigationLink
                       key={number}
                       href={`/history/season-${number}`}
                       aria-current={season === number ? "page" : undefined}
@@ -147,13 +147,13 @@ export default function HistorySeasonLayout({
                     >
                       <span className="sm:hidden">{number}</span>
                       <span className="hidden sm:inline">Сезон {number}</span>
-                    </Link>
+                    </PublicNavigationLink>
                   ))}
                 </nav>
                 <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-bold text-blue-200/80 sm:text-xs">
                   <a href="#history-tournaments" className="hover:text-white">Турніри ↓</a>
                   <a href="#history-winners" className="hover:text-white">Зал слави ↓</a>
-                  <Link href="/history/overall" className="text-yellow-200/90 hover:text-yellow-100">Загальна історія ↗</Link>
+                  <PublicNavigationLink href="/history/overall" className="text-yellow-200/90 hover:text-yellow-100">Загальна історія ↗</PublicNavigationLink>
                 </div>
               </div>
             </div>
@@ -209,7 +209,7 @@ export default function HistorySeasonLayout({
 
           <div className="mt-4 grid gap-2.5 sm:mt-6 sm:grid-cols-2 sm:gap-3 xl:grid-cols-3">
             {tournaments.map((tournament, index) => (
-              <Link
+              <PublicNavigationLink
                 key={tournament.id}
                 href={tournament.href}
                 className="group relative flex min-h-[80px] min-w-0 items-center gap-3 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#14253b] via-[#0d1b2d] to-[#08111f] px-3 py-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-300/35 hover:shadow-[0_12px_28px_rgba(0,0,0,0.19)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 sm:min-h-[108px] sm:px-5 sm:py-4"
@@ -232,7 +232,7 @@ export default function HistorySeasonLayout({
                 >
                   →
                 </span>
-              </Link>
+              </PublicNavigationLink>
             ))}
           </div>
         </div>
@@ -264,13 +264,13 @@ export default function HistorySeasonLayout({
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
-        <Link
+        <PublicNavigationLink
           href="/history"
           className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-blue-400/20 bg-blue-500/10 px-4 py-2 text-xs font-black text-blue-300 transition hover:border-blue-400/40 hover:bg-blue-500/15 sm:text-sm"
         >
           <span aria-hidden="true">←</span>
           До всіх сезонів
-        </Link>
+        </PublicNavigationLink>
       </section>
 
       <SiteFooter />

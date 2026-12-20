@@ -1,4 +1,4 @@
-import Link from "next/link";
+import PublicNavigationLink from "../../../components/public/PublicNavigationLink";
 
 import StadiumBackground from "../../../components/StadiumBackground";
 import SiteHeader from "../../../components/public/SiteHeader";
@@ -197,7 +197,7 @@ export default async function OverallHistoryPage({ searchParams }: Props) {
         <StadiumBackground opacity="20" preload />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#030711] via-[#07172b]/95 to-[#030711]/85" />
         <div className="relative mx-auto max-w-7xl px-4 pb-8 pt-6 sm:px-6 sm:pb-12 sm:pt-10">
-          <Link href="/history" className="text-xs font-bold text-blue-300 hover:text-white sm:text-sm">← До історії сезонів</Link>
+          <PublicNavigationLink href="/history" className="text-xs font-bold text-blue-300 hover:text-white sm:text-sm">← До історії сезонів</PublicNavigationLink>
           <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
             <div>
               <div className="text-[11px] font-black uppercase tracking-[0.21em] text-yellow-300">IRON LEAGUE · LEGACY</div>
@@ -214,11 +214,11 @@ export default async function OverallHistoryPage({ searchParams }: Props) {
           </div>
 
           <nav aria-label="Фільтр сезонів загальної історії" className="mt-6 grid grid-cols-5 gap-1.5 rounded-xl border border-white/10 bg-[#060e1a]/80 p-1.5 sm:max-w-xl sm:gap-2">
-            <Link href="/history/overall" aria-current={seasonFilter === undefined ? "page" : undefined} className={`flex min-h-10 items-center justify-center rounded-lg px-1 text-xs font-bold transition sm:text-sm ${seasonFilter === undefined ? "bg-blue-500 text-white" : "text-white/60 hover:bg-white/10 hover:text-white"}`}>Усі</Link>
+            <PublicNavigationLink href="/history/overall" aria-current={seasonFilter === undefined ? "page" : undefined} className={`flex min-h-10 items-center justify-center rounded-lg px-1 text-xs font-bold transition sm:text-sm ${seasonFilter === undefined ? "bg-blue-500 text-white" : "text-white/60 hover:bg-white/10 hover:text-white"}`}>Усі</PublicNavigationLink>
             {seasonNumbers.map((season) => (
-              <Link key={season} href={`/history/overall?season=${season}`} aria-label={`Сезон ${season}`} aria-current={seasonFilter === season ? "page" : undefined} className={`flex min-h-10 items-center justify-center rounded-lg px-1 text-xs font-bold transition sm:text-sm ${seasonFilter === season ? "bg-blue-500 text-white" : "text-white/60 hover:bg-white/10 hover:text-white"}`}>
+              <PublicNavigationLink key={season} href={`/history/overall?season=${season}`} aria-label={`Сезон ${season}`} aria-current={seasonFilter === season ? "page" : undefined} className={`flex min-h-10 items-center justify-center rounded-lg px-1 text-xs font-bold transition sm:text-sm ${seasonFilter === season ? "bg-blue-500 text-white" : "text-white/60 hover:bg-white/10 hover:text-white"}`}>
                 <span className="sm:hidden">{season}</span><span className="hidden sm:inline">Сезон {season}</span>
-              </Link>
+              </PublicNavigationLink>
             ))}
           </nav>
 
@@ -269,14 +269,14 @@ export default async function OverallHistoryPage({ searchParams }: Props) {
                     // Competition ranking: tied totals share the same place.
                     const position = data.records.findIndex((item) => item.titles === record.titles) + 1;
                     return (
-                      <Link key={record.player.id} href={`/players/${record.player.id}`} className={`group flex min-w-0 items-center gap-3 rounded-xl border bg-gradient-to-r from-[#162234] to-[#0b1422] p-3 transition hover:border-yellow-400/40 sm:p-4 ${position <= 3 ? "border-yellow-400/35" : "border-white/10"}`}>
+                      <PublicNavigationLink key={record.player.id} href={`/players/${record.player.id}`} className={`group flex min-w-0 items-center gap-3 rounded-xl border bg-gradient-to-r from-[#162234] to-[#0b1422] p-3 transition hover:border-yellow-400/40 sm:p-4 ${position <= 3 ? "border-yellow-400/35" : "border-white/10"}`}>
                         <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-black tabular-nums ${position <= 3 ? "bg-yellow-300/10 text-yellow-300" : "bg-white/5 text-white/60"}`}>{String(position).padStart(2, "0")}</span>
                         <span className="flex h-10 w-10 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-[#0b1728] [&>*]:!h-full [&>*]:!w-full [&_img]:!h-full [&_img]:!w-full [&_img]:!object-cover">
                           <PlayerEmblem nickname={record.player.nickname} initials={initials(record.player.nickname)} src={emblems[record.player.id]} variant="profile" />
                         </span>
                         <span className="min-w-0 flex-1 truncate text-sm font-black sm:text-base">{record.player.nickname}</span>
                         <span className="shrink-0 text-right"><span className="block text-xl font-black tabular-nums text-yellow-300">{record.titles}</span><span className="text-[10px] text-white/50">трофеїв</span></span>
-                      </Link>
+                      </PublicNavigationLink>
                     );
                   })}
                 </div>
@@ -296,13 +296,13 @@ export default async function OverallHistoryPage({ searchParams }: Props) {
                 </summary>
                 <div className="grid gap-2 border-t border-white/10 p-3 sm:grid-cols-2 sm:p-4 lg:grid-cols-3">
                   {singleTitleRecords.map((record) => (
-                    <Link key={record.player.id} href={`/players/${record.player.id}`} className="flex min-w-0 items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.025] p-2.5 transition hover:border-yellow-400/25 hover:bg-white/[0.05]">
+                    <PublicNavigationLink key={record.player.id} href={`/players/${record.player.id}`} className="flex min-w-0 items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.025] p-2.5 transition hover:border-yellow-400/25 hover:bg-white/[0.05]">
                       <span className="flex h-9 w-9 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-[#0b1728] [&>*]:!h-full [&>*]:!w-full [&_img]:!h-full [&_img]:!w-full [&_img]:!object-cover">
                         <PlayerEmblem nickname={record.player.nickname} initials={initials(record.player.nickname)} src={emblems[record.player.id]} variant="profile" />
                       </span>
                       <span className="min-w-0 flex-1 truncate text-sm font-black">{record.player.nickname}</span>
                       <span className="shrink-0 text-xs font-bold text-yellow-300">1 трофей</span>
-                    </Link>
+                    </PublicNavigationLink>
                   ))}
                 </div>
               </details>
@@ -367,17 +367,17 @@ export default async function OverallHistoryPage({ searchParams }: Props) {
                           <div className="divide-y divide-white/[0.07] px-4 pb-2 sm:px-5">
                             {tournament.editions.map((edition) => (
                               <div key={edition.key} className="flex min-w-0 flex-col gap-2 py-3 sm:flex-row sm:items-start sm:gap-3">
-                                <Link href={destinationForTournament(tournament.id, edition.season)} className="flex shrink-0 items-center gap-2 text-xs font-black text-blue-300 transition hover:text-white sm:w-[82px] sm:pt-1.5">
+                                <PublicNavigationLink href={destinationForTournament(tournament.id, edition.season)} className="flex shrink-0 items-center gap-2 text-xs font-black text-blue-300 transition hover:text-white sm:w-[82px] sm:pt-1.5">
                                   Сезон {edition.season} <span aria-hidden="true">↗</span>
-                                </Link>
+                                </PublicNavigationLink>
                                 <div className="flex min-w-0 flex-1 flex-wrap gap-1.5">
                                   {edition.players.map((player) => (
-                                    <Link key={player.id} href={`/players/${player.id}?season=${edition.season}`} className="inline-flex max-w-full items-center gap-2 rounded-lg border border-white/[0.09] bg-white/[0.035] px-2 py-1.5 transition hover:border-white/25 hover:bg-white/[0.07]">
+                                    <PublicNavigationLink key={player.id} href={`/players/${player.id}?season=${edition.season}`} className="inline-flex max-w-full items-center gap-2 rounded-lg border border-white/[0.09] bg-white/[0.035] px-2 py-1.5 transition hover:border-white/25 hover:bg-white/[0.07]">
                                       <span className="flex h-7 w-7 shrink-0 overflow-hidden rounded-md border border-white/10 bg-[#0a1725] [&>*]:!h-full [&>*]:!w-full [&_img]:!h-full [&_img]:!w-full [&_img]:!object-cover">
                                         <PlayerEmblem nickname={player.nickname} initials={initials(player.nickname)} src={emblems[player.id]} variant="profile" />
                                       </span>
                                       <span className="min-w-0 max-w-[170px] truncate text-xs font-black text-white sm:text-sm">{player.nickname}</span>
-                                    </Link>
+                                    </PublicNavigationLink>
                                   ))}
                                 </div>
                               </div>
@@ -410,12 +410,12 @@ export default async function OverallHistoryPage({ searchParams }: Props) {
                   </summary>
                   <div className="mt-4 grid gap-2 sm:grid-cols-2">
                     {catalog.map((competition) => (
-                      <Link key={competition.id} href={competition.href} className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-white/[0.025] px-3 py-2.5 text-xs font-bold text-white/80 hover:border-blue-400/30 hover:text-white sm:text-sm">
+                      <PublicNavigationLink key={competition.id} href={competition.href} className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-white/[0.025] px-3 py-2.5 text-xs font-bold text-white/80 hover:border-blue-400/30 hover:text-white sm:text-sm">
                         <span className="min-w-0 truncate">{competition.title}</span><span className="shrink-0 text-blue-300">↗</span>
-                      </Link>
+                      </PublicNavigationLink>
                     ))}
                   </div>
-                  <Link href={`/history/season-${season}`} className="mt-4 inline-block text-xs font-bold text-blue-300 hover:text-white">Повна сторінка сезону {season} →</Link>
+                  <PublicNavigationLink href={`/history/season-${season}`} className="mt-4 inline-block text-xs font-bold text-blue-300 hover:text-white">Повна сторінка сезону {season} →</PublicNavigationLink>
                 </details>
               );
             })}

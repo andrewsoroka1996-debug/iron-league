@@ -1,6 +1,6 @@
+import PublicNavigationLink from "./public/PublicNavigationLink";
 import PublicMatchEvidence from "./PublicMatchEvidence";
 import { publicResultEvidenceEnabled, seasonalEvidenceCard } from "../lib/public-result-evidence.mjs";
-import Link from "next/link";
 
 import { players } from "../data/players";
 
@@ -496,14 +496,14 @@ export default async function AssociationCupMatches({
 
                                 {/* HOME */}
 
-                                <Link
+                                <PublicNavigationLink
                                   href={`/players/${match.home_id}`}
                                   className="min-w-0 truncate text-right text-sm font-bold text-white/65 transition hover:text-blue-300"
                                 >
                                   {getPlayerName(
                                     match.home_id
                                   )}
-                                </Link>
+                                </PublicNavigationLink>
 
                                 {/* SCORE */}
 
@@ -518,14 +518,14 @@ export default async function AssociationCupMatches({
 
                                 {/* AWAY */}
 
-                                <Link
+                                <PublicNavigationLink
                                   href={`/players/${match.away_id}`}
                                   className="min-w-0 truncate text-sm font-bold text-white/65 transition hover:text-blue-300"
                                 >
                                   {getPlayerName(
                                     match.away_id
                                   )}
-                                </Link>
+                                </PublicNavigationLink>
                               </div>
                             );
                           }

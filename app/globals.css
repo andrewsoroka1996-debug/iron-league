@@ -214,3 +214,41 @@ background-position: center top, calc(100% + 60px) -75px !important;
     animation: none;
   }
 }
+
+/* A4: only explicitly marked public page links activate the existing effect. */
+main:has([data-il-content-pending]) > .il-nav-overlay {
+  display: grid;
+  animation: il-nav-overlay-reveal 120ms 160ms ease-out forwards;
+}
+
+main:has([data-il-content-pending]) > .il-nav-overlay::before {
+  content: "";
+  position: absolute;
+  inset: -15% auto -15% -65%;
+  width: 58%;
+  background: linear-gradient(100deg, transparent 0%, #4287ff0f 30%, #76b6ff60 50%, #1b60e82a 67%, transparent 100%);
+  animation: il-nav-overlay-wave 1050ms 160ms ease-in-out infinite;
+}
+
+main:has([data-il-content-pending]) > .il-nav-overlay .il-nav-overlay-logo {
+  animation: il-nav-overlay-pulse 1150ms 160ms ease-in-out infinite;
+}
+
+main:has([data-il-content-pending]) > .il-public-navigation > .il-nav-progress::before {
+  animation: il-nav-progress 1100ms 160ms ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main:has([data-il-content-pending]) > .il-nav-overlay {
+    display: none;
+    animation: none;
+  }
+  main:has([data-il-content-pending]) > .il-nav-overlay::before,
+  main:has([data-il-content-pending]) > .il-nav-overlay .il-nav-overlay-logo {
+    animation: none;
+  }
+  main:has([data-il-content-pending]) > .il-public-navigation > .il-nav-progress::before {
+    width: 100%;
+    animation: il-nav-progress-static 1ms 160ms forwards;
+  }
+}

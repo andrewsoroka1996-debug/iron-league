@@ -1,3 +1,4 @@
+import PublicNavigationLink from "./public/PublicNavigationLink";
 import Image from "next/image";
 
 type MobileHomeHeroProps = {
@@ -79,7 +80,7 @@ export default function MobileHomeHero({ tournamentCount }: MobileHomeHeroProps)
         </p>
 
         <div className="mx-auto mt-7 grid max-w-[530px] grid-cols-2 gap-2.5 sm:gap-4">
-          <a
+          <PublicNavigationLink prefetch={false}
             href="/matches"
             className="flex min-h-12 items-center justify-center gap-1 rounded-xl border border-sky-400/80 bg-gradient-to-b from-[#198aff] to-[#0944d5] px-1.5 py-3 text-[10px] font-extrabold text-white shadow-[0_0_20px_rgba(37,99,235,0.35)] transition hover:from-[#39a6ff] hover:to-[#1959f4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300 min-[390px]:text-[11px] sm:min-h-14 sm:text-base flex-nowrap"
           >
@@ -87,8 +88,8 @@ export default function MobileHomeHero({ tournamentCount }: MobileHomeHeroProps)
               <path d="M7 4.5a1.5 1.5 0 0 1 2.3-1.27l11 7a1.5 1.5 0 0 1 0 2.54l-11 7A1.5 1.5 0 0 1 7 18.5z" />
             </svg>
             <span className="whitespace-nowrap text-center leading-[1.2]">Переглянути матчі</span>
-          </a>
-          <a
+          </PublicNavigationLink>
+          <PublicNavigationLink prefetch={false}
             href="/divisions"
             className="flex min-h-12 items-center justify-center gap-1.5 rounded-xl border border-blue-400/60 bg-[#061327]/90 px-2 py-3 text-[11px] font-extrabold text-white transition hover:bg-[#0d2852] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300 min-[390px]:text-[13px] sm:min-h-14 sm:text-base"
           >
@@ -98,7 +99,7 @@ export default function MobileHomeHero({ tournamentCount }: MobileHomeHeroProps)
               <rect x="17" y="3" width="4" height="18" rx="1" />
             </svg>
             Турнірні таблиці
-          </a>
+          </PublicNavigationLink>
         </div>
 
         {/* Values come from the existing homepage; don't use fictional numbers

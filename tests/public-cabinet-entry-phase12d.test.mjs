@@ -9,7 +9,7 @@ function harness(pathname='/') {
   let open=false;
   const {outputText,diagnostics}=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true},reportDiagnostics:true});
   assert.equal(diagnostics.filter(d=>d.category===ts.DiagnosticCategory.Error).length,0);
-  const stubs={'react/jsx-runtime':{jsx,jsxs:jsx},'next/image':'Image','next/link':'Link','next/navigation':{usePathname:()=>pathname},react:{useState:()=>[open,value=>{open=typeof value==='function'?value(open):value}]}};
+  const stubs={'./native-account-navigation':{showNativeAccountNavigation:()=>{}},'react/jsx-runtime':{jsx,jsxs:jsx},'next/image':'Image','next/link':'Link','next/navigation':{usePathname:()=>pathname},react:{useState:()=>[open,value=>{open=typeof value==='function'?value(open):value}]}};
   const module={exports:{}};
   new Function('require','module','exports',outputText)(name=>{assert.ok(Object.hasOwn(stubs,name),`Unexpected dependency: ${name}`);return stubs[name]},module,module.exports);
   return {render:()=>module.exports.default()};

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import PublicNavigationLink from "./public/PublicNavigationLink";
 import { getPlayerCoefficientSnapshot } from "../lib/player-coefficient-summary";
 
 type Props = { playerId: string; season: number };
@@ -28,9 +28,9 @@ export default async function PlayerCoefficientPanel({ playerId, season }: Props
             <div className="text-[10px] font-black uppercase tracking-[0.17em] text-blue-300">IRON LEAGUE · PLAYER RATING</div>
             <h2 className="mt-0.5 text-lg font-black text-white">Коефіцієнти</h2>
           </div>
-          <Link href="/coefficients?season=all" className="inline-flex items-center gap-1 rounded-full border border-blue-400/25 bg-blue-500/[0.08] px-2.5 py-1 text-xs font-bold text-blue-200 transition hover:border-blue-300/60 hover:text-white">
+          <PublicNavigationLink href="/coefficients?season=all" className="inline-flex items-center gap-1 rounded-full border border-blue-400/25 bg-blue-500/[0.08] px-2.5 py-1 text-xs font-bold text-blue-200 transition hover:border-blue-300/60 hover:text-white">
             Повний рейтинг <span aria-hidden="true">↗</span>
-          </Link>
+          </PublicNavigationLink>
         </div>
         <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-3">
           <div className="col-span-2 rounded-xl border border-blue-400/25 bg-blue-500/[0.08] px-3 py-2 sm:col-span-1">

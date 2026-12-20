@@ -1,8 +1,8 @@
+import PublicNavigationLink from "../../components/public/PublicNavigationLink";
 import { Fragment } from "react";
 import { buildAverageCoefficientRows, type AverageCoefficientRow } from "../../lib/coefficient-season-average";
 import PlayerTableEmblem from "../../components/PlayerTableEmblem";
 import { getPlayerEmblemUrls } from "../../lib/player-emblem-urls";
-import Link from "next/link";
 import SiteHeader from "../../components/public/SiteHeader";
 import SiteFooter from "../../components/public/SiteFooter";
 
@@ -578,13 +578,13 @@ function PlayerLink({
   }
 
   return (
-    <Link
+    <PublicNavigationLink
       href={`/players/${playerId}`}
       className="inline-flex max-w-full min-w-0 items-center gap-2.5 font-black text-white transition hover:text-blue-300"
     >
       <PlayerTableEmblem src={emblemUrl} />
       <span className="min-w-0 truncate">{playerName}</span>
-    </Link>
+    </PublicNavigationLink>
   );
 }
 
@@ -736,13 +736,13 @@ function ArchivedCoefficientTable({
                 {/* PLAYER PROFILE */}
                 {playerId && (
                   <div className="mt-4 text-sm">
-                    <Link
+                    <PublicNavigationLink
                       href={`/players/${playerId}`}
                       className="inline-flex items-center gap-2 font-bold text-blue-300 transition hover:text-blue-200"
                     >
                       Відкрити профіль гравця
                       <span aria-hidden="true">→</span>
-                    </Link>
+                    </PublicNavigationLink>
                   </div>
                 )}
               </div>
@@ -1241,13 +1241,13 @@ function LiveCoefficientTable({
 
                 {/* PLAYER PROFILE */}
                 <div className="mt-3">
-                  <Link
+                  <PublicNavigationLink
                     href={`/players/${row.playerId}`}
                     className="inline-flex items-center gap-2 text-xs font-bold text-blue-300 transition hover:text-blue-200 sm:text-sm"
                   >
                     Відкрити профіль гравця
                     <span aria-hidden="true">→</span>
-                  </Link>
+                  </PublicNavigationLink>
                 </div>
               </div>
             </details>
@@ -1755,13 +1755,13 @@ function AllTimeTable({
                 {/* PLAYER PROFILE */}
                 {row.playerId && (
                   <div className="mt-3">
-                    <Link
+                    <PublicNavigationLink
                       href={`/players/${row.playerId}`}
                       className="inline-flex items-center gap-2 text-xs font-bold text-blue-300 transition hover:text-blue-200 sm:text-sm"
                     >
                       Відкрити профіль гравця
                       <span aria-hidden="true">→</span>
-                    </Link>
+                    </PublicNavigationLink>
                   </div>
                 )}
               </div>
@@ -1972,9 +1972,9 @@ function AverageCoefficientTable({
                 </div>
                 {row.playerId && (
                   <div className="mt-3">
-                    <Link href={`/players/${row.playerId}`} className="text-xs font-bold text-blue-300 transition hover:text-blue-200 sm:text-sm">
+                    <PublicNavigationLink href={`/players/${row.playerId}`} className="text-xs font-bold text-blue-300 transition hover:text-blue-200 sm:text-sm">
                       Відкрити профіль гравця →
-                    </Link>
+                    </PublicNavigationLink>
                   </div>
                 )}
               </div>
@@ -2239,13 +2239,13 @@ const season3Rows =
 
         <div className="relative mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-12 lg:py-14">
           {/* BACK LINK */}
-          <Link
+          <PublicNavigationLink
             href="/"
             className="inline-flex items-center gap-2 text-xs font-semibold text-blue-300 transition hover:text-blue-200 sm:text-sm"
           >
             <span aria-hidden="true">←</span>
             На головну
-          </Link>
+          </PublicNavigationLink>
 
           {/* TITLE */}
           <div className="mt-3 sm:mt-5">
@@ -2283,7 +2283,7 @@ const season3Rows =
                   String(selected) === tab.value;
 
                 return (
-                  <Link
+                  <PublicNavigationLink
                     key={tab.value}
                     href={
                       tab.value === String(CURRENT_COEFFICIENT_SEASON)
@@ -2300,7 +2300,7 @@ const season3Rows =
                     }`}
                   >
                     {tab.label}
-                  </Link>
+                  </PublicNavigationLink>
                 );
               })}
             </nav>

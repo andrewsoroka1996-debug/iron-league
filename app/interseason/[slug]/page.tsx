@@ -1,8 +1,8 @@
+import PublicNavigationLink from "../../../components/public/PublicNavigationLink";
 import type { MatchEvidenceEntry } from '../../../components/PublicMatchEvidence';
 import InterseasonDoubleEliminationBracket from '../../../components/InterseasonDoubleEliminationBracket';
 import { getPlayerEmblemUrls } from '../../../lib/player-emblem-urls';
 import { publicResultEvidenceEnabled, interseasonEvidenceCard } from '../../../lib/public-result-evidence.mjs';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import SiteHeader from '../../../components/public/SiteHeader';
@@ -37,7 +37,7 @@ export default async function InterseasonTournamentPage({ params }: Params) {
     if (view.finished !== (tournament.status === 'completed') || view.championId !== tournament.champion_player_id || view.finalistId !== tournament.finalist_player_id) throw new Error('Inconsistent completion');
   } catch (e) {
     console.error('INTERSEASON PUBLIC BRACKET INVALID', e instanceof Error ? e.message : 'unknown');
-    return <main className="min-h-screen bg-[#030711] text-white"><SiteHeader /><div className="mx-auto max-w-5xl p-8"><h1 className="text-xl font-black">Турнір тимчасово недоступний</h1><p className="mt-3 text-slate-400">Дані турнірної сітки потребують перевірки адміністратором.</p><Link className="mt-5 inline-block text-sky-300" href="/interseason">До списку турнірів</Link></div><SiteFooter /></main>;
+    return <main className="min-h-screen bg-[#030711] text-white"><SiteHeader /><div className="mx-auto max-w-5xl p-8"><h1 className="text-xl font-black">Турнір тимчасово недоступний</h1><p className="mt-3 text-slate-400">Дані турнірної сітки потребують перевірки адміністратором.</p><PublicNavigationLink className="mt-5 inline-block text-sky-300" href="/interseason">До списку турнірів</PublicNavigationLink></div><SiteFooter /></main>;
   }
   // The trusted public snapshot was validated above; preserve each stored game's actual orientation.
   const evidenceByTie=new Map<string,MatchEvidenceEntry[]>();
@@ -58,7 +58,7 @@ export default async function InterseasonTournamentPage({ params }: Params) {
     <main className="min-h-screen bg-[#030711] text-slate-50">
       <SiteHeader />
       <div className="mx-auto max-w-[1650px] min-w-0 space-y-4 px-3 py-5 sm:space-y-6 sm:px-8 sm:py-8">
-        <Link href="/interseason" className="text-sm font-semibold text-sky-300 hover:underline">← Усі міжсезонні турніри</Link>
+        <PublicNavigationLink href="/interseason" className="text-sm font-semibold text-sky-300 hover:underline">← Усі міжсезонні турніри</PublicNavigationLink>
         <header className="rounded-xl border border-amber-400/20 bg-gradient-to-br from-[#17243d] to-[#091323] p-4 sm:rounded-3xl sm:p-8">
           <p className="text-xs font-black uppercase tracking-[0.2em] text-amber-300">Iron League · Double Elimination</p>
           <h1 className="mt-2 break-words text-2xl font-black sm:text-4xl">{tournament.title}</h1>
@@ -84,7 +84,7 @@ export default async function InterseasonTournamentPage({ params }: Params) {
           </summary>
           <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {data.participants.map((p) => (
-              <Link key={p.player_id} href={`/players/${p.player_id}`} className="break-words rounded-lg border border-white/10 bg-[#0b1729] px-3 py-2 text-sm hover:text-sky-300" title={view.names[p.player_id] ?? p.player_id}>{view.names[p.player_id] ?? p.player_id}</Link>
+              <PublicNavigationLink key={p.player_id} href={`/players/${p.player_id}`} className="break-words rounded-lg border border-white/10 bg-[#0b1729] px-3 py-2 text-sm hover:text-sky-300" title={view.names[p.player_id] ?? p.player_id}>{view.names[p.player_id] ?? p.player_id}</PublicNavigationLink>
             ))}
           </div>
         </details>

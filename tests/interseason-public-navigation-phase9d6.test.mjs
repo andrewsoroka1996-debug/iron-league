@@ -20,7 +20,7 @@ function component(path, stubs) {
   new Function('require', 'module', 'exports', outputText)(require, module, module.exports);
   return module.exports.default;
 }
-const common = { 'react/jsx-runtime': { jsx, jsxs: jsx }, 'next/link': 'Link' };
+const common = { 'react/jsx-runtime': { jsx, jsxs: jsx }, 'next/link': 'Link', './PublicNavigationLink': 'Link' };
 function links(value) {
   if (Array.isArray(value)) return value.flatMap(links);
   if (!value || typeof value !== 'object') return [];
