@@ -95,6 +95,38 @@ export async function POST(request:NextRequest):Promise<NextResponse>{
    if(!validEvidenceBytes(bytes))return failed(null);
    return new NextResponse(new Uint8Array(bytes).buffer,{status:200,headers:{...headers,'Content-Type':'image/webp','Content-Disposition':'inline; filename="evidence.webp"'}});
   }
+  if(cmd.op==='cabinet_organizations'){
+   const items=value.data.items;
+   if(!Array.isArray(items)||items.some((o)=>!o||typeof o.orgId!=='string'||typeof o.organization!=='string'||typeof o.hasMatches!=='boolean'||typeof o.hasHistory!=='boolean'||!Array.isArray(o.tournaments)||o.tournaments.some((t:unknown)=>!t||typeof t!=='object'||!('tournamentId' in t)||typeof t.tournamentId!=='string'||!('tournament' in t)||typeof t.tournament!=='string'||!('hasMatches' in t)||typeof t.hasMatches!=='boolean'||!('hasHistory' in t)||typeof t.hasHistory!=='boolean')))return failed(null);
+   return reply(200,{result:{items}});
+  }
+  if(cmd.op==='cabinet_matches'||cmd.op==='cabinet_history'){
+   const {items,more}=value.data;
+   if(!Array.isArray(items)||items.length>25||typeof more!=='boolean')return failed(null);
+   if(cmd.op==='cabinet_history'){
+    if(items.some(r=>!r||r.orgId!==cmd.orgId||r.authorPlayer!==cmd.playerId))return failed(null);
+    return reply(200,{result:{items,more}});
+   }
+   const ids=new Set<string>();
+   const gameIds=new Set<string>();
+   for(const group of items){
+    if(!group||group.orgId!==cmd.orgId||(cmd.tournamentId!==null&&group.tournamentId!==cmd.tournamentId)||typeof group.tieId!=='string'||!Array.isArray(group.games)||group.games.length<1||group.games.length>5)return failed(null);
+    for(const g of group.games){
+     if(!g||g.orgId!==group.orgId||g.tournamentId!==group.tournamentId||g.stageId!==group.stageId||(g.playerA!==cmd.playerId&&g.playerB!==cmd.playerId)||typeof g.playerA!=='string'||typeof g.playerB!=='string'||typeof g.gameId!=='string'||gameIds.has(g.gameId))return failed(null);
+     ids.add(g.playerA);ids.add(g.playerB);gameIds.add(g.gameId);
+    }
+   }
+   const emblems:Record<string,string>=Object.create(null);
+   if(ids.size){
+    // Only public emblem paths for participants of the authorized page.
+    const {data:rows,error:emblemError}=await supabaseAdmin.from('player_emblems').select('player_id, image_path').in('player_id',[...ids]);
+    if(!emblemError)for(const row of rows??[])if(ids.has(row.player_id)&&row.image_path){
+     const {data:publicUrlData}=supabaseAdmin.storage.from('player-emblems').getPublicUrl(row.image_path);
+     if(publicUrlData.publicUrl)emblems[row.player_id]=publicUrlData.publicUrl;
+    }
+   }
+   return reply(200,{result:{items,more,emblems}});
+  }
   if(cmd.op==='matches'||cmd.op==='history'||cmd.op==='queue'){
    if(!Array.isArray(value.data.items)||value.data.items.length>26||value.data.items.some((x:unknown)=>!x))return failed(null);
    return reply(200,{result:{items:value.data.items.slice(0,25),more:value.data.items.length>25}});

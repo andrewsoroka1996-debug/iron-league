@@ -59,3 +59,24 @@ test('legacy cabinet preview safe and new functionality isolated by feature flag
  assert.match(read('app/account/page.tsx'),/universalSubmissionsEnabled=\{submissionsEnabled\(process.env\)\}/);
  assert.match(read('app/organization-admin/OrganizationConsole.tsx'),/submissionsEnabled&&allowed&&<OrganizationRequestsPanel/);
 });
+
+test('U4 cabinet read accepts only the precise scoped shape',()=>{
+ const commands=[{op:'cabinet_organizations',playerId},{op:'cabinet_matches',playerId,orgId,page:0,tournamentId:null,status:'scheduled',opponent:''},{op:'cabinet_history',playerId,orgId,page:0}];
+ for(const cmd of commands){assert.deepEqual(parseUniversalRequest(cmd),cmd);assert.equal(parseUniversalRequest({...cmd,authorUser:randomUUID()}),null);assert.equal(parseUniversalRequest({...cmd,playerId:null}),null);}
+ const match=commands[1];
+ for(const status of ['all','played','technical_score','closed_unplayed','cancelled'])assert.ok(parseUniversalRequest({...match,status,tournamentId}));
+ for(const invalid of [{page:-1},{page:10000},{orgId:'invalid'},{tournamentId:'invalid'},{status:'finished'},{opponent:'x'.repeat(101)},{opponent:'x\u0000'},{opponent:0}])assert.equal(parseUniversalRequest({...match,...invalid}),null);
+ assert.equal(parseUniversalRequest({...commands[0],orgId}),null);
+ assert.equal(parseUniversalRequest({...commands[2],tournamentId}),null);
+});
+test('U4 verified read definition is archived but cannot be executed',()=>{
+ const sql=read('sql/REVIEW-ONLY-universal-u4-cabinet-read.sql');
+ assert.match(sql,/RAISE EXCEPTION 'U4 CABINET READ REVIEW ONLY/);assert.match(sql,/f8276feb4923a6f0fcba7c173a35c54d/);assert.match(sql,/ROLLBACK;\s*$/);assert.doesNotMatch(sql,/^COMMIT;/m);
+});
+test('U4 local preview is explicitly gated and submitting is impossible in the preview',()=>{
+ const local=read('app/organization-cabinet-preview/page.tsx');
+ const ui=read('components/player-account/UniversalCabinetRequests.tsx');
+ for(const x of ["NODE_ENV!=='development'","process.env.VERCEL","IRON_LEAGUE_ORGANIZATION_CABINET_PREVIEW","localhost","previewData={fixture}"])assert.ok(local.includes(x),x);
+ assert.doesNotMatch(local,/supabaseAdmin|createRequestSession|universalRequest\(/);
+ for(const x of ['if(lock.current||evidenceLock.current||preview)return','disabled={busy||preparing||preview}','if(previewData){','!previewData&&<EvidenceButton','readResultEvidencePaste','prepareResultEvidenceFile','<PreparedEvidence','aria-pressed={orgId===o.orgId}'])assert.ok(ui.includes(x),x);
+});

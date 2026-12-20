@@ -15,7 +15,7 @@ async function ownerCall(playerId:string,body:OwnerResultCommand|FormData){
  const res=await fetch(`/api/player-account/result-submissions?playerId=${encodeURIComponent(playerId)}`,{method:'POST',credentials:'same-origin',cache:'no-store',headers:body instanceof FormData?undefined:{'Content-Type':'application/json'},body:body instanceof FormData?body:JSON.stringify(body)});
  const result=await res.json();return {ok:res.ok,result};
 }
-function PreparedEvidence({file}:{file:File}){
+export function PreparedEvidence({file}:{file:File}){
  const [preview,setPreview]=useState<{file:File;url:string}|null>(null);
  useEffect(()=>{const next=URL.createObjectURL(file);setPreview({file,url:next});return ()=>URL.revokeObjectURL(next);},[file]);
  return preview?.file===file?<a href={preview.url} target="_blank" rel="noopener noreferrer" className="flex min-w-0 items-center gap-3 rounded-lg border border-blue-400/20 bg-[#07121f] p-2 text-sm text-blue-200 hover:border-blue-300/50">

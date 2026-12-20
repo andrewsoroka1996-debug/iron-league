@@ -63,6 +63,7 @@ export default function PlayerCabinetHome({ nickname, profileHref, interseason, 
   const unavailable=<section className="rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5"><p role="status" className="text-sm text-amber-200">Дані особистих матчів ще не підключено або вони тимчасово недоступні.</p></section>;
   const currentMatches=hasGames?<PlayerCabinetMatches games={games} partial={seasonal.kind !== 'ready' || interseason.kind !== 'ready'} resultPlayerId={resultsEnabled?playerId:undefined} ownerPlayerId={playerId} nickname={nickname} interseasonSubmissionEnabled={interseasonSubmissionEnabled} resultEmblems={resultEmblems} />:unavailable;
   const matchesPanel=history?<HistoryTabs history={history} current={games} currentPartial={partial&&!preview} preferHistory={preview||(hasGames&&games.length===0)}>{currentMatches}</HistoryTabs>:currentMatches;
+  const legacyHistory=resultsEnabled?<><PlayerResultHistoryV2 playerId={playerId}/></>:<section className="rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-4 sm:p-5"><h3 className="text-lg font-bold">Мої заявки та історія версій</h3><p className="mt-2 text-sm text-slate-300">{preview?'У локальному перегляді приватні заявки не завантажуються.':'Подання результатів наразі недоступне.'}</p></section>;
   const currentResults=<>
     <section className="space-y-2 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-4 sm:p-5">
       <h3 className="text-xl font-black">Подання результатів</h3>
@@ -70,8 +71,7 @@ export default function PlayerCabinetHome({ nickname, profileHref, interseason, 
       <p className="text-sm text-slate-300">Усі офіційні рахунки, включно з внесеними адміністрацією, доступні в розділі «Мої матчі».</p>
       <a href="#cabinet-section-matches" className="inline-flex min-h-11 items-center text-sm font-semibold text-blue-300">Перейти до моїх матчів →</a>
     </section>
-    {resultsEnabled?<><PlayerResultHistoryV2 playerId={playerId}/></>:<section className="rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-4 sm:p-5"><h3 className="text-lg font-bold">Мої заявки та історія версій</h3><p className="mt-2 text-sm text-slate-300">{preview?'У локальному перегляді приватні заявки не завантажуються.':'Подання результатів наразі недоступне.'}</p></section>}
-    {universalSubmissionsEnabled&&<UniversalCabinetRequests mode="history" playerId={playerId}/>}
+    {universalSubmissionsEnabled?<UniversalCabinetRequests mode="history" playerId={playerId} legacy={legacyHistory}/>:legacyHistory}
   </>;
   const emblemUrl=images.kind==='ready'?images.slots.find(s=>s.slot==='emblem')?.url:null;
   const activeEvents=interseason.kind==='ready'?interseason.events.filter(event=>event.eventStatus==='active'):[];
@@ -102,7 +102,7 @@ export default function PlayerCabinetHome({ nickname, profileHref, interseason, 
         <a href="#cabinet-section-tournaments" className="inline-flex min-h-11 items-center text-sm font-semibold text-blue-300">Усі мої турніри та командні змагання →</a>
       </section>
     </>,
-    matches:universalSubmissionsEnabled?<>{matchesPanel}<UniversalCabinetRequests mode="matches" playerId={playerId}/></>:matchesPanel,
+    matches:universalSubmissionsEnabled?<UniversalCabinetRequests mode="matches" playerId={playerId} legacy={matchesPanel}/>:matchesPanel,
     tournaments:<>
         <section className="space-y-4 rounded-2xl border border-blue-400/20 bg-[#0a1a2b] p-5">
           <h2 className="text-xl font-bold">Поточні міжсезонні турніри</h2>

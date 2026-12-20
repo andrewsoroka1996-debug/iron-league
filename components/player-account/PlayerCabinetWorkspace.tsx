@@ -92,12 +92,12 @@ export default function PlayerCabinetWorkspace({nickname,profileHref,panels,embl
         <nav aria-label="Розділи кабінету" className="mt-5 hidden space-y-1 lg:block">{sections.map(s=>navLink(s))}</nav>
         <Link href={profileHref} className="hidden min-h-11 items-center text-sm font-semibold text-blue-300 hover:text-blue-200 lg:mt-5 lg:inline-flex lg:border-t lg:border-white/10 lg:pt-3">Мій публічний профіль →</Link>
       </aside>
-      <div className="min-w-0 space-y-2 lg:space-y-4">
-        <header className="rounded-2xl border border-blue-400/20 bg-gradient-to-br from-[#132942] to-[#0a1a2b] px-3 py-2 lg:p-5">
+      <div className={`min-w-0 space-y-2 ${active==='matches'?'lg:space-y-3':'lg:space-y-4'}`}>
+        <header className={`rounded-2xl border border-blue-400/20 bg-gradient-to-br from-[#132942] to-[#0a1a2b] px-3 py-2 ${active==='matches'?'lg:px-5 lg:py-3':'lg:p-5'}`}>
           <p className="hidden text-[10px] font-bold uppercase tracking-widest text-blue-300 lg:block">Iron League · Простір гравця</p>
-          <h2 ref={heading} tabIndex={-1} className="scroll-mt-4 text-xl font-black focus:outline-none lg:mt-2 lg:text-3xl">{sections.find(s=>s.id===active)?.label}</h2>
+          <h2 ref={heading} tabIndex={-1} className={`scroll-mt-4 text-xl font-black focus:outline-none lg:text-3xl ${active==='matches'?'lg:mt-1':'lg:mt-2'}`}>{sections.find(s=>s.id===active)?.label}</h2>
         </header>
-        {sections.map(s=><div key={s.id} id={sectionHash(s.id).slice(1)} hidden={active!==s.id} className={active===s.id?'min-w-0 space-y-4':'hidden'}>{panels[s.id]}</div>)}
+        {sections.map(s=><div key={s.id} id={sectionHash(s.id).slice(1)} hidden={active!==s.id} className={active===s.id?(s.id==='matches'?'min-w-0 space-y-4 lg:space-y-3':'min-w-0 space-y-4'):'hidden'}>{panels[s.id]}</div>)}
       </div>
       <nav aria-label="Мобільні розділи кабінету" className="fixed inset-x-0 bottom-0 z-40 border-t border-blue-400/20 bg-[#0a1322] px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 lg:hidden"
         onKeyDown={e=>{if(e.key==='Escape'&&moreOpen){setMoreOpen(false);moreButton.current?.focus();}}}>
