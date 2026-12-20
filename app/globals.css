@@ -131,3 +131,86 @@ background-position: center top, calc(100% + 60px) -75px !important;
 @keyframes il-nav-progress-static {
   to { opacity: 1; }
 }
+
+
+/* Full-viewport feedback for pending public navigation only.
+   A2 remains the static reduced-motion alternative. */
+.il-nav-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  background: radial-gradient(ellipse at center, #020817b0 0%, #03071145 44%, #03071138 100%);
+}
+
+.il-public-navigation:has([data-il-nav-pending]) + .il-nav-overlay {
+  display: grid;
+  animation: il-nav-overlay-reveal 120ms 160ms ease-out forwards;
+}
+
+.il-public-navigation:has([data-il-nav-pending]) + .il-nav-overlay::before {
+  content: "";
+  position: absolute;
+  inset: -15% auto -15% -65%;
+  width: 58%;
+  background: linear-gradient(100deg, transparent 0%, #4287ff0f 30%, #76b6ff60 50%, #1b60e82a 67%, transparent 100%);
+  animation: il-nav-overlay-wave 1050ms 160ms ease-in-out infinite;
+}
+
+.il-nav-overlay-emblem {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-shadow: 0 2px 12px #000;
+}
+
+.il-nav-overlay-logo {
+  display: block;
+  width: clamp(100px, 18vw, 144px);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 20px;
+  border: 1px solid #78b6ff70;
+  box-shadow: 0 0 30px #3665d58c, 0 0 65px #164da14f;
+  object-fit: cover;
+}
+
+.il-public-navigation:has([data-il-nav-pending]) + .il-nav-overlay .il-nav-overlay-logo {
+  animation: il-nav-overlay-pulse 1150ms 160ms ease-in-out infinite;
+}
+
+@keyframes il-nav-overlay-reveal {
+  from { opacity: 0; visibility: visible; }
+  to { opacity: 1; visibility: visible; }
+}
+
+@keyframes il-nav-overlay-wave {
+  from { transform: skewX(-16deg) translateX(0); }
+  to { transform: skewX(-16deg) translateX(390%); }
+}
+
+@keyframes il-nav-overlay-pulse {
+  0%, 100% { transform: scale(.97); opacity: .84; }
+  50% { transform: scale(1.03); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .il-public-navigation:has([data-il-nav-pending]) + .il-nav-overlay {
+    display: none;
+    animation: none;
+  }
+  .il-public-navigation:has([data-il-nav-pending]) + .il-nav-overlay::before,
+  .il-public-navigation:has([data-il-nav-pending]) + .il-nav-overlay .il-nav-overlay-logo {
+    animation: none;
+  }
+}

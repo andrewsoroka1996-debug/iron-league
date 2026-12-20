@@ -46,6 +46,7 @@ export default function SiteHeader() {
   }
 
   return (
+    <>
     <header className="il-public-navigation sticky top-0 z-50 border-b border-il-border bg-il-background/95 text-il-text shadow-[0_8px_32px_rgba(0,0,0,0.15)] backdrop-blur-xl">
 
       <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-2 px-3 sm:h-[84px] sm:gap-4 sm:px-6">
@@ -215,5 +216,21 @@ export default function SiteHeader() {
       </nav>
       <span className="il-nav-progress" aria-hidden="true" />
     </header>
+    {/* Sibling, not a child of the blurred sticky header: fixed to the viewport.
+        The existing header image candidate is reused, with no eager preload. */}
+    <div className="il-nav-overlay" aria-hidden="true">
+      <div className="il-nav-overlay-emblem">
+        <Image
+          src="/iron-league-logo.jpg"
+          alt=""
+          width={56}
+          height={56}
+          loading="lazy"
+          className="il-nav-overlay-logo"
+        />
+        <span>IRON LEAGUE</span>
+      </div>
+    </div>
+    </>
   );
 }
